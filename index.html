@@ -3,14 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D-in-3D Vertical Animation Studio (9:16 • 30 fps)</title>
+  <title>2D-in-3D Cinematic Studio (16:9 • 1920×1080 • 30 fps)</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Kanit:wght@700;800&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
   <script type="importmap">
@@ -24,12 +21,12 @@
 
   <style>
     :root {
-      --bg-app: #0d0e14;
-      --bg-panel: #151722;
-      --bg-surface: #1d2030;
-      --bg-hover: #272b40;
+      --bg-app: #0c0e14;
+      --bg-panel: #141722;
+      --bg-surface: #1c2030;
+      --bg-hover: #262b40;
       --border: #2c3148;
-      --border-strong: #3e4564;
+      --border-strong: #3f4666;
       --text-main: #f3f5fc;
       --text-muted: #98a0be;
       --accent: #7c5cff;
@@ -42,27 +39,19 @@
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg-app);
-      color: var(--text-main);
+      width: 100%; height: 100%;
+      background: var(--bg-app); color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Kanit", sans-serif;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
+      overflow: hidden; -webkit-font-smoothing: antialiased;
     }
 
     .studio-shell {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      height: 100vh;
-      height: 100dvh;
-      width: 100vw;
+      display: grid; grid-template-rows: auto 1fr auto;
+      height: 100vh; height: 100dvh; width: 100vw;
       background:
         radial-gradient(circle at 20% 0%, rgba(124, 92, 255, 0.08), transparent 45%),
         radial-gradient(circle at 80% 100%, rgba(45, 212, 191, 0.06), transparent 45%),
@@ -70,233 +59,134 @@
     }
 
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 20px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      min-height: 62px;
-      z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 10px 18px;
+      background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      min-height: 58px; z-index: 20;
     }
-
     .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
     .studio-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(124, 92, 255, 0.4);
-      color: #c6b7ff;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid rgba(124, 92, 255, 0.45);
+      color: #c6b7ff; font-size: 11px; font-weight: 700; white-space: nowrap;
     }
-
     .clip-title-wrap { display: flex; flex-direction: column; min-width: 0; }
-
     #clip-title {
-      font-family: "Kanit", sans-serif;
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.2;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-family: "Kanit", sans-serif; font-size: 17px; font-weight: 800; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
     #clip-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .audio-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      max-width: 240px;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted); max-width: 240px;
     }
-
-    .audio-pill.loaded {
-      border-color: rgba(45, 212, 191, 0.45);
-      background: var(--success-soft);
-      color: #99f6e4;
-    }
-
+    .audio-pill.loaded { border-color: rgba(45, 212, 191, 0.45); background: var(--success-soft); color: #99f6e4; }
     .audio-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
     .audio-pill.loaded .audio-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
     #wav-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #wav-input { display: none; }
 
     .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
-      white-space: nowrap;
-      user-select: none;
+      appearance: none; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-main);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 13px; border-radius: var(--radius-sm); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap; user-select: none;
     }
-
     .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
-    .btn:active:not(:disabled) { transform: translateY(1px); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-family: "Kanit", sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-family: "Kanit", sans-serif; font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-danger { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
-    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); border-color: var(--danger); color: #ffffff; }
-
-    .btn-toggle { background: var(--bg-surface); border-color: var(--border); color: var(--text-muted); }
+    .btn-toggle { color: var(--text-muted); }
     .btn-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(124, 92, 255, 0.55); color: #e2dbff; }
-
     .btn-export {
       background: linear-gradient(135deg, #7c5cff 0%, #2dd4bf 100%);
-      border: none;
-      color: #0b0d14;
-      font-family: "Kanit", sans-serif;
-      font-weight: 800;
-      padding: 9px 18px;
-      box-shadow: 0 6px 20px rgba(124, 92, 255, 0.3);
+      border: none; color: #0b0d14; font-family: "Kanit", sans-serif; font-weight: 800; padding: 9px 18px;
     }
 
     .stage-area {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      min-height: 0;
-      overflow: hidden;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      padding: 16px; min-height: 0; overflow: hidden;
     }
-
     .canvas-frame {
       position: relative;
-      height: 100%;
-      max-height: calc(100vh - 196px);
-      aspect-ratio: 9 / 16;
-      background: #07080c;
-      border-radius: var(--radius-lg);
+      width: min(100%, calc((100vh - 190px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: #07080c; border-radius: var(--radius-lg);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-stage);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
-
-    #preview-canvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000000; }
-
+    #preview-canvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
     .stage-hud {
-      position: absolute;
-      top: 12px; left: 12px; right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; pointer-events: none;
     }
-
     .hud-chip {
-      background: rgba(13, 14, 20, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
+      background: rgba(12, 14, 20, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(6, 7, 12, 0.84);
-      backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px; z-index: 100;
+      position: fixed; inset: 0; background: rgba(6, 7, 12, 0.85); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
-
     .modal-panel {
-      width: min(1240px, 95vw); max-height: 90vh;
+      width: min(1280px, 96vw); max-height: 90vh;
       background: var(--bg-panel); border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg); display: grid; grid-template-rows: auto 1fr;
-      overflow: hidden; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+      border-radius: var(--radius-lg); display: grid; grid-template-rows: auto 1fr; overflow: hidden;
     }
-
     .modal-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg-surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--bg-surface);
     }
     .modal-title-block h2 { font-family: "Kanit", sans-serif; font-size: 18px; font-weight: 800; }
     .modal-title-block p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .modal-header-actions { display: flex; align-items: center; gap: 10px; }
-    .modal-body { padding: 20px; overflow-y: auto; }
-
-    #contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+    .modal-header-actions { display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 18px; overflow-y: auto; }
+    #contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .contact-card {
       background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
       overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
     }
-    .contact-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #07080c; display: block; }
-    .contact-info { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
-    .contact-shot-label { font-family: "Kanit", sans-serif; font-size: 13px; font-weight: 700; color: var(--text-main); }
-    .contact-shot-meta { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .contact-card:hover { border-color: var(--accent); }
+    .contact-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #07080c; display: block; }
+    .contact-info { padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+    .contact-shot-label { font-family: "Kanit", sans-serif; font-size: 13px; font-weight: 700; }
+    .contact-shot-meta { font-size: 11px; color: var(--text-muted); }
 
     .bottom-dock {
       background: var(--bg-panel); border-top: 1px solid var(--border);
-      padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 10px; z-index: 20;
+      padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 10px; z-index: 20;
     }
-    .scrubber-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; }
-    .time-readout { font-size: 12px; font-weight: 600; color: var(--text-main); font-variant-numeric: tabular-nums; min-width: 118px; }
-    .frame-readout { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 108px; text-align: right; }
+    .scrubber-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+    .time-readout { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 116px; }
+    .frame-readout { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 112px; text-align: right; }
     #scrubber { width: 100%; height: 6px; accent-color: var(--accent); cursor: pointer; }
-
-    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .transport-group, .toggle-group, .export-group { display: flex; align-items: center; gap: 8px; }
-    .export-group { flex: 1; justify-content: flex-end; min-width: 280px; }
-    .progress-wrap { display: flex; flex-direction: column; gap: 4px; flex: 1; max-width: 260px; min-width: 140px; }
-    .progress-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .export-group { flex: 1; justify-content: flex-end; min-width: 260px; }
+    .progress-wrap { display: flex; flex-direction: column; gap: 4px; flex: 1; max-width: 260px; min-width: 130px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
     .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border); overflow: hidden; }
     #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 0.08s linear; }
 
     @media (max-width: 900px) {
       html, body { overflow-y: auto; }
       .studio-shell { height: auto; min-height: 100dvh; }
-      .topbar { flex-direction: column; align-items: stretch; padding: 10px 14px; }
+      .topbar { flex-direction: column; align-items: stretch; }
       .top-actions { justify-content: flex-start; }
-      .canvas-frame { height: 58vh; max-height: 560px; }
-      .controls-row { gap: 10px; }
+      .canvas-frame { width: 100%; }
       .export-group { width: 100%; justify-content: space-between; min-width: 0; }
     }
   </style>
@@ -305,29 +195,28 @@
   <div class="studio-shell">
     <header class="topbar">
       <div class="brand-group">
-        <span class="studio-badge">9:16 • 30 FPS</span>
+        <span class="studio-badge">16:9 • 30 FPS</span>
         <div class="clip-title-wrap">
           <h1 id="clip-title">กำลังโหลดเรื่องราว...</h1>
-          <div id="clip-meta">1080 × 1920 • 2D-in-3D WebGL Studio</div>
+          <div id="clip-meta">1920 × 1080 • 2D-in-3D Cinematic Studio V6</div>
         </div>
       </div>
 
       <div class="top-actions">
         <input type="file" id="wav-input" accept=".wav,audio/wav,audio/x-wav,audio/*" />
-        <div class="audio-pill" id="wav-pill" title="สถานะไฟล์เสียงพากย์">
+        <div class="audio-pill" id="wav-pill">
           <span class="audio-dot"></span>
           <span id="wav-status">ไม่มีไฟล์เสียง (โหมดเงียบ/SFX)</span>
         </div>
-
-        <button type="button" class="btn" id="btn-load-wav"><span>🎙️</span><span>เลือกไฟล์ WAV</span></button>
-        <button type="button" class="btn btn-danger" id="btn-clear-wav" disabled><span>✕ ลบไฟล์เสียง</span></button>
-        <button type="button" class="btn" id="btn-contact-sheet"><span>🎞️</span><span>สร้าง Contact Sheet ตรวจช็อต</span></button>
+        <button type="button" class="btn" id="btn-load-wav">🎙️ เลือกไฟล์ WAV</button>
+        <button type="button" class="btn btn-danger" id="btn-clear-wav" disabled>✕ ลบไฟล์เสียง</button>
+        <button type="button" class="btn" id="btn-contact-sheet">🎞️ Contact Sheet ตรวจช็อต</button>
       </div>
     </header>
 
     <main class="stage-area">
       <div class="canvas-frame">
-        <canvas id="preview-canvas" width="1080" height="1920"></canvas>
+        <canvas id="preview-canvas" width="1920" height="1080"></canvas>
         <div class="stage-hud">
           <span class="hud-chip" id="hud-shot">Shot 1</span>
           <span class="hud-chip" id="hud-status">พร้อมเล่น</span>
@@ -338,7 +227,7 @@
     <footer class="bottom-dock">
       <div class="scrubber-row">
         <div class="time-readout" id="time-display">00:00.0 / 00:00.0</div>
-        <input type="range" id="scrubber" min="0" max="300" step="1" value="0" aria-label="เลื่อนตำแหน่งเฟรม" />
+        <input type="range" id="scrubber" min="0" max="300" step="1" value="0" />
         <div class="frame-readout" id="frame-display">F 0 / 300</div>
       </div>
 
@@ -361,7 +250,7 @@
             </div>
             <div class="progress-track"><div id="progress-bar"></div></div>
           </div>
-          <button type="button" class="btn btn-export" id="btn-export">⬇ Export MP4 (30 fps)</button>
+          <button type="button" class="btn btn-export" id="btn-export">⬇ Export MP4 (1080p 30fps)</button>
         </div>
       </div>
     </footer>
@@ -371,7 +260,7 @@
     <div class="modal-panel">
       <div class="modal-header">
         <div class="modal-title-block">
-          <h2 id="contact-modal-title">Contact Sheet ตรวจช็อต</h2>
+          <h2 id="contact-modal-title">Contact Sheet ตรวจช็อต (16:9)</h2>
           <p id="contact-modal-sub">ภาพนิ่งกลางทุกช็อต — คลิกที่การ์ดเพื่อกระโดดไปยังเฟรมนั้นทันที</p>
         </div>
         <div class="modal-header-actions">
@@ -384,47 +273,26 @@
   </div>
 
   <script type="module">
-    const log = (msg) => {
+    const showErr = (msg) => {
       const frame = document.querySelector('.canvas-frame');
       if (!frame) return;
       let box = document.getElementById('err-box');
       if (!box) {
         box = document.createElement('div');
         box.id = 'err-box';
-        box.style.cssText = 'position:absolute;inset:12px;background:rgba(120,10,20,0.92);color:#fff;padding:12px;border-radius:12px;font-size:12px;line-height:1.45;overflow:auto;white-space:pre-wrap;z-index:50;word-break:break-word;';
+        box.style.cssText = 'position:absolute;inset:16px;background:rgba(120,10,20,0.92);color:#fff;padding:16px;border-radius:12px;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;z-index:50;';
         frame.appendChild(box);
       }
-      box.textContent += msg + '\n';
+      box.textContent = msg;
     };
-
-    const steps = [
-      ['three', () => import('three')],
-      ['mp4-muxer', () => import('mp4-muxer')],
-      ['engine/motion.js', () => import('./engine/motion.js')],
-      ['engine/audio-mixer.js', () => import('./engine/audio-mixer.js')],
-      ['engine/mp4-exporter.js', () => import('./engine/mp4-exporter.js')],
-      ['engine/paint.js', () => import('./engine/paint.js')],
-      ['engine/card.js', () => import('./engine/card.js')],
-      ['engine/renderer.js', () => import('./engine/renderer.js')],
-      ['episode/story.js', () => import('./episode/story.js')],
-    ];
 
     (async () => {
       try {
-        const mods = {};
-        for (const [name, loader] of steps) {
-          log('กำลังเช็ก: ' + name + '...');
-          mods[name] = await loader();
-        }
-        log('โหลดครบทุกไฟล์แล้ว! กำลังเริ่ม initEngine...');
-        const { initEngine } = mods['engine/renderer.js'];
-        const storyMod = mods['episode/story.js'];
+        const { initEngine } = await import('./engine/renderer.js');
+        const storyMod = await import('./episode/story.js');
         await initEngine(storyMod.default || storyMod.story);
-        const box = document.getElementById('err-box');
-        if (box) box.remove();
       } catch (err) {
-        const msg = (err?.name ? err.name + ': ' : '') + (err?.message || String(err));
-        log('\n❌ ERROR:\n' + msg);
+        showErr('โหลดสตูดิโอไม่สำเร็จ:\n' + (err?.name ? err.name + ': ' : '') + (err?.message || err));
       }
     })();
   </script>
