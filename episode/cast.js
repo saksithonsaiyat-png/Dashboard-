@@ -1,60 +1,153 @@
-// Cast outfits & 2D FX card drawer (100% matched to engine/card.js)
+// Cast outfits & 2D Comic/Metaphor FX Cards for "Debt 500k to 0 in 720 Days" (16:9 V6)
+
 export const OUTFITS = {
-  hero: {
-    skin: '#f8d2b0',
-    skinShadow: '#e6b28a',
+  heroHome: {
+    skin: '#f6cfa9',
+    skinShadow: '#dfa980',
     cheek: '#ff8da1',
-    shirt: '#3b6ea5',
-    shirtShade: '#284f7a',
-    collar: '#ffffff',
-    pants: '#2c3340',
-    shoes: '#1f232b',
+    shirt: '#5a6b82',
+    shirtShade: '#3e4c60',
+    pattern: 'none',
+    collar: '#e2e8f0',
+    pants: '#2b303d',
+    shoes: '#1c1f28',
     hair: '#221c24',
-    hairStyle: 'parted',
-    accessory: 'glasses',
-    accentColor: '#ffe047',
-    phoneColor: '#141923',
-    screenColor: '#47d1ff',
-    scaleX: 1.0,
-    scaleY: 1.0,
-  },
-  father: {
-    skin: '#ebc098',
-    skinShadow: '#d4a074',
-    cheek: '#e88b8b',
-    shirt: '#5c4b3b',
-    shirtShade: '#423529',
-    collar: '#e8dcc8',
-    pants: '#362e28',
-    shoes: '#221b17',
-    hair: '#6c727a',
     hairStyle: 'tuft',
     accessory: 'none',
-    accentColor: '#d9a845',
-    scaleX: 1.12,
-    scaleY: 1.02,
+    rimColor: 'rgba(255, 240, 210, 0.34)',
   },
-  girlfriend: {
-    skin: '#fce0c5',
-    skinShadow: '#ebc0a0',
+  heroOffice: {
+    skin: '#f6cfa9',
+    skinShadow: '#dfa980',
     cheek: '#ff8da1',
-    shirt: '#d96c8a',
-    shirtShade: '#b54c6a',
-    collar: '#fff0f5',
-    pants: '#a84260',
-    shoes: '#5e283b',
-    hair: '#2b1d24',
+    shirt: '#e8eff8',
+    shirtShade: '#c6d4e6',
+    pattern: 'none',
+    collar: '#ffffff',
+    pants: '#252c3b',
+    shoes: '#1a1a22',
+    hair: '#221c24',
+    hairStyle: 'parted',
+    accessory: 'tie',
+    accentColor: '#3b6ea5',
+    rimColor: 'rgba(255, 250, 240, 0.38)',
+  },
+  heroRider: {
+    skin: '#f6cfa9',
+    skinShadow: '#dfa980',
+    cheek: '#ff8da1',
+    shirt: '#16a34a',
+    shirtShade: '#117a37',
+    pattern: 'rider',
+    collar: '#14532d',
+    pants: '#1e293b',
+    shoes: '#0f172a',
+    hair: '#221c24',
+    hairStyle: 'tuft',
+    accessory: 'helmet',
+    accentColor: '#22c55e',
+    rimColor: 'rgba(255, 205, 110, 0.42)',
+  },
+  heroTech: {
+    skin: '#f6cfa9',
+    skinShadow: '#dfa980',
+    cheek: '#ff8da1',
+    shirt: '#2563eb',
+    shirtShade: '#1d4ed8',
+    pattern: 'tech',
+    collar: '#dbeafe',
+    pants: '#1e293b',
+    shoes: '#111827',
+    hair: '#221c24',
+    hairStyle: 'tuft',
+    accessory: 'cap',
+    accentColor: '#f59e0b',
+    rimColor: 'rgba(255, 248, 220, 0.4)',
+  },
+  heroHospital: {
+    skin: '#ecd2be',
+    skinShadow: '#cfb19b',
+    cheek: '#f4a2a2',
+    shirt: '#93c5fd',
+    shirtShade: '#60a5fa',
+    pattern: 'hospital',
+    collar: '#eff6ff',
+    pants: '#93c5fd',
+    shoes: '#cbd5e1',
+    hair: '#221c24',
+    hairStyle: 'tuft',
+    accessory: 'none',
+    rimColor: 'rgba(220, 245, 255, 0.38)',
+  },
+  heroSunrise: {
+    skin: '#f8d4b2',
+    skinShadow: '#e0ad84',
+    cheek: '#ff8da1',
+    shirt: '#f8fafc',
+    shirtShade: '#cbd5e1',
+    pattern: 'plaid',
+    patternColor: 'rgba(59, 130, 246, 0.22)',
+    collar: '#ffffff',
+    pants: '#334155',
+    shoes: '#1e293b',
+    hair: '#221c24',
+    hairStyle: 'parted',
+    accessory: 'none',
+    rimColor: 'rgba(255, 215, 130, 0.55)',
+  },
+  scamFriend: {
+    skin: '#f2c49b',
+    skinShadow: '#d8a277',
+    cheek: '#ff96a8',
+    shirt: '#7c3aed',
+    shirtShade: '#5b21b6',
+    pattern: 'plaid',
+    patternColor: 'rgba(255, 224, 71, 0.24)',
+    collar: '#fef08a',
+    pants: '#1e1b2e',
+    shoes: '#11111a',
+    hair: '#3b2416',
+    hairStyle: 'parted',
+    accessory: 'glasses',
+    accentColor: '#fbbf24',
+    scaleX: 1.04,
+  },
+  banker: {
+    skin: '#f5cfb0',
+    skinShadow: '#dcaf8b',
+    cheek: '#ff96a8',
+    shirt: '#1e3a5f',
+    shirtShade: '#152945',
+    pattern: 'none',
+    collar: '#ffffff',
+    pants: '#111827',
+    shoes: '#0f172a',
+    hair: '#374151',
+    hairStyle: 'parted',
+    accessory: 'tie',
+    accentColor: '#ef4444',
+    scaleX: 1.05,
+  },
+  customer: {
+    skin: '#fae0c8',
+    skinShadow: '#e2bfa0',
+    cheek: '#ff96a8',
+    shirt: '#ec4899',
+    shirtShade: '#be185d',
+    pattern: 'none',
+    collar: '#fdf2f8',
+    pants: '#4c1d95',
+    shoes: '#312e81',
+    hair: '#2d1b24',
     hairStyle: 'bob',
     accessory: 'none',
-    accentColor: '#ffe047',
     scaleX: 0.94,
-    scaleY: 0.95,
+    scaleY: 0.96,
   },
 };
 
 /**
- * Custom drawer passed to `new Card({ drawer: drawFxCard })`
- * Draws floating 2D comic overlays in 600x1000 logical coordinates.
+ * Floating 2D Infographic / Metaphor Cards (drawn in 600x1000 logical coordinates)
  */
 export function drawFxCard(ctx, _outfit, opts = {}) {
   const type = opts.fxType || 'none';
@@ -65,139 +158,152 @@ export function drawFxCard(ctx, _outfit, opts = {}) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  if (type === 'question_knight') {
-    const bob = Math.sin(t * 2.5) * 16;
-    ctx.translate(300, 460 + bob);
-    ctx.fillStyle = '#ffe047';
-    ctx.strokeStyle = '#241726';
-    ctx.lineWidth = 14;
-    ctx.font = '800 170px "Kanit", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeText('?', -95, -20);
-    ctx.fillText('?', -95, -20);
-
-    ctx.fillStyle = '#ff4d4f';
-    ctx.font = '800 125px "Kanit", sans-serif';
-    ctx.strokeText('?', 105, -55);
-    ctx.fillText('?', 105, -55);
-
-    ctx.fillStyle = '#f5ecd7';
-    ctx.beginPath();
-    ctx.moveTo(-45, 110);
-    ctx.lineTo(45, 110);
-    ctx.lineTo(35, 30);
-    ctx.quadraticCurveTo(55, -35, 10, -75);
-    ctx.lineTo(-10, -95);
-    ctx.lineTo(-22, -65);
-    ctx.quadraticCurveTo(-65, -40, -55, -5);
-    ctx.lineTo(-15, -5);
-    ctx.quadraticCurveTo(-30, 45, -45, 110);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (type === 'ai_phone') {
-    ctx.translate(300, 500);
-    ctx.fillStyle = '#141923';
+  if (type === 'bank_300') {
+    ctx.translate(300, 480);
+    ctx.fillStyle = '#111827';
     ctx.strokeStyle = '#241726';
     ctx.lineWidth = 12;
-    ctx.beginPath();
-    ctx.roundRect(-125, -210, 250, 420, 32);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-145, -230, 290, 460, 34); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = '#0d2238';
-    ctx.fillRect(-102, -175, 204, 350);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-122, -190, 244, 380);
 
-    const sz = 42;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#d8e9f5' : '#4a80a8';
-        ctx.fillRect(-84 + c * sz, -110 + r * sz, sz, sz);
-      }
-    }
-    ctx.strokeStyle = '#2ef28b';
-    ctx.lineWidth = 12;
-    ctx.beginPath();
-    ctx.moveTo(-20, 35);
-    ctx.lineTo(42, -55);
-    ctx.stroke();
-    ctx.fillStyle = '#2ef28b';
-    ctx.beginPath();
-    ctx.arc(42, -55, 14, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#5cd6ff';
-    ctx.font = '800 32px "Kanit", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('CHESS AI 3500', 0, -132);
-    ctx.fillStyle = '#2ef28b';
+    ctx.fillStyle = '#94a3b8';
     ctx.font = '700 28px "Kanit", sans-serif';
-    ctx.fillText('BEST: Nf3 → e5', 0, 118);
-  } else if (type === 'battery_dead') {
-    const blink = Math.floor(t * 3.5) % 2 === 0;
-    ctx.translate(300, 500);
-    ctx.fillStyle = '#111318';
-    ctx.strokeStyle = '#241726';
+    ctx.textAlign = 'center';
+    ctx.fillText('ยอดเงินคงเหลือ', 0, -105);
+
+    ctx.fillStyle = '#ff5252';
+    ctx.font = '800 66px "Kanit", sans-serif';
+    ctx.fillText('300.00 ฿', 0, -25);
+
+    ctx.fillStyle = 'rgba(239,68,68,0.22)';
+    ctx.beginPath(); ctx.roundRect(-102, 24, 204, 68, 16); ctx.fill();
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = '700 24px "Kanit", sans-serif';
+    ctx.fillText('หนี้รวม -500,000 ฿', 0, 66);
+  } else if (type === 'cut_expenses') {
+    const bob = Math.sin(t * 2.5) * 10;
+    ctx.translate(300, 480 + bob);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = '#ff5252';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.roundRect(-220, -170, 440, 340, 28); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#ffe047';
+    ctx.font = '800 38px "Kanit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✂️ ตัดรายจ่ายรั่วไหล', 0, -102);
+
+    ctx.font = '700 32px "Kanit", sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('❌ กาแฟแก้วละ 80 ฿', 0, -24);
+    ctx.fillText('❌ แอปดูหนัง / เพลง', 0, 38);
+    ctx.fillText('✅ ข้าวไข่ต้ม + น้ำเปล่า', 0, 108);
+  } else if (type === 'scam_crash') {
+    ctx.translate(300, 480);
+    ctx.fillStyle = '#1a0b12';
+    ctx.strokeStyle = '#ff3b30';
+    ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.roundRect(-210, -180, 420, 360, 28); ctx.fill(); ctx.stroke();
+
+    // Chart line crashing down
+    ctx.strokeStyle = '#22c55e';
     ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.roundRect(-125, -215, 250, 430, 32);
-    ctx.fill();
+    ctx.moveTo(-165, 70);
+    ctx.lineTo(-80, 10);
+    ctx.lineTo(-10, -85);
     ctx.stroke();
 
-    ctx.strokeStyle = blink ? '#ff3b30' : '#7a1c1c';
-    ctx.lineWidth = 14;
-    ctx.strokeRect(-75, -45, 140, 80);
-    ctx.fillStyle = blink ? '#ff3b30' : '#7a1c1c';
-    ctx.fillRect(65, -20, 18, 30);
+    ctx.strokeStyle = '#ff3b30';
+    ctx.beginPath();
+    ctx.moveTo(-10, -85);
+    ctx.lineTo(65, 95);
+    ctx.lineTo(160, 125);
+    ctx.stroke();
 
     ctx.fillStyle = '#ff3b30';
-    ctx.font = '800 56px "Kanit", sans-serif';
+    ctx.font = '800 44px "Kanit", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('0% ดับ!', 0, 110);
-  } else if (type === 'glasses_glint') {
-    const pulse = 0.78 + 0.22 * Math.sin(t * 4);
+    ctx.fillText('เว็บปลิว! -35,000 ฿', 0, -112);
+  } else if (type === 'wage_compare') {
     ctx.translate(300, 480);
-    ctx.globalAlpha = pulse;
-    ctx.fillStyle = '#5cd6ff';
-    ctx.strokeStyle = '#241726';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+    ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.roundRect(-130, -45, 110, 75, 16);
-    ctx.roundRect(20, -45, 110, 75, 16);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-20, -10);
-    ctx.lineTo(20, -10);
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-220, -185, 440, 370, 28); ctx.fill(); ctx.stroke();
 
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(-105, 15);
-    ctx.lineTo(-55, -30);
-    ctx.moveTo(45, 15);
-    ctx.lineTo(95, -30);
-    ctx.stroke();
-  } else if (type === 'sparkle') {
-    const s = 0.85 + 0.25 * Math.sin(t * 3.5);
-    ctx.translate(300, 460);
-    ctx.scale(s, s);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px "Kanit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ค่าแรงต่อชั่วโมง', 0, -125);
+
+    // Old bar
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(-130, 40, 90, 80);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 28px "Kanit", sans-serif';
+    ctx.fillText('45 ฿', -85, 22);
+    ctx.fillText('วิ่งส่งอาหาร', -85, 152);
+
+    // New bar
+    ctx.fillStyle = '#2dd4bf';
+    ctx.fillRect(35, -75, 95, 195);
     ctx.fillStyle = '#ffe047';
-    ctx.strokeStyle = '#241726';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const r = i % 2 === 0 ? 78 : 24;
-      const a = (i * Math.PI) / 4;
-      const x = Math.cos(a) * r;
-      const y = Math.sin(a) * r;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.font = '800 34px "Kanit", sans-serif';
+    ctx.fillText('350 ฿', 82, -92);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 26px "Kanit", sans-serif';
+    ctx.fillText('ซ่อมแอร์/สกิล', 82, 152);
+  } else if (type === 'hospital_bill') {
+    const pulse = 0.85 + 0.15 * Math.sin(t * 5);
+    ctx.translate(300, 480);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#fff5f5';
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.roundRect(-195, -160, 390, 320, 24); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#ef4444';
+    ctx.font = '800 44px "Kanit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🏥 บิลค่ารักษา', 0, -82);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '700 32px "Kanit", sans-serif';
+    ctx.fillText('รายได้หยุด = 0 ฿', 0, 0);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillText('แต่ดอกเบี้ยยังวิ่งต่อ!', 0, 56);
+    ctx.fillStyle = '#0f766e';
+    ctx.font = '800 30px "Kanit", sans-serif';
+    ctx.fillText('กฎใหม่: นอนให้ครบ 7 ชม.', 0, 118);
+  } else if (type === 'zero_phone') {
+    ctx.translate(300, 480);
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#ffe047';
+    ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.roundRect(-155, -235, 310, 470, 36); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(-130, -195, 260, 390);
+
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '800 32px "Kanit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✓ ทำรายการสำเร็จ', 0, -110);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 26px "Kanit", sans-serif';
+    ctx.fillText('ยอดหนี้คงเหลือ', 0, -35);
+
+    ctx.fillStyle = '#ffe047';
+    ctx.font = '800 88px "Kanit", sans-serif';
+    ctx.fillText('0.00 ฿', 0, 62);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 26px "Kanit", sans-serif';
+    ctx.fillText('DAY 720 • อิสระแล้ว!', 0, 145);
   }
 
   ctx.restore();
