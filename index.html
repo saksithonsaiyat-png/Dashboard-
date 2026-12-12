@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2D-in-3D Vertical Animation Studio (9:16 • 30 fps)</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Kanit:wght@700;800&display=swap"
+    href="[https://fonts.googleapis.com/css2?family=Kanit:wght@700;800&display=swap](https://fonts.googleapis.com/css2?family=Kanit:wght@700;800&display=swap)"
     rel="stylesheet"
   />
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "mp4-muxer": "https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm"
+        "three": "[https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js](https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js)",
+        "mp4-muxer": "[https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs](https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs)"
       }
     }
   </script>
@@ -45,14 +45,9 @@
       --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html,
-    body {
+    html, body {
       width: 100%;
       height: 100%;
       background: var(--bg-app);
@@ -74,7 +69,6 @@
         var(--bg-app);
     }
 
-    /* ================= TOP BAR ================= */
     .topbar {
       display: flex;
       align-items: center;
@@ -87,12 +81,7 @@
       z-index: 20;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .studio-badge {
       display: inline-flex;
@@ -109,11 +98,7 @@
       white-space: nowrap;
     }
 
-    .clip-title-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .clip-title-wrap { display: flex; flex-direction: column; min-width: 0; }
 
     #clip-title {
       font-family: "Kanit", sans-serif;
@@ -126,19 +111,9 @@
       text-overflow: ellipsis;
     }
 
-    #clip-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    #clip-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
     .audio-pill {
       display: inline-flex;
@@ -159,30 +134,11 @@
       color: #99f6e4;
     }
 
-    .audio-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-      flex-shrink: 0;
-    }
+    .audio-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
+    .audio-pill.loaded .audio-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    #wav-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #wav-input { display: none; }
 
-    .audio-pill.loaded .audio-dot {
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-    }
-
-    #wav-status {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #wav-input {
-      display: none;
-    }
-
-    /* ================= BUTTONS ================= */
     .btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -203,19 +159,9 @@
       user-select: none;
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--accent);
@@ -225,35 +171,13 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); border-color: var(--danger); color: #ffffff; }
 
-    .btn-danger {
-      background: var(--danger-soft);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: rgba(244, 63, 94, 0.25);
-      border-color: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-toggle {
-      background: var(--bg-surface);
-      border-color: var(--border);
-      color: var(--text-muted);
-    }
-
-    .btn-toggle[aria-pressed="true"] {
-      background: var(--accent-soft);
-      border-color: rgba(124, 92, 255, 0.55);
-      color: #e2dbff;
-    }
+    .btn-toggle { background: var(--bg-surface); border-color: var(--border); color: var(--text-muted); }
+    .btn-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(124, 92, 255, 0.55); color: #e2dbff; }
 
     .btn-export {
       background: linear-gradient(135deg, #7c5cff 0%, #2dd4bf 100%);
@@ -265,12 +189,6 @@
       box-shadow: 0 6px 20px rgba(124, 92, 255, 0.3);
     }
 
-    .btn-export:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow: 0 8px 24px rgba(45, 212, 191, 0.35);
-    }
-
-    /* ================= CENTER STAGE ================= */
     .stage-area {
       position: relative;
       display: flex;
@@ -296,19 +214,11 @@
       justify-content: center;
     }
 
-    #preview-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: contain;
-      background: #000000;
-    }
+    #preview-canvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000000; }
 
     .stage-hud {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 12px; left: 12px; right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -327,253 +237,72 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* ================= CONTACT SHEET MODAL ================= */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: rgba(6, 7, 12, 0.84);
       backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .modal-panel {
-      width: min(1240px, 95vw);
-      max-height: 90vh;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      display: grid;
-      grid-template-rows: auto 1fr;
-      overflow: hidden;
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+      width: min(1240px, 95vw); max-height: 90vh;
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); display: grid; grid-template-rows: auto 1fr;
+      overflow: hidden; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
     }
 
     .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-surface);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg-surface);
     }
+    .modal-title-block h2 { font-family: "Kanit", sans-serif; font-size: 18px; font-weight: 800; }
+    .modal-title-block p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .modal-header-actions { display: flex; align-items: center; gap: 10px; }
+    .modal-body { padding: 20px; overflow-y: auto; }
 
-    .modal-title-block h2 {
-      font-family: "Kanit", sans-serif;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .modal-title-block p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .modal-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .modal-body {
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    #contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 16px;
-    }
-
+    #contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
     .contact-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
     }
+    .contact-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #07080c; display: block; }
+    .contact-info { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .contact-shot-label { font-family: "Kanit", sans-serif; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .contact-shot-meta { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
-    .contact-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .contact-thumb {
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      object-fit: cover;
-      background: #07080c;
-      display: block;
-    }
-
-    .contact-info {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .contact-shot-label {
-      font-family: "Kanit", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .contact-shot-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ================= BOTTOM TRANSPORT & EXPORT ================= */
     .bottom-dock {
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 20;
+      background: var(--bg-panel); border-top: 1px solid var(--border);
+      padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 10px; z-index: 20;
     }
+    .scrubber-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; }
+    .time-readout { font-size: 12px; font-weight: 600; color: var(--text-main); font-variant-numeric: tabular-nums; min-width: 118px; }
+    .frame-readout { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 108px; text-align: right; }
+    #scrubber { width: 100%; height: 6px; accent-color: var(--accent); cursor: pointer; }
 
-    .scrubber-row {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .time-readout {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      font-variant-numeric: tabular-nums;
-      min-width: 118px;
-    }
-
-    .frame-readout {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      min-width: 108px;
-      text-align: right;
-    }
-
-    #scrubber {
-      width: 100%;
-      height: 6px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .transport-group,
-    .toggle-group,
-    .export-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .export-group {
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 280px;
-    }
-
-    .progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-      max-width: 260px;
-      min-width: 140px;
-    }
-
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    #progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--success));
-      transition: width 0.08s linear;
-    }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .transport-group, .toggle-group, .export-group { display: flex; align-items: center; gap: 8px; }
+    .export-group { flex: 1; justify-content: flex-end; min-width: 280px; }
+    .progress-wrap { display: flex; flex-direction: column; gap: 4px; flex: 1; max-width: 260px; min-width: 140px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border); overflow: hidden; }
+    #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 0.08s linear; }
 
     @media (max-width: 900px) {
-      html,
-      body {
-        overflow-y: auto;
-      }
-      .studio-shell {
-        height: auto;
-        min-height: 100dvh;
-      }
-      .topbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 14px;
-      }
-      .top-actions {
-        justify-content: flex-start;
-      }
-      .canvas-frame {
-        height: 58vh;
-        max-height: 560px;
-      }
-      .controls-row {
-        gap: 10px;
-      }
-      .export-group {
-        width: 100%;
-        justify-content: space-between;
-        min-width: 0;
-      }
+      html, body { overflow-y: auto; }
+      .studio-shell { height: auto; min-height: 100dvh; }
+      .topbar { flex-direction: column; align-items: stretch; padding: 10px 14px; }
+      .top-actions { justify-content: flex-start; }
+      .canvas-frame { height: 58vh; max-height: 560px; }
+      .controls-row { gap: 10px; }
+      .export-group { width: 100%; justify-content: space-between; min-width: 0; }
     }
   </style>
 </head>
 <body>
   <div class="studio-shell">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand-group">
         <span class="studio-badge">9:16 • 30 FPS</span>
@@ -590,23 +319,12 @@
           <span id="wav-status">ไม่มีไฟล์เสียง (โหมดเงียบ/SFX)</span>
         </div>
 
-        <button type="button" class="btn" id="btn-load-wav">
-          <span>🎙️</span>
-          <span>เลือกไฟล์ WAV</span>
-        </button>
-
-        <button type="button" class="btn btn-danger" id="btn-clear-wav" disabled>
-          <span>✕ ลบไฟล์เสียง</span>
-        </button>
-
-        <button type="button" class="btn" id="btn-contact-sheet">
-          <span>🎞️</span>
-          <span>สร้าง Contact Sheet ตรวจช็อต</span>
-        </button>
+        <button type="button" class="btn" id="btn-load-wav"><span>🎙️</span><span>เลือกไฟล์ WAV</span></button>
+        <button type="button" class="btn btn-danger" id="btn-clear-wav" disabled><span>✕ ลบไฟล์เสียง</span></button>
+        <button type="button" class="btn" id="btn-contact-sheet"><span>🎞️</span><span>สร้าง Contact Sheet ตรวจช็อต</span></button>
       </div>
     </header>
 
-    <!-- CENTER STAGE -->
     <main class="stage-area">
       <div class="canvas-frame">
         <canvas id="preview-canvas" width="1080" height="1920"></canvas>
@@ -617,19 +335,10 @@
       </div>
     </main>
 
-    <!-- BOTTOM DOCK -->
     <footer class="bottom-dock">
       <div class="scrubber-row">
         <div class="time-readout" id="time-display">00:00.0 / 00:00.0</div>
-        <input
-          type="range"
-          id="scrubber"
-          min="0"
-          max="300"
-          step="1"
-          value="0"
-          aria-label="เลื่อนตำแหน่งเฟรม"
-        />
+        <input type="range" id="scrubber" min="0" max="300" step="1" value="0" aria-label="เลื่อนตำแหน่งเฟรม" />
         <div class="frame-readout" id="frame-display">F 0 / 300</div>
       </div>
 
@@ -640,12 +349,8 @@
         </div>
 
         <div class="toggle-group">
-          <button type="button" class="btn btn-toggle" id="toggle-subs" aria-pressed="true">
-            ซับไทย: เปิด
-          </button>
-          <button type="button" class="btn btn-toggle" id="toggle-bgm" aria-pressed="true">
-            BGM/SFX: เปิด
-          </button>
+          <button type="button" class="btn btn-toggle" id="toggle-subs" aria-pressed="true">ซับไทย: เปิด</button>
+          <button type="button" class="btn btn-toggle" id="toggle-bgm" aria-pressed="true">BGM/SFX: เปิด</button>
         </div>
 
         <div class="export-group">
@@ -654,27 +359,15 @@
               <span id="progress-status">พร้อม Export</span>
               <span id="progress-percent">0%</span>
             </div>
-            <div class="progress-track">
-              <div id="progress-bar"></div>
-            </div>
+            <div class="progress-track"><div id="progress-bar"></div></div>
           </div>
-
-          <button type="button" class="btn btn-export" id="btn-export">
-            ⬇ Export MP4 (30 fps)
-          </button>
+          <button type="button" class="btn btn-export" id="btn-export">⬇ Export MP4 (30 fps)</button>
         </div>
       </div>
     </footer>
   </div>
 
-  <!-- CONTACT SHEET MODAL -->
-  <div
-    class="modal-backdrop"
-    id="contact-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="contact-modal-title"
-  >
+  <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-header">
         <div class="modal-title-block">
@@ -686,44 +379,51 @@
           <button type="button" class="btn btn-danger" id="btn-close-modal">✕ ปิด</button>
         </div>
       </div>
-      <div class="modal-body">
-        <div id="contact-grid"></div>
-      </div>
+      <div class="modal-body"><div id="contact-grid"></div></div>
     </div>
   </div>
 
   <script type="module">
-    const showError = (msg) => {
-      const titleEl = document.getElementById('clip-title');
-      if (titleEl) titleEl.textContent = 'พบ Error (ดูในกรอบวิดีโอ)';
+    const log = (msg) => {
       const frame = document.querySelector('.canvas-frame');
-      if (frame) {
-        let box = document.getElementById('err-box');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'err-box';
-          box.style.cssText = 'position:absolute;inset:12px;background:rgba(120,10,20,0.92);color:#fff;padding:14px;border-radius:12px;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;z-index:50;word-break:break-word;';
-          frame.appendChild(box);
-        }
-        box.textContent += msg + '\n\n';
+      if (!frame) return;
+      let box = document.getElementById('err-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'err-box';
+        box.style.cssText = 'position:absolute;inset:12px;background:rgba(120,10,20,0.92);color:#fff;padding:12px;border-radius:12px;font-size:12px;line-height:1.45;overflow:auto;white-space:pre-wrap;z-index:50;word-break:break-word;';
+        frame.appendChild(box);
       }
+      box.textContent += msg + '\n';
     };
 
-    window.addEventListener('error', (e) => showError('JS ERROR: ' + e.message));
-    window.addEventListener('unhandledrejection', (e) => showError('PROMISE ERROR: ' + (e.reason?.stack || e.reason)));
+    const steps = [
+      ['three', () => import('three')],
+      ['mp4-muxer', () => import('mp4-muxer')],
+      ['engine/motion.js', () => import('./engine/motion.js')],
+      ['engine/audio-mixer.js', () => import('./engine/audio-mixer.js')],
+      ['engine/mp4-exporter.js', () => import('./engine/mp4-exporter.js')],
+      ['engine/paint.js', () => import('./engine/paint.js')],
+      ['engine/card.js', () => import('./engine/card.js')],
+      ['engine/renderer.js', () => import('./engine/renderer.js')],
+      ['episode/story.js', () => import('./episode/story.js')],
+    ];
 
     (async () => {
       try {
-        showError('1/3 กำลังโหลด renderer.js...');
-        const { initEngine } = await import('./engine/renderer.js');
-        showError('2/3 กำลังโหลด story.js...');
-        const storyMod = await import('./episode/story.js');
-        showError('3/3 กำลังเริ่ม initEngine...');
+        const mods = {};
+        for (const [name, loader] of steps) {
+          log('กำลังเช็ก: ' + name + '...');
+          mods[name] = await loader();
+        }
+        log('โหลดครบทุกไฟล์แล้ว! กำลังเริ่ม initEngine...');
+        const { initEngine } = mods['engine/renderer.js'];
+        const storyMod = mods['episode/story.js'];
         await initEngine(storyMod.default || storyMod.story);
         const box = document.getElementById('err-box');
         if (box) box.remove();
       } catch (err) {
-        showError('IMPORT/INIT FAIL:\n' + (err?.stack || err?.message || err));
+        log('\n❌ พังที่ขั้นบนสุด:\n' + (err?.stack || err?.message || err));
       }
     })();
   </script>
