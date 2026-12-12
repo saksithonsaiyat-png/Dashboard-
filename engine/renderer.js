@@ -162,7 +162,6 @@ function drawSurvivalHud(ctx, hud, frame) {
   if (!hud) return;
   ctx.save();
 
-  // Top-left: Day + Chapter pill
   const x0 = 44, y0 = 36;
   ctx.fillStyle = 'rgba(12, 16, 26, 0.82)';
   ctx.strokeStyle = hud.alert ? '#ff3b30' : 'rgba(255, 255, 255, 0.22)';
@@ -182,7 +181,6 @@ function drawSurvivalHud(ctx, hud, frame) {
   ctx.font = '600 22px "Kanit", sans-serif';
   ctx.fillText(hud.chapterTitle || '', x0 + 22, y0 + 58, 376);
 
-  // Top-right: Debt Balance + Cash + HP Bar
   const wR = 470, xR = VIDEO_W - wR - 44;
   const pulse = hud.alert ? (0.5 + 0.5 * Math.sin(frame * 0.35)) : 0;
   ctx.fillStyle = hud.alert
@@ -195,7 +193,6 @@ function drawSurvivalHud(ctx, hud, frame) {
   ctx.fill();
   ctx.stroke();
 
-  // Debt Value
   const isZero = (hud.debt || 0) <= 0;
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 20px "Kanit", sans-serif';
@@ -204,10 +201,8 @@ function drawSurvivalHud(ctx, hud, frame) {
   ctx.textAlign = 'right';
   ctx.fillStyle = isZero ? '#ffe047' : '#ff5252';
   ctx.font = '800 38px "Kanit", sans-serif';
-  const debtStr = isZero ? '0 ฿' : `-${Math.round(hud.debt).toLocaleString()} ฿`;
-  ctx.fillText(debtStr, xR + wR - 22, y0 + 8);
+  ctx.fillText(isZero ? '0 ฿' : `-${Math.round(hud.debt).toLocaleString()} ฿`, xR + wR - 22, y0 + 8);
 
-  // Cash on hand
   ctx.textAlign = 'left';
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 20px "Kanit", sans-serif';
@@ -218,7 +213,6 @@ function drawSurvivalHud(ctx, hud, frame) {
   ctx.font = '700 26px "Kanit", sans-serif';
   ctx.fillText(`${Math.round(hud.cash || 0).toLocaleString()} ฿`, xR + wR - 22, y0 + 54);
 
-  // HP Bar
   const hp = clamp(hud.hp ?? 100, 0, 100);
   ctx.textAlign = 'left';
   ctx.fillStyle = hp <= 20 ? '#ff5252' : '#cbd5e1';
@@ -395,6 +389,12 @@ function updateHud(f) {
 
 async function ensureMixedAudio() {
   if (!state.mixedCacheDirty && state.mixedBufferCache) return state.mixedBufferCache;
+  // If BGM/SFX is OFF and WAV is loaded, return voiceBuffer directly (instant, zero memory overhead)
+  if (!state.enableBgmSfx && state.voiceBuffer) {
+    state.mixedBufferCache = state.voiceBuffer;
+    state.mixedCacheDirty = false;
+    return state.mixedBufferCache;
+  }
   state.mixedBufferCache = await mixOfflineAudio(
     state.voiceBuffer, state.totalFrames / state.fps, state.story?.audioCues || {}, state.enableBgmSfx
   );
@@ -417,7 +417,7 @@ function pausePlayback() {
   if (!state.exporting && state.dom.hudStatus) state.dom.hudStatus.textContent = 'หยุดชั่วคราว';
 }
 
-async function startPlayback() {
+function startPlayback() {
   if (state.exporting) return;
   if (state.currentFrame >= state.totalFrames - 1) state.currentFrame = 0;
   state.playing = true;
@@ -425,32 +425,29 @@ async function startPlayback() {
   if (state.dom.hudStatus) state.dom.hudStatus.textContent = 'กำลังเล่น';
   stopAudio();
 
-  let audioStarted = false;
-  if (state.voiceBuffer || state.enableBgmSfx) {
+  // Instant preview playback: play uploaded WAV directly without blocking on 7-min offline BGM synthesis
+  if (state.voiceBuffer) {
     try {
-      const mixed = await ensureMixedAudio();
-      if (!state.playing) return;
-      if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
-      if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!state.audioCtx) state.audioCtx = new AC();
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
       const src = state.audioCtx.createBufferSource();
-      src.buffer = mixed;
+      src.buffer = state.voiceBuffer;
       src.connect(state.audioCtx.destination);
-      src.start(0, Math.min(state.currentFrame / state.fps, Math.max(0, mixed.duration - 0.02)));
+      const offset = Math.min(state.currentFrame / state.fps, Math.max(0, state.voiceBuffer.duration - 0.02));
+      src.start(0, offset);
       state.audioSource = src;
-      state.playStartWallMs = state.audioCtx.currentTime * 1000;
-      state.playStartFrame = state.currentFrame;
-      audioStarted = true;
     } catch {}
   }
-  if (!audioStarted) {
-    state.playStartWallMs = performance.now();
-    state.playStartFrame = state.currentFrame;
-  }
+
+  // Always drive playhead via performance.now() so iOS AudioContext never freezes frames at 00:00.0
+  state.playStartWallMs = performance.now();
+  state.playStartFrame = state.currentFrame;
 
   const tick = () => {
     if (!state.playing) return;
-    const now = audioStarted && state.audioCtx ? state.audioCtx.currentTime * 1000 : performance.now();
-    const tf = Math.floor(state.playStartFrame + Math.max(0, (now - state.playStartWallMs) / 1000) * state.fps);
+    const elapsedSec = Math.max(0, (performance.now() - state.playStartWallMs) / 1000);
+    const tf = Math.floor(state.playStartFrame + elapsedSec * state.fps);
     if (tf >= state.totalFrames) {
       pausePlayback();
       state.currentFrame = state.totalFrames - 1;
@@ -465,6 +462,7 @@ async function startPlayback() {
     }
     state.rafId = requestAnimationFrame(tick);
   };
+  cancelAnimationFrame(state.rafId);
   state.rafId = requestAnimationFrame(tick);
 }
 
@@ -727,6 +725,7 @@ export async function initEngine(story) {
       if (state.exporting) return;
       pausePlayback(); state.exporting = true; state.dom.btnExport.disabled = true;
       try {
+        if (state.dom.progressStatus) state.dom.progressStatus.textContent = 'กำลังเตรียมเสียง...';
         const mixed = await ensureMixedAudio();
         await exportVideo({
           totalFrames: state.totalFrames, fps: state.fps,
