@@ -1,5 +1,7 @@
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 
+let lastExportUrl = null;
+
 function sanitizeFilename(title) {
   return String(title || 'vertical-short')
     .trim()
@@ -7,25 +9,62 @@ function sanitizeFilename(title) {
     .replace(/^_+|_+$/g, '') || 'vertical-short';
 }
 
-function triggerDownload(blob, filename) {
+function showDownloadOverlay(blob, filename) {
+  if (lastExportUrl) {
+    URL.revokeObjectURL(lastExportUrl);
+  }
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  lastExportUrl = url;
+
+  const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
+
+  // Try automatic download first (works on desktop Chrome/Edge)
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch {}
+
+  // Persistent manual download modal (essential for iOS Safari / mobile)
+  const old = document.getElementById('export-ready-modal');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'export-ready-modal';
+  overlay.style.cssText =
+    'position:fixed;inset:0;z-index:9999;background:rgba(6,8,14,0.86);backdrop-filter:blur(8px);' +
+    'display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Kanit",sans-serif;';
+
+  overlay.innerHTML = `
+    <div style="background:#151826;border:2px solid #2dd4bf;border-radius:18px;padding:24px;max-width:440px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,0.7);">
+      <div style="font-size:22px;font-weight:800;color:#2dd4bf;margin-bottom:8px;">เรนเดอร์เสร็จ 100% แล้ว!</div>
+      <div style="font-size:14px;color:#cbd5e1;margin-bottom:18px;word-break:break-word;">
+        ${filename}<br/>ขนาดไฟล์ประมาณ <b>${sizeMb} MB</b>
+      </div>
+      <a href="${url}" download="${filename}" style="display:inline-block;width:100%;padding:13px 18px;border-radius:12px;background:linear-gradient(135deg,#7c5cff,#2dd4bf);color:#0b0d14;font-weight:800;font-size:16px;text-decoration:none;margin-bottom:10px;">
+        ⬇ กดเพื่อบันทึกไฟล์วิดีโอ
+      </a>
+      <button type="button" id="btn-close-export-ready" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-family:inherit;font-size:14px;cursor:pointer;">
+        ปิดหน้าต่างนี้
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const closeBtn = document.getElementById('btn-close-export-ready');
+  if (closeBtn) closeBtn.onclick = () => overlay.remove();
 }
 
-/**
- * Probe WebCodecs H.264 video support (preferring avc1.640028 / avc1.420028).
- */
 async function resolveH264Config(width, height, fps) {
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
     return null;
   }
 
+  // 4 Mbps is sharp for 2D-in-3D cel-shaded animation and cuts mobile RAM usage by 60%
+  const bitrate = width >= 1920 ? 4_000_000 : 3_500_000;
   const candidates = [
     'avc1.640028',
     'avc1.420028',
@@ -38,7 +77,7 @@ async function resolveH264Config(width, height, fps) {
       codec,
       width,
       height,
-      bitrate: 10_000_000,
+      bitrate,
       framerate: fps,
       avc: { format: 'avc' },
     };
@@ -47,17 +86,12 @@ async function resolveH264Config(width, height, fps) {
       if (support && support.supported) {
         return support.config || config;
       }
-    } catch {
-      // Try next profile/level
-    }
+    } catch {}
   }
 
   return null;
 }
 
-/**
- * Probe WebCodecs AAC audio support.
- */
 async function resolveAacConfig(audioBuffer) {
   if (!audioBuffer || typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
     return null;
@@ -67,7 +101,7 @@ async function resolveAacConfig(audioBuffer) {
     codec: 'mp4a.40.2',
     sampleRate: audioBuffer.sampleRate,
     numberOfChannels: Math.min(2, audioBuffer.numberOfChannels),
-    bitrate: 192_000,
+    bitrate: 128_000,
   };
 
   try {
@@ -82,9 +116,6 @@ async function resolveAacConfig(audioBuffer) {
   return null;
 }
 
-/**
- * Encode an entire AudioBuffer into planar float32 AudioData chunks for WebCodecs AudioEncoder.
- */
 async function encodeAudioTrack(audioEncoder, audioBuffer, onAudioProgress) {
   const sampleRate = audioBuffer.sampleRate;
   const numChannels = Math.min(2, audioBuffer.numberOfChannels);
@@ -127,8 +158,6 @@ async function encodeAudioTrack(audioEncoder, audioBuffer, onAudioProgress) {
   }
 }
 
-/* ==================== PRIMARY PATH: OFFLINE WEBCODECS MP4 ==================== */
-
 async function exportMp4WebCodecs({
   totalFrames,
   fps,
@@ -146,11 +175,7 @@ async function exportMp4WebCodecs({
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
-    video: {
-      codec: 'avc',
-      width,
-      height,
-    },
+    video: { codec: 'avc', width, height },
     audio: hasAudio
       ? {
           codec: 'aac',
@@ -158,7 +183,8 @@ async function exportMp4WebCodecs({
           sampleRate: audioConfig.sampleRate,
         }
       : undefined,
-    fastStart: 'in-memory',
+    // fastStart: false prevents doubling RAM at 100% finalize() (fixes mobile tab crash)
+    fastStart: false,
     firstTimestampBehavior: 'offset',
   });
 
@@ -166,9 +192,7 @@ async function exportMp4WebCodecs({
 
   const videoEncoder = new VideoEncoder({
     output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-    error: (err) => {
-      encoderError = err;
-    },
+    error: (err) => { encoderError = err; },
   });
   videoEncoder.configure(videoConfig);
 
@@ -176,9 +200,7 @@ async function exportMp4WebCodecs({
   if (hasAudio) {
     audioEncoder = new AudioEncoder({
       output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-      error: (err) => {
-        encoderError = err;
-      },
+      error: (err) => { encoderError = err; },
     });
     audioEncoder.configure(audioConfig);
   }
@@ -186,7 +208,6 @@ async function exportMp4WebCodecs({
   const frameDurationUs = Math.round(1_000_000 / fps);
   const keyFrameInterval = fps * 2;
 
-  // Deterministic Offline Frame-by-Frame Render Loop (Zero dropped frames)
   for (let f = 0; f < totalFrames; f++) {
     if (encoderError) throw encoderError;
 
@@ -198,8 +219,8 @@ async function exportMp4WebCodecs({
       duration: frameDurationUs,
     });
 
-    while (videoEncoder.encodeQueueSize > 8) {
-      await new Promise((r) => setTimeout(r, 6));
+    while (videoEncoder.encodeQueueSize > 6) {
+      await new Promise((r) => setTimeout(r, 8));
       if (encoderError) {
         frame.close();
         throw encoderError;
@@ -209,7 +230,7 @@ async function exportMp4WebCodecs({
     videoEncoder.encode(frame, { keyFrame: f % keyFrameInterval === 0 });
     frame.close();
 
-    if (onProgress) {
+    if (onProgress && (f % 3 === 0 || f === totalFrames - 1)) {
       const pct = 5 + ((f + 1) / totalFrames) * (hasAudio ? 80 : 90);
       onProgress({
         phase: 'video',
@@ -220,8 +241,7 @@ async function exportMp4WebCodecs({
       });
     }
 
-    // Yield periodically so browser UI paints smoothly
-    if (f % 3 === 0) {
+    if (f % 4 === 0) {
       await new Promise((r) => setTimeout(r, 0));
     }
   }
@@ -238,7 +258,6 @@ async function exportMp4WebCodecs({
 
   await videoEncoder.flush();
   videoEncoder.close();
-
   if (encoderError) throw encoderError;
 
   if (audioEncoder && mixedAudioBuffer) {
@@ -249,7 +268,7 @@ async function exportMp4WebCodecs({
           frame: totalFrames,
           totalFrames,
           percent: 86 + ratio * 11,
-          status: 'กำลังเข้ารหัสเสียง AAC (48 kHz)...',
+          status: 'กำลังเข้ารหัสเสียง AAC...',
         });
       }
     });
@@ -260,15 +279,22 @@ async function exportMp4WebCodecs({
   if (encoderError) throw encoderError;
 
   muxer.finalize();
-  const buffer = muxer.target.buffer;
-  const blob = new Blob([buffer], { type: 'video/mp4' });
+  const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
   const filename = `${sanitizeFilename(title)}.mp4`;
-  triggerDownload(blob, filename);
 
+  if (onProgress) {
+    onProgress({
+      phase: 'done',
+      frame: totalFrames,
+      totalFrames,
+      percent: 100,
+      status: 'พร้อมบันทึกไฟล์ ✓',
+    });
+  }
+
+  showDownloadOverlay(blob, filename);
   return { format: 'mp4', filename, blob };
 }
-
-/* ==================== FALLBACK PATH: MEDIARECORDER (.WEBM) ==================== */
 
 async function exportWebmFallback({
   totalFrames,
@@ -296,7 +322,6 @@ async function exportWebmFallback({
 
   let audioCtx = null;
   let audioSource = null;
-
   if (mixedAudioBuffer) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioCtx({ sampleRate: mixedAudioBuffer.sampleRate });
@@ -310,8 +335,8 @@ async function exportWebmFallback({
   const combinedStream = new MediaStream(tracks);
   const recorder = new MediaRecorder(combinedStream, {
     mimeType,
-    videoBitsPerSecond: 10_000_000,
-    audioBitsPerSecond: 192_000,
+    videoBitsPerSecond: 4_000_000,
+    audioBitsPerSecond: 128_000,
   });
 
   const chunks = [];
@@ -323,65 +348,39 @@ async function exportWebmFallback({
     recorder.onstop = () => resolve();
   });
 
-  recorder.start(250);
-  if (audioSource) {
-    audioSource.start(0);
-  }
+  recorder.start(500);
+  if (audioSource) audioSource.start(0);
 
   const startMs = performance.now();
   const frameMs = 1000 / fps;
 
   for (let f = 0; f < totalFrames; f++) {
     await renderFrame(f);
-
-    if (onProgress) {
-      const pct = 5 + ((f + 1) / totalFrames) * 92;
+    if (onProgress && f % 3 === 0) {
       onProgress({
         phase: 'fallback-webm',
         frame: f + 1,
         totalFrames,
-        percent: pct,
-        status: `กำลังบันทึก WebM (Fallback) เฟรม ${f + 1}/${totalFrames}`,
+        percent: 5 + ((f + 1) / totalFrames) * 92,
+        status: `กำลังบันทึก WebM เฟรม ${f + 1}/${totalFrames}`,
       });
     }
-
-    const nextTargetMs = startMs + (f + 1) * frameMs;
-    const waitMs = nextTargetMs - performance.now();
-    if (waitMs > 1) {
-      await new Promise((r) => setTimeout(r, waitMs));
-    } else {
-      await new Promise((r) => setTimeout(r, 0));
-    }
+    const waitMs = startMs + (f + 1) * frameMs - performance.now();
+    await new Promise((r) => setTimeout(r, waitMs > 1 ? waitMs : 0));
   }
 
   recorder.stop();
   await stopPromise;
-
-  if (audioSource) {
-    try {
-      audioSource.stop();
-    } catch {
-      // Already ended
-    }
-  }
-  if (audioCtx && audioCtx.state !== 'closed') {
-    await audioCtx.close();
-  }
+  if (audioSource) { try { audioSource.stop(); } catch {} }
+  if (audioCtx && audioCtx.state !== 'closed') await audioCtx.close();
   tracks.forEach((tr) => tr.stop());
 
   const blob = new Blob(chunks, { type: 'video/webm' });
   const filename = `${sanitizeFilename(title)}.webm`;
-  triggerDownload(blob, filename);
-
+  showDownloadOverlay(blob, filename);
   return { format: 'webm', filename, blob };
 }
 
-/* ==================== PUBLIC EXPORT ENTRYPOINT ==================== */
-
-/**
- * Export 1080x1920 30 fps video via WebCodecs H.264/AAC + mp4-muxer,
- * automatically falling back to honest MediaRecorder .webm with clear user notice if unsupported.
- */
 export async function exportVideo({
   totalFrames,
   fps = 30,
@@ -397,9 +396,7 @@ export async function exportVideo({
   const videoConfig = await resolveH264Config(width, height, fps);
   const audioConfig = mixedAudioBuffer ? await resolveAacConfig(mixedAudioBuffer) : null;
 
-  const webCodecsReady = Boolean(videoConfig) && (!mixedAudioBuffer || Boolean(audioConfig));
-
-  if (webCodecsReady) {
+  if (videoConfig && (!mixedAudioBuffer || audioConfig)) {
     return exportMp4WebCodecs({
       totalFrames,
       fps,
@@ -410,24 +407,6 @@ export async function exportVideo({
       onProgress,
       videoConfig,
       audioConfig,
-    });
-  }
-
-  const reason = !videoConfig
-    ? 'เบราว์เซอร์นี้ไม่รองรับ WebCodecs H.264'
-    : 'เบราว์เซอร์นี้ไม่รองรับ WebCodecs AAC';
-
-  window.alert(
-    `${reason}\nระบบจะสลับไปใช้โหมดสำรอง MediaRecorder และส่งออกเป็นไฟล์ .webm ที่เล่นได้จริงแทน`
-  );
-
-  if (onProgress) {
-    onProgress({
-      phase: 'fallback-notice',
-      frame: 0,
-      totalFrames,
-      percent: 5,
-      status: 'สลับเป็นโหมดสำรอง MediaRecorder (.webm)...',
     });
   }
 
