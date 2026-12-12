@@ -66,6 +66,7 @@
       display: grid;
       grid-template-rows: auto 1fr auto;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
       background:
         radial-gradient(circle at 20% 0%, rgba(124, 92, 255, 0.08), transparent 45%),
@@ -539,6 +540,14 @@
     }
 
     @media (max-width: 900px) {
+      html,
+      body {
+        overflow-y: auto;
+      }
+      .studio-shell {
+        height: auto;
+        min-height: 100dvh;
+      }
       .topbar {
         flex-direction: column;
         align-items: stretch;
@@ -548,7 +557,8 @@
         justify-content: flex-start;
       }
       .canvas-frame {
-        max-height: calc(100vh - 260px);
+        height: 58vh;
+        max-height: 560px;
       }
       .controls-row {
         gap: 10px;
@@ -556,6 +566,7 @@
       .export-group {
         width: 100%;
         justify-content: space-between;
+        min-width: 0;
       }
     }
   </style>
@@ -681,6 +692,21 @@
     </div>
   </div>
 
-  <script type="module" src="./main.js"></script>
+  <script type="module">
+    import { initEngine } from './engine/renderer.js';
+    import story from './episode/story.js';
+
+    (async () => {
+      try {
+        await initEngine(story);
+      } catch (err) {
+        console.error(err);
+        const titleEl = document.getElementById('clip-title');
+        const statusEl = document.getElementById('hud-status');
+        if (titleEl) titleEl.textContent = 'โหลดไม่สำเร็จ: ' + (err?.message || err);
+        if (statusEl) statusEl.textContent = 'Error';
+      }
+    })();
+  </script>
 </body>
 </html>
