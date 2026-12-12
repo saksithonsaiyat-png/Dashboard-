@@ -693,18 +693,37 @@
   </div>
 
   <script type="module">
-    import { initEngine } from './engine/renderer.js';
-    import story from './episode/story.js';
+    const showError = (msg) => {
+      const titleEl = document.getElementById('clip-title');
+      if (titleEl) titleEl.textContent = 'พบ Error (ดูในกรอบวิดีโอ)';
+      const frame = document.querySelector('.canvas-frame');
+      if (frame) {
+        let box = document.getElementById('err-box');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'err-box';
+          box.style.cssText = 'position:absolute;inset:12px;background:rgba(120,10,20,0.92);color:#fff;padding:14px;border-radius:12px;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;z-index:50;word-break:break-word;';
+          frame.appendChild(box);
+        }
+        box.textContent += msg + '\n\n';
+      }
+    };
+
+    window.addEventListener('error', (e) => showError('JS ERROR: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => showError('PROMISE ERROR: ' + (e.reason?.stack || e.reason)));
 
     (async () => {
       try {
-        await initEngine(story);
+        showError('1/3 กำลังโหลด renderer.js...');
+        const { initEngine } = await import('./engine/renderer.js');
+        showError('2/3 กำลังโหลด story.js...');
+        const storyMod = await import('./episode/story.js');
+        showError('3/3 กำลังเริ่ม initEngine...');
+        await initEngine(storyMod.default || storyMod.story);
+        const box = document.getElementById('err-box');
+        if (box) box.remove();
       } catch (err) {
-        console.error(err);
-        const titleEl = document.getElementById('clip-title');
-        const statusEl = document.getElementById('hud-status');
-        if (titleEl) titleEl.textContent = 'โหลดไม่สำเร็จ: ' + (err?.message || err);
-        if (statusEl) statusEl.textContent = 'Error';
+        showError('IMPORT/INIT FAIL:\n' + (err?.stack || err?.message || err));
       }
     })();
   </script>
