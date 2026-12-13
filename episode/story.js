@@ -1,19 +1,17 @@
-// Synced V7 Vertical Story: "The Shed at Dulwich" (Fake #1 London Restaurant)
-// Exact Waveform Duration: 87.90s -> 2,637 frames @ 30 fps | Seamless Loop Ending
+// Synced V7.5 Vertical Story: "The Shed at Dulwich" (Fake #1 London Restaurant)
+// Exact Waveform Duration: 87.90s -> 2,637 frames @ 30 fps | Seamless Loop + Cinematic Lighting
 import * as THREE from 'three';
 import { M, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
 import { OUTFITS, drawFxCard } from './cast.js';
 import { buildWorld, updateWorld } from './world.js';
 
-const DEG = Math.PI / 180;
-
 export const title = 'ชายที่ปั้น "ร้านอาหารปลอม" จนขึ้นอันดับ 1 ในลอนดอน!';
-export const slug = 'fake-london-restaurant-v7';
+export const slug = 'fake-london-restaurant-v75';
 export const fps = 30;
 export const durationSec = 87.90;
 export const totalFrames = 2637;
-export const background = '#4a8fe0';
+export const background = '#1862d6';
 
 export const shots = [
   { id: 'hook',      name: 'Shot 1: เพิงหลังบ้าน & โฟมโกนหนวด',  start: 0,    end: 263,  light: 'brightDay' },
@@ -74,26 +72,27 @@ export const audioCues = {
   ],
 };
 
+// V7.5 High-Contrast Cinematic Lighting Presets (low ambient hemi + strong oblique sunlight)
 const LIGHTS = {
   brightDay: {
-    sky: '#d9f0ff', ground: '#6da145', hemi: 1.05, sun: '#fff6de', sunI: 1.55,
-    top: '#2475e8', hor: '#bde4ff', fog: '#bde4ff', sat: 1.20, gain: 1.05, lift: 0.005, vig: 0.16,
-    bloom: 0.16, warmTint: '#fffaf0', coolTint: '#eef6ff', sunSize: 0.85,
+    sky: '#9fd0ff', ground: '#2a4528', hemi: 0.48, sun: '#fff0c8', sunI: 2.65,
+    top: '#1862d6', hor: '#a8dcff', fog: '#a8dcff', sat: 1.28, gain: 1.32, lift: 0.002, vig: 0.24,
+    bloom: 0.26, ao: 0.88, contrast: 1.06, warmTint: '#fff2cf', coolTint: '#cde0ff', shadowTint: '#2b3459', sunSize: 1.0,
   },
   studioMacro: {
-    sky: '#cbd5e1', ground: '#1e293b', hemi: 0.72, sun: '#fff1d0', sunI: 1.45,
-    top: '#0f172a', hor: '#334155', fog: '#1e293b', sat: 1.24, gain: 1.06, lift: 0.003, vig: 0.32,
-    bloom: 0.28, warmTint: '#fff5e0', coolTint: '#e2ecff', sunSize: 0.0,
+    sky: '#64748b', ground: '#0f172a', hemi: 0.34, sun: '#ffe6b3', sunI: 2.45,
+    top: '#090f1f', hor: '#1e293b', fog: '#162033', sat: 1.32, gain: 1.34, lift: 0.001, vig: 0.38,
+    bloom: 0.38, ao: 0.95, contrast: 1.08, warmTint: '#ffebbf', coolTint: '#bed4ff', shadowTint: '#1f2642', sunSize: 0.0,
   },
   goldenCity: {
-    sky: '#ffdfae', ground: '#5c5470', hemi: 0.95, sun: '#ffc773', sunI: 1.65,
-    top: '#3b4d9b', hor: '#ffba73', fog: '#f7ca94', sat: 1.25, gain: 1.07, lift: 0.005, vig: 0.20,
-    bloom: 0.42, warmTint: '#fff2db', coolTint: '#e6e8ff', sunSize: 1.1,
+    sky: '#ffb870', ground: '#2e2447', hemi: 0.44, sun: '#ffaa44', sunI: 2.85,
+    top: '#243078', hor: '#ff964f', fog: '#eb9e63', sat: 1.34, gain: 1.35, lift: 0.002, vig: 0.28,
+    bloom: 0.52, ao: 0.85, contrast: 1.07, warmTint: '#ffe3ad', coolTint: '#c8ccff', shadowTint: '#2f264f', sunSize: 1.35,
   },
   bistroNight: {
-    sky: '#2a3d66', ground: '#141a2b', hemi: 0.52, sun: '#ffbe66', sunI: 1.05,
-    top: '#090f24', hor: '#1e2f56', fog: '#141f3d', sat: 1.24, gain: 1.04, lift: 0.002, vig: 0.36,
-    bloom: 0.56, warmTint: '#ffecc7', coolTint: '#ceddff', sunSize: 0.0,
+    sky: '#1d3261', ground: '#0a0f1f', hemi: 0.26, sun: '#ffab40', sunI: 1.65,
+    top: '#05091a', hor: '#14234a', fog: '#0d1733', sat: 1.30, gain: 1.32, lift: 0.001, vig: 0.42,
+    bloom: 0.68, ao: 0.92, contrast: 1.08, warmTint: '#ffe0a3', coolTint: '#a8c2ff', shadowTint: '#171f3d', sunSize: 0.0,
   },
 };
 
@@ -107,9 +106,9 @@ const CAM_KEYS = [
   { f: 666,  pos: [0.85, 1.68, 3.6],   look: [0.0, 1.48, -2.4],   fov: 36 },
   // Shot 3: Macro Cutaway of Fake Food Plates (x=30)
   { f: 667,  pos: [30.0, 2.25, 2.65],  look: [30.0, 1.08, 0.05],  fov: 36, cut: true },
-  { f: 800,  pos: [28.95, 1.85, 1.75], look: [28.95, 1.10, 0.1],  fov: 32 }, // Bleach egg
-  { f: 895,  pos: [30.0, 1.82, 1.65],  look: [30.0, 1.22, 0.1],   fov: 32 }, // Shaving foam
-  { f: 985,  pos: [31.05, 1.82, 1.75], look: [31.05, 1.12, 0.1],  fov: 32 }, // Sponge steak
+  { f: 800,  pos: [28.95, 1.85, 1.75], look: [28.95, 1.10, 0.1],  fov: 32 },
+  { f: 895,  pos: [30.0, 1.82, 1.65],  look: [30.0, 1.22, 0.1],   fov: 32 },
+  { f: 985,  pos: [31.05, 1.82, 1.75], look: [31.05, 1.12, 0.1],  fov: 32 },
   { f: 1067, pos: [30.0, 2.15, 2.95],  look: [30.0, 1.15, 0.05],  fov: 37 },
   // Shot 4: Fake Reviews Rocket to #1 (x=60)
   { f: 1068, pos: [59.0, 1.75, 4.6],   look: [60.2, 1.55, -1.2],  fov: 40, cut: true },
@@ -145,7 +144,7 @@ function shotAt(f) {
 
 export async function setup({ scene }) {
   worldRefs = buildWorld(scene);
-  scene.fog = new THREE.Fog('#bde4ff', 14, 54);
+  scene.fog = new THREE.Fog('#a8dcff', 14, 54);
 
   oobah = new Card({ outfit: OUTFITS.oobah, height: 1.78, maxYaw: 0.45 });
   friend1 = new Card({ outfit: OUTFITS.friend1, height: 1.72, maxYaw: 0.45 });
@@ -169,15 +168,15 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   else if (S.id === 'vip_queue') zoneX = 90;
   else if (S.id === 'microwave' || S.id === 'vip_love') zoneX = 120;
 
-  // Apply dynamic Tontorpai lighting
+  // Apply dynamic V7.5 oblique sun lighting so shadows stretch visibly across the ground
   if (worldRefs) {
     worldRefs.hemi.color.set(L.sky);
     worldRefs.hemi.groundColor.set(L.ground);
     worldRefs.hemi.intensity = L.hemi;
     worldRefs.sun.color.set(L.sun);
     worldRefs.sun.intensity = L.sunI;
-    worldRefs.sun.position.set(zoneX + 9, 13, 9);
-    worldRefs.sun.target.position.set(zoneX, 1.0, -1.0);
+    worldRefs.sun.position.set(zoneX + 11, 9.5, 6.5);
+    worldRefs.sun.target.position.set(zoneX, 0.8, -1.2);
     worldRefs.sun.target.updateMatrixWorld();
     worldRefs.sky.uniforms.uTop.value.set(L.top);
     worldRefs.sky.uniforms.uHor.value.set(L.hor);
@@ -209,9 +208,9 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     oobah.group.visible = true;
     oobah.setOutfit(OUTFITS.oobah);
     const isSign = S.id === 'shed_sign';
-    const b = talkBounce(frame, mouth, isSign ? 'normal' : 'normal', 1);
+    const b = talkBounce(frame, mouth, 'normal', 1);
     oobah.update(camera, {
-      pos: [0.0, 0, -0.5], // 2.9m in front of shed -> 0% clipping!
+      pos: [0.0, 0, -0.5],
       expr: isSign ? 'smug' : 'sparkle',
       pose: isSign ? 'holdPhone' : 'point',
       eyeLook: isSign ? [0.6, 0.2] : [0, 0],
@@ -223,7 +222,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [0.0, 1.35, -0.5];
   } else if (S.id === 'fake_food') {
-    // Pure 3D Macro Cutaway (Tontorpai signature shot) with crisp 1-2 word Diagram Badges
     cinf = 3.2;
     if (frame >= 790 && frame < 875) {
       focusTarget = [28.95, 1.12, 0.1];
@@ -263,7 +261,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     vip1.group.visible = true;
     vip2.group.visible = true;
 
-    // VIPs stand in front of velvet rope (z = +0.6), Oobah stands behind gate (z = -2.0) -> Zero clipping!
     const bV1 = talkBounce(frame, 0.6, 'shock', 4);
     const bV2 = talkBounce(frame, 0.6, 'angry', 5);
     vip1.update(camera, {
@@ -292,7 +289,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     oobah.setOutfit(OUTFITS.oobahChef);
     const atMw = frame >= 1989;
     oobah.update(camera, {
-      pos: atMw ? [122.3, 0, -0.55] : [120.2, 0, -1.0], // Well clear of counter at z=-1.6!
+      pos: atMw ? [122.3, 0, -0.55] : [120.2, 0, -1.0],
       expr: atMw ? 'smug' : 'sparkle',
       pose: atMw ? 'point' : 'cheer',
       facing: 1,
@@ -315,7 +312,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     oobah.group.visible = true;
     oobah.setOutfit(OUTFITS.oobahChef);
 
-    // Guests positioned cleanly on left & right of candlelit table (x=-0.6, radius 0.75) -> Zero clipping!
     const bL1 = talkBounce(frame, 0.7, 'laugh', 4);
     const bL2 = talkBounce(frame, 0.7, 'laugh', 5);
     vip1.update(camera, {
@@ -338,15 +334,18 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   return {
     focusTarget,
     cinf,
-    inkStrength: 0.88,
-    inkRadius: 1.42,
+    inkStrength: 0.85,
+    inkRadius: 1.4,
     saturation: L.sat,
     gain: L.gain,
     lift: L.lift,
     vignette: L.vig,
     bloom: L.bloom,
+    aoStrength: L.ao,
+    contrast: L.contrast,
     warmTint: L.warmTint,
     coolTint: L.coolTint,
+    shadowTint: L.shadowTint,
     flash: 0,
     badges,
   };
