@@ -1,5 +1,5 @@
 // Synced V8 Ricks-Style Short: "Target Fixation — The Lone Tree"
-// Exact Audio Duration: 95.00s (1:35.00) -> 2,850 frames @ 30 fps | 28 Fast-Paced Shots
+// Exact Audio Duration: 95.00s (1:35.00) -> 2,850 frames @ 30 fps | Rich Sky, Clouds & Long Shadows
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
@@ -13,9 +13,8 @@ export const slug = 'target-fixation-lone-tree-v8';
 export const fps = 30;
 export const durationSec = 95.00;
 export const totalFrames = 2850;
-export const background = '#1862d6';
+export const background = '#1d6ed6';
 
-// 28 Fast-Paced Shots (Ricks Clips rhythm — synced directly to all 34 audio pauses)
 export const shots = [
   { id: 's01_hook_tree',  name: '01: ต้นไม้ต้นเดียวริมถนน',       start: 0,    end: 99,   light: 'brightPlains' },
   { id: 's02_hook_crash', name: '02: รถหักพวงมาลัยพุ่งชน!',       start: 100,  end: 183,  light: 'brightPlains' },
@@ -47,7 +46,6 @@ export const shots = [
   { id: 's28_stump_end',  name: '28: ต่อให้เหลือแค่ตอไม้ก็ตาม!',    start: 2746, end: 2849, light: 'twilightMind' },
 ];
 
-// Kinetic Word-by-Word Thai Subtitles (Synced to exact 34 waveform pauses)
 export const subtitles = [
   { start: 0,    end: 99,   words: ['ปลูกต้นไม้ไว้', 'แค่[y]ต้นเดียว[/y]', 'ริมถนนโล่งๆ...'] },
   { start: 100,  end: 183,  words: ['รถจะหักพวงมาลัย', '[r]พุ่งชนมันเอง![/r]'] },
@@ -104,52 +102,60 @@ export const audioCues = {
   ],
 };
 
+// Calibrated Cinematic Lighting (deep vivid sky, sunlit clouds, rich cast shadows — NO white washout!)
 const LIGHTS = {
   brightPlains: {
-    sky: '#9fd0ff', ground: '#4a5a32', hemi: 0.52, sun: '#fff2cc', sunI: 2.65,
-    top: '#1862d6', hor: '#bde4ff', fog: '#bde4ff', sat: 1.26, gain: 1.30, lift: 0.002, vig: 0.22,
-    bloom: 0.28, ao: 0.86, contrast: 1.06, warmTint: '#fff5d6', coolTint: '#cde0ff', shadowTint: '#2b3452', sunSize: 1.0,
+    sky: '#5ca4f0', ground: '#24331d', hemi: 0.34, sun: '#ffe3a3', sunI: 3.15, fillI: 0.72,
+    top: '#0a3a9c', mid: '#1f70d8', hor: '#76bcf0', fog: '#72b6eb',
+    cloudTop: '#fffdf5', cloudBot: '#6c9cd4',
+    sat: 1.24, gain: 1.08, lift: 0.001, vig: 0.20,
+    bloom: 0.22, ao: 0.85, contrast: 1.05, warmTint: '#fff4d6', coolTint: '#cde0ff', shadowTint: '#232e4f', sunSize: 1.15,
   },
   goldenDrama: {
-    sky: '#ffc478', ground: '#3d3024', hemi: 0.44, sun: '#ffb347', sunI: 2.85,
-    top: '#243c8c', hor: '#ffaa5c', fog: '#f0b87d', sat: 1.32, gain: 1.34, lift: 0.002, vig: 0.28,
-    bloom: 0.48, ao: 0.90, contrast: 1.08, warmTint: '#ffe3ad', coolTint: '#c8ccff', shadowTint: '#2b2447', sunSize: 1.35,
+    sky: '#ffae5c', ground: '#2b2019', hemi: 0.28, sun: '#ffaa3b', sunI: 3.35, fillI: 0.58,
+    top: '#183078', mid: '#c45e3d', hor: '#ffa64d', fog: '#e39652',
+    cloudTop: '#ffe3b3', cloudBot: '#6b4768',
+    sat: 1.28, gain: 1.10, lift: 0.001, vig: 0.26,
+    bloom: 0.38, ao: 0.90, contrast: 1.07, warmTint: '#ffe1a8', coolTint: '#c8ccff', shadowTint: '#261f42', sunSize: 1.45,
   },
   twilightMind: {
-    sky: '#38bdf8', ground: '#111827', hemi: 0.36, sun: '#fde047', sunI: 1.95,
-    top: '#09112b', hor: '#1e3a6e', fog: '#142447', sat: 1.34, gain: 1.32, lift: 0.002, vig: 0.36,
-    bloom: 0.62, ao: 0.92, contrast: 1.08, warmTint: '#ffecb8', coolTint: '#a5ccff', shadowTint: '#131936', sunSize: 0.0,
+    sky: '#38bdf8', ground: '#0f172a', hemi: 0.26, sun: '#fde047', sunI: 2.05, fillI: 0.45,
+    top: '#050c24', mid: '#122859', hor: '#274d8a', fog: '#1b3563',
+    cloudTop: '#5b84c4', cloudBot: '#132040',
+    sat: 1.30, gain: 1.12, lift: 0.001, vig: 0.34,
+    bloom: 0.50, ao: 0.92, contrast: 1.08, warmTint: '#ffecb8', coolTint: '#a5ccff', shadowTint: '#111836', sunSize: 0.0,
   },
   lighthouseDark: {
-    sky: '#1e293b', ground: '#090d16', hemi: 0.26, sun: '#ffe57f', sunI: 1.45,
-    top: '#040712', hor: '#111e3b', fog: '#0b1326', sat: 1.35, gain: 1.30, lift: 0.001, vig: 0.42,
-    bloom: 0.72, ao: 0.92, contrast: 1.09, warmTint: '#ffe8a3', coolTint: '#99b8ff', shadowTint: '#0e1429', sunSize: 0.0,
+    sky: '#1e293b', ground: '#090d16', hemi: 0.22, sun: '#ffe57f', sunI: 1.45, fillI: 0.32,
+    top: '#030612', mid: '#0b1633', hor: '#15274d', fog: '#0d1936',
+    cloudTop: '#334d80', cloudBot: '#0a1226',
+    sat: 1.32, gain: 1.10, lift: 0.001, vig: 0.40,
+    bloom: 0.62, ao: 0.92, contrast: 1.08, warmTint: '#ffe8a3', coolTint: '#99b8ff', shadowTint: '#0d1329', sunSize: 0.0,
   },
 };
 
-// 28 Distinct, Fast-Paced Camera Shots (Zero stagnant camera holds!)
 const CAM_KEYS = [
-  // 01: Hook lone tree
+  // 01: Hook lone tree (shows rich blue sky, sun, clouds & diagonal cast shadow across road!)
   { f: 0,    pos: [-1.5, 2.2, 11.5],   look: [3.6, 2.2, 0.0],     fov: 40 },
-  { f: 99,   pos: [0.5, 1.8, 7.5],     look: [3.8, 2.0, 0.0],     fov: 38 },
+  { f: 99,   pos: [0.5, 1.8, 7.8],     look: [3.8, 2.0, 0.0],     fov: 38 },
   // 02: Hook sedan swerves straight into tree!
-  { f: 100,  pos: [-1.2, 1.4, 8.8],    look: [2.4, 1.1, 2.0],     fov: 40, cut: true },
-  { f: 183,  pos: [-0.4, 1.5, 5.2],    look: [3.2, 1.1, 0.5],     fov: 36, roll: -2.2 * DEG },
+  { f: 100,  pos: [-1.2, 1.5, 9.0],    look: [2.4, 1.1, 2.0],     fov: 40, cut: true },
+  { f: 183,  pos: [-0.4, 1.5, 5.4],    look: [3.2, 1.1, 0.5],     fov: 36, roll: -2.2 * DEG },
   // 03: Endless dead-straight road drone view
-  { f: 184,  pos: [0.0, 9.5, 26.0],    look: [0.0, 1.2, -14.0],   fov: 44, cut: true },
-  { f: 291,  pos: [0.0, 6.5, 18.0],    look: [1.5, 1.4, -4.0],    fov: 42 },
+  { f: 184,  pos: [0.0, 9.0, 26.0],    look: [0.0, 1.5, -14.0],   fov: 44, cut: true },
+  { f: 291,  pos: [0.0, 6.2, 18.0],    look: [1.5, 1.6, -4.0],    fov: 42 },
   // 04: Nothing around except this ONE tree
-  { f: 292,  pos: [-4.5, 2.1, 6.5],    look: [4.1, 2.5, 0.0],     fov: 38, cut: true },
-  { f: 402,  pos: [-2.0, 1.8, 5.8],    look: [4.1, 2.3, 0.0],     fov: 36 },
+  { f: 292,  pos: [-4.5, 2.1, 6.8],    look: [4.1, 2.4, 0.0],     fov: 38, cut: true },
+  { f: 402,  pos: [-2.0, 1.9, 6.0],    look: [4.1, 2.3, 0.0],     fov: 36 },
   // 05: Weekly crash into tree
   { f: 403,  pos: [6.8, 1.6, 7.2],     look: [2.2, 1.1, 1.5],     fov: 38, cut: true },
   { f: 525,  pos: [6.2, 1.5, 4.6],     look: [3.2, 1.1, 0.6],     fov: 35 },
-  // 06: Worker nails giant flashing arrow onto trunk
-  { f: 526,  pos: [1.5, 2.3, 5.2],     look: [3.8, 2.4, 0.4],     fov: 36, cut: true },
-  { f: 677,  pos: [2.4, 2.5, 4.2],     look: [3.9, 2.6, 0.4],     fov: 34 },
-  // 07: Flashing arrow blinding close-up
-  { f: 678,  pos: [3.9, 2.75, 4.4],    look: [3.9, 2.75, 0.6],    fov: 34, cut: true },
-  { f: 766,  pos: [3.9, 2.75, 3.6],    look: [3.9, 2.75, 0.6],    fov: 32 },
+  // 06: Worker nails giant flashing arrow onto trunk (pulled back so full sign fits cleanly!)
+  { f: 526,  pos: [1.2, 2.2, 6.8],     look: [3.6, 2.2, 0.4],     fov: 38, cut: true },
+  { f: 677,  pos: [2.2, 2.4, 5.8],     look: [3.8, 2.4, 0.4],     fov: 36 },
+  // 07: Flashing arrow full framing
+  { f: 678,  pos: [3.8, 2.75, 6.2],    look: [3.9, 2.75, 0.6],    fov: 36, cut: true },
+  { f: 766,  pos: [3.8, 2.75, 5.2],    look: [3.9, 2.75, 0.6],    fov: 34 },
   // 08: Crashes DOUBLE!
   { f: 767,  pos: [-1.5, 2.2, 7.8],    look: [3.2, 1.2, 0.8],     fov: 40, cut: true },
   { f: 850,  pos: [0.5, 1.8, 5.6],     look: [3.2, 1.3, 0.8],     fov: 38, roll: 2.5 * DEG },
@@ -162,12 +168,12 @@ const CAM_KEYS = [
   // 11: Sheriff cruises out to investigate
   { f: 1057, pos: [-2.8, 1.45, 20.0],  look: [1.2, 1.1, 14.0],    fov: 38, cut: true },
   { f: 1173, pos: [-2.4, 1.40, 14.5],  look: [1.4, 1.1, 10.5],    fov: 36 },
-  // 12: Crawling slowly at 20 km/h side tracking shot
+  // 12: Crawling slowly at 20 km/h
   { f: 1174, pos: [-2.5, 1.15, 12.2],  look: [1.5, 0.95, 10.2],   fov: 35, cut: true },
   { f: 1265, pos: [-2.2, 1.15, 7.5],   look: [1.8, 0.95, 6.2],    fov: 35 },
-  // 13: POV Inside Sheriff Car (both hands gripping steering wheel!)
-  { f: 1266, pos: [1.6, 1.12, 8.8],    look: [2.2, 0.95, 0.0],    fov: 46, cut: true },
-  { f: 1340, pos: [2.0, 1.12, 5.6],    look: [3.6, 1.05, 0.0],    fov: 46 },
+  // 13: FIXED POV Inside Sheriff Car (clear windshield view of road + tree + turning wheel!)
+  { f: 1266, pos: [1.5, 1.35, 10.5],   look: [2.8, 1.35, 0.0],    fov: 46, cut: true },
+  { f: 1340, pos: [2.1, 1.35, 6.2],    look: [3.8, 1.35, 0.0],    fov: 46 },
   // 14: Sheriff SLAMS right into trunk!
   { f: 1341, pos: [0.0, 1.65, 6.6],    look: [3.2, 1.15, 0.8],    fov: 38, cut: true },
   { f: 1425, pos: [1.0, 1.50, 5.0],    look: [3.4, 1.15, 0.8],    fov: 36, roll: -2.4 * DEG },
@@ -175,20 +181,20 @@ const CAM_KEYS = [
   { f: 1426, pos: [0.2, 1.55, 3.8],    look: [1.8, 1.40, 1.4],    fov: 32, cut: true },
   { f: 1495, pos: [0.8, 1.52, 3.1],    look: [1.8, 1.42, 1.4],    fov: 30 },
   // 16: Sheriff swings axe chopping tree!
-  { f: 1496, pos: [0.4, 1.65, 4.6],    look: [3.4, 1.35, 0.2],    fov: 38, cut: true },
-  { f: 1599, pos: [1.2, 1.55, 3.9],    look: [3.6, 1.30, 0.2],    fov: 36 },
+  { f: 1496, pos: [0.4, 1.65, 4.8],    look: [3.4, 1.35, 0.2],    fov: 38, cut: true },
+  { f: 1599, pos: [1.2, 1.55, 4.1],    look: [3.6, 1.30, 0.2],    fov: 36 },
   // 17: Tree topples down crashing to the grass!
   { f: 1600, pos: [1.5, 2.2, 9.5],     look: [5.2, 2.2, 0.0],     fov: 42, cut: true },
   { f: 1680, pos: [2.5, 1.8, 8.8],     look: [6.4, 1.0, 0.0],     fov: 42 },
-  // 18: Tow driver horrified watching his business collapse
+  // 18: Tow driver horrified watching business collapse
   { f: 1681, pos: [-2.0, 1.55, 4.4],   look: [-4.3, 1.35, 2.5],   fov: 34, cut: true },
   { f: 1750, pos: [-2.5, 1.52, 3.8],   look: [-4.3, 1.38, 2.5],   fov: 32 },
   // 19: Fixed cruiser cruising back enjoying empty road
   { f: 1751, pos: [-2.2, 1.65, 15.5],  look: [1.2, 1.1, 9.5],     fov: 38, cut: true },
   { f: 1886, pos: [-1.8, 1.55, 10.0],  look: [1.6, 1.0, 5.0],     fov: 38 },
-  // 20: Cruiser drifts right toward remaining stump!
-  { f: 1887, pos: [1.8, 1.12, 7.6],    look: [3.8, 0.65, 0.0],    fov: 44, cut: true },
-  { f: 1965, pos: [2.6, 1.12, 4.2],    look: [4.1, 0.55, 0.0],    fov: 44 },
+  // 20: FIXED POV drifting straight toward remaining STUMP!
+  { f: 1887, pos: [1.7, 1.32, 9.2],    look: [3.9, 0.90, 0.0],    fov: 46, cut: true },
+  { f: 1965, pos: [2.6, 1.30, 4.8],    look: [4.1, 0.72, 0.0],    fov: 46 },
   // 21: PLOWS straight into the STUMP!
   { f: 1966, pos: [0.4, 1.50, 5.2],    look: [3.6, 0.75, 0.4],    fov: 36, cut: true },
   { f: 2036, pos: [1.2, 1.35, 4.0],    look: [3.8, 0.70, 0.2],    fov: 34, roll: 2.8 * DEG },
@@ -206,25 +212,25 @@ const CAM_KEYS = [
   { f: 2455, pos: [92.8, 4.5, 8.2],    look: [90.0, 5.2, -4.5],   fov: 42 },
   // 26: Giant flashing arrow locking driver's eyes
   { f: 2456, pos: [0.5, 2.2, 7.6],     look: [4.0, 2.4, 0.2],     fov: 36, cut: true },
-  { f: 2605, pos: [1.6, 2.3, 5.2],     look: [4.0, 2.4, 0.2],     fov: 32 },
-  // 27: POV Hands slowly turning wheel into the tree!
-  { f: 2606, pos: [1.5, 1.12, 9.2],    look: [3.8, 1.4, 0.0],     fov: 46, cut: true },
-  { f: 2745, pos: [2.5, 1.12, 4.5],    look: [4.1, 1.1, 0.0],     fov: 46 },
+  { f: 2605, pos: [1.6, 2.3, 5.8],     look: [4.0, 2.4, 0.2],     fov: 34 },
+  // 27: FIXED POV Hands slowly turning wheel into the tree!
+  { f: 2606, pos: [1.5, 1.35, 10.2],   look: [3.8, 1.45, 0.0],    fov: 46, cut: true },
+  { f: 2745, pos: [2.5, 1.35, 5.2],    look: [4.1, 1.25, 0.0],    fov: 46 },
   // 28: Final punchline — even when it's JUST A STUMP!
   { f: 2746, pos: [1.8, 1.35, 4.6],    look: [4.1, 0.55, 0.0],    fov: 34, cut: true },
   { f: 2849, pos: [2.6, 1.10, 3.0],    look: [4.1, 0.50, 0.0],    fov: 30 },
 ];
 
 const KICKS = [
-  { f: 145,  amp: 1.0 }, // Hook crash
-  { f: 495,  amp: 0.9 }, // Weekly crash
-  { f: 795,  amp: 1.0 }, // Double crash
-  { f: 1380, amp: 1.0 }, // Sheriff crash #1
+  { f: 145,  amp: 1.0 },
+  { f: 495,  amp: 0.9 },
+  { f: 795,  amp: 1.0 },
+  { f: 1380, amp: 1.0 },
   { f: 1510, amp: 0.55 },
   { f: 1545, amp: 0.55 },
   { f: 1575, amp: 0.70 },
-  { f: 1645, amp: 0.85 }, // Tree hits ground
-  { f: 1995, amp: 1.0 },  // Sheriff hits stump!
+  { f: 1645, amp: 0.85 },
+  { f: 1995, amp: 1.0 },
 ];
 
 let worldRefs = null;
@@ -236,7 +242,8 @@ function shotAt(f) {
 
 export async function setup({ scene }) {
   worldRefs = await buildWorld(scene);
-  scene.fog = new THREE.Fog('#bde4ff', 22, 85);
+  // Push fog much farther back (38..128m) so sky, clouds & trees NEVER wash out!
+  scene.fog = new THREE.Fog('#72b6eb', 38, 128);
 
   sheriff = new Card({ outfit: OUTFITS.sheriff, height: 1.80, maxYaw: 0.42 });
   towDriver = new Card({ outfit: OUTFITS.towDriver, height: 1.76, maxYaw: 0.42 });
@@ -256,14 +263,29 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     worldRefs.hemi.color.set(L.sky);
     worldRefs.hemi.groundColor.set(L.ground);
     worldRefs.hemi.intensity = L.hemi;
+
+    // Cross-lighting oblique sun casting long visible shadows across the road!
     worldRefs.sun.color.set(L.sun);
     worldRefs.sun.intensity = L.sunI;
-    worldRefs.sun.position.set(zoneX + 14, 11, 9);
-    worldRefs.sun.target.position.set(zoneX + 2, 1.0, 0);
+    worldRefs.sun.position.set(zoneX + 14, 10.5, -14);
+    worldRefs.sun.target.position.set(zoneX + 1.5, 0.5, 2.0);
     worldRefs.sun.target.updateMatrixWorld();
+
+    if (worldRefs.fillLight) {
+      worldRefs.fillLight.intensity = L.fillI;
+      worldRefs.fillLight.position.set(zoneX - 10, 6.5, 14);
+    }
+
     worldRefs.sky.uniforms.uTop.value.set(L.top);
+    worldRefs.sky.uniforms.uMid.value.set(L.mid);
     worldRefs.sky.uniforms.uHor.value.set(L.hor);
     worldRefs.sky.uniforms.uSunSize.value = L.sunSize;
+
+    // Tint 3D clouds dynamically to match day / sunset / twilight mood!
+    if (worldRefs.clouds?.uniforms) {
+      worldRefs.clouds.uniforms.uTopColor.value.set(L.cloudTop);
+      worldRefs.clouds.uniforms.uBotColor.value.set(L.cloudBot);
+    }
   }
   if (scene.fog) scene.fog.color.set(L.fog);
 
@@ -271,7 +293,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const camState = camFromKeys(CAM_KEYS, frame, { kicks: KICKS, drift: 0.006 });
   applyCam(camera, camState);
 
-  // Compute World Props & Vehicle Motion per Shot
   const W = {
     treeFall: 0,
     hideTree: false,
@@ -287,16 +308,14 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     inLighthouse,
   };
 
-  // Tree chopped & toppled state (F 1600–2036 & final stump F 2746–2849)
   if (frame >= 1600 && frame < 1681) {
     W.treeFall = M.easeIn(ramp(frame, 1605, 1648));
   } else if (frame >= 1681 && frame <= 2036) {
     W.treeFall = 1.0;
   } else if (frame >= 2746) {
-    W.hideTree = true; // Only stump remains for the final punchline!
+    W.hideTree = true;
   }
 
-  // Vehicles choreography
   if (S.id === 's02_hook_crash') {
     const u = M.easeIn(ramp(frame, 100, 145));
     W.sedan = { x: lerp(1.4, 3.2, u), z: lerp(14.0, 2.2, u), ry: Math.PI - u * 0.42 };
@@ -307,15 +326,13 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     const u = M.easeIn(ramp(frame, 767, 795));
     W.sedan = { x: lerp(1.2, 3.2, u), z: lerp(11.0, 2.2, u), ry: Math.PI - u * 0.45 };
   } else if (S.id === 's09_lawn_chair' || S.id === 's10_rich_tow') {
-    // Crashed sedan sits smoking by tree while tow driver profits!
     W.sedan = { x: 3.2, z: 2.2, ry: Math.PI - 0.45 };
   } else if (S.id === 's11_sheriff_go' || S.id === 's12_crawl_20') {
     const u = ramp(frame, 1057, 1265);
     W.sheriff = { x: lerp(1.4, 1.8, u), z: lerp(18.0, 6.2, u), ry: Math.PI };
   } else if (S.id === 's13_pov_grip') {
     const u = ramp(frame, 1266, 1340);
-    const px = lerp(1.6, 2.0, u), pz = lerp(8.8, 5.6, u);
-    W.pov = { x: px, y: 0.42, z: pz, ry: -u * 0.25, steer: u * 0.48 };
+    W.pov = { steer: u * 0.55 };
   } else if (S.id === 's14_sheriff_hit') {
     const u = M.easeIn(ramp(frame, 1341, 1380));
     W.sheriff = { x: lerp(2.0, 3.3, u), z: lerp(5.6, 2.2, u), ry: Math.PI - u * 0.42 };
@@ -326,7 +343,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     W.sheriff = { x: lerp(1.4, 1.9, u), z: lerp(14.5, 5.2, u), ry: Math.PI };
   } else if (S.id === 's20_stump_aim') {
     const u = ramp(frame, 1887, 1965);
-    W.pov = { x: lerp(1.8, 2.6, u), y: 0.42, z: lerp(7.6, 4.2, u), ry: -u * 0.32, steer: u * 0.55 };
+    W.pov = { steer: u * 0.62 };
   } else if (S.id === 's21_stump_hit') {
     const u = M.easeIn(ramp(frame, 1966, 1995));
     W.sheriff = { x: lerp(2.5, 3.5, u), z: lerp(4.6, 1.6, u), ry: Math.PI - u * 0.35, rx: u > 0.9 ? -0.14 : 0 };
@@ -340,11 +357,10 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     W.laserFrom = [1.2, 1.6, 8.2];
   } else if (S.id === 's27_pov_steer') {
     const u = M.smooth(ramp(frame, 2606, 2745));
-    const px = lerp(1.5, 2.5, u), pz = lerp(9.2, 4.5, u);
-    W.pov = { x: px, y: 0.42, z: pz, ry: -u * 0.36, steer: u * 0.72 };
+    W.pov = { steer: u * 0.85 };
     W.showReticle = true;
     W.reticleY = 2.2;
-    W.laserFrom = [px, 1.25, pz - 0.5];
+    W.laserFrom = [camera.position.x, camera.position.y - 0.05, camera.position.z - 0.8];
   } else if (S.id === 's28_stump_end') {
     W.showReticle = true;
     W.reticleY = 0.55;
@@ -353,12 +369,10 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
 
   updateWorld(worldRefs, W, frame, camera);
 
-  // Hide all 2D characters cleanly by default per shot
   [sheriff, towDriver, driver1, worker].forEach((c) => { c.group.visible = false; });
 
-  const mouth = hasVoice ? lipOpen : (Math.sin(frame * 0.7) > 0 ? 0.65 : 0.12);
   let focusTarget = [zoneX + 3.5, 1.6, 0.0];
-  let cinf = 3.4;
+  let cinf = 2.6; // Keep background clouds & hills gently crisp while hero pops!
   let badges = null;
 
   if (S.id === 's06_nail_arrow') {
@@ -379,7 +393,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     const isRich = S.id === 's10_rich_tow';
     towDriver.update(camera, {
       pos: [-3.9, 0.12, 2.75], expr: isRich ? 'sparkle' : 'laugh', pose: isRich ? 'cheer' : 'laughHold', facing: 1,
-      clipBottom: 0.22, // sits cleanly at lawn chair height!
+      clipBottom: 0.22,
       blink: blinkAt(frame, 2), mouthOpen: 0.55, phase: frame * 0.3, ...idle(frame, 2), ...talkBounce(frame, 0.6, 'laugh', 2),
     });
     focusTarget = [-4.2, 1.2, 2.6];
@@ -389,7 +403,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     badges = [{ text: 'ความเร็วแค่ 20 กม./ชม.', x: 0.5, y: 0.19, color: '#38BDF8' }];
   } else if (S.id === 's13_pov_grip' || S.id === 's20_stump_aim' || S.id === 's27_pov_steer') {
     focusTarget = [4.1, 1.2, 0.0];
-    cinf = 1.6; // keep steering wheel + road crisp!
+    cinf = 0.0; // Crystal sharp steering wheel + road + tree in POV!
   } else if (S.id === 's15_furious') {
     sheriff.group.visible = true;
     sheriff.update(camera, {
@@ -420,29 +434,28 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     badges = [{ text: '🎯 TARGET FIXATION', x: 0.5, y: 0.19, color: '#FF3B30' }];
   } else if (S.id === 's25_lighthouse') {
     focusTarget = [90.0, 4.8, -4.5];
-    cinf = 1.8;
+    cinf = 1.6;
     badges = [{ text: 'เด่นเหมือนประภาคาร!', x: 0.5, y: 0.19, color: '#FFE047' }];
   } else if (S.id === 's26_eye_lock') {
     focusTarget = [4.0, 2.4, 0.2];
     badges = [{ text: '👁️ สายตาล็อกเป้า!', x: 0.5, y: 0.19, color: '#FF3B30' }];
   } else if (S.id === 's28_stump_end') {
     focusTarget = [4.1, 0.5, 0.0];
-    cinf = 2.6;
+    cinf = 2.0;
     badges = [{ text: '🎯 ล็อกเป้าแม้เหลือแค่ตอ!', x: 0.5, y: 0.19, color: '#FFE047' }];
   }
 
-  // Crisp flash accents on crash impacts & reveals
   const flashes = [145, 495, 795, 1380, 1645, 1995, 2126];
   let flash = 0;
   for (const ff of flashes) {
-    if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.45);
+    if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.42);
   }
 
   return {
     focusTarget,
     cinf,
-    inkStrength: 0.84,
-    inkRadius: 1.38,
+    inkStrength: 0.82,
+    inkRadius: 1.35,
     saturation: L.sat,
     gain: L.gain,
     lift: L.lift,
