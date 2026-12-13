@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D-in-3D Cinematic Studio (16:9 • 1920×1080 • 30 fps)</title>
+  <title>2D-in-3D Vertical Studio V7 (9:16 • 1080×1920 • 30 fps)</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,12 +113,13 @@
 
     .stage-area {
       position: relative; display: flex; align-items: center; justify-content: center;
-      padding: 16px; min-height: 0; overflow: hidden;
+      padding: 14px; min-height: 0; overflow: hidden;
     }
     .canvas-frame {
       position: relative;
-      width: min(100%, calc((100vh - 190px) * 16 / 9));
-      aspect-ratio: 16 / 9;
+      height: 100%;
+      max-height: calc(100vh - 190px);
+      aspect-ratio: 9 / 16;
       background: #07080c; border-radius: var(--radius-lg);
       border: 1px solid var(--border-strong);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
@@ -126,7 +127,7 @@
     }
     #preview-canvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
     .stage-hud {
-      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      position: absolute; top: 10px; left: 10px; right: 10px;
       display: flex; justify-content: space-between; pointer-events: none;
     }
     .hud-chip {
@@ -142,7 +143,7 @@
     }
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .modal-panel {
-      width: min(1280px, 96vw); max-height: 90vh;
+      width: min(1240px, 96vw); max-height: 90vh;
       background: var(--bg-panel); border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg); display: grid; grid-template-rows: auto 1fr; overflow: hidden;
     }
@@ -154,14 +155,14 @@
     .modal-title-block p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
     .modal-header-actions { display: flex; align-items: center; gap: 8px; }
     .modal-body { padding: 18px; overflow-y: auto; }
-    #contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    #contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
     .contact-card {
       background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
       overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
     }
     .contact-card:hover { border-color: var(--accent); }
-    .contact-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #07080c; display: block; }
-    .contact-info { padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+    .contact-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #07080c; display: block; }
+    .contact-info { padding: 9px; display: flex; flex-direction: column; gap: 2px; }
     .contact-shot-label { font-family: "Kanit", sans-serif; font-size: 13px; font-weight: 700; }
     .contact-shot-meta { font-size: 11px; color: var(--text-muted); }
 
@@ -171,7 +172,7 @@
     }
     .scrubber-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
     .time-readout { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 116px; }
-    .frame-readout { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 112px; text-align: right; }
+    .frame-readout { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 106px; text-align: right; }
     #scrubber { width: 100%; height: 6px; accent-color: var(--accent); cursor: pointer; }
     .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .transport-group, .toggle-group, .export-group { display: flex; align-items: center; gap: 8px; }
@@ -186,7 +187,7 @@
       .studio-shell { height: auto; min-height: 100dvh; }
       .topbar { flex-direction: column; align-items: stretch; }
       .top-actions { justify-content: flex-start; }
-      .canvas-frame { width: 100%; }
+      .canvas-frame { height: 58vh; max-height: 580px; }
       .export-group { width: 100%; justify-content: space-between; min-width: 0; }
     }
   </style>
@@ -195,10 +196,10 @@
   <div class="studio-shell">
     <header class="topbar">
       <div class="brand-group">
-        <span class="studio-badge">16:9 • 30 FPS</span>
+        <span class="studio-badge">V7 • 9:16 • 30 FPS</span>
         <div class="clip-title-wrap">
           <h1 id="clip-title">กำลังโหลดเรื่องราว...</h1>
-          <div id="clip-meta">1920 × 1080 • 2D-in-3D Cinematic Studio V6</div>
+          <div id="clip-meta">1080 × 1920 • Tontorpai-Grade 2D-in-3D Studio</div>
         </div>
       </div>
 
@@ -210,13 +211,13 @@
         </div>
         <button type="button" class="btn" id="btn-load-wav">🎙️ เลือกไฟล์ WAV</button>
         <button type="button" class="btn btn-danger" id="btn-clear-wav" disabled>✕ ลบไฟล์เสียง</button>
-        <button type="button" class="btn" id="btn-contact-sheet">🎞️ Contact Sheet ตรวจช็อต</button>
+        <button type="button" class="btn" id="btn-contact-sheet">🎞️ Contact Sheet</button>
       </div>
     </header>
 
     <main class="stage-area">
       <div class="canvas-frame">
-        <canvas id="preview-canvas" width="1920" height="1080"></canvas>
+        <canvas id="preview-canvas" width="1080" height="1920"></canvas>
         <div class="stage-hud">
           <span class="hud-chip" id="hud-shot">Shot 1</span>
           <span class="hud-chip" id="hud-status">พร้อมเล่น</span>
@@ -250,7 +251,7 @@
             </div>
             <div class="progress-track"><div id="progress-bar"></div></div>
           </div>
-          <button type="button" class="btn btn-export" id="btn-export">⬇ Export MP4 (1080p 30fps)</button>
+          <button type="button" class="btn btn-export" id="btn-export">⬇ Export MP4 (9:16)</button>
         </div>
       </div>
     </footer>
@@ -260,8 +261,8 @@
     <div class="modal-panel">
       <div class="modal-header">
         <div class="modal-title-block">
-          <h2 id="contact-modal-title">Contact Sheet ตรวจช็อต (16:9)</h2>
-          <p id="contact-modal-sub">ภาพนิ่งกลางทุกช็อต — คลิกที่การ์ดเพื่อกระโดดไปยังเฟรมนั้นทันที</p>
+          <h2 id="contact-modal-title">Contact Sheet ตรวจช็อต (9:16)</h2>
+          <p id="contact-modal-sub">ภาพนิ่งกลางทุกช็อต — คลิกที่การ์ดเพื่อกระโดดไปเฟรมนั้นทันที</p>
         </div>
         <div class="modal-header-actions">
           <button type="button" class="btn" id="btn-download-sheet">ดาวน์โหลด PNG</button>
@@ -280,7 +281,7 @@
       if (!box) {
         box = document.createElement('div');
         box.id = 'err-box';
-        box.style.cssText = 'position:absolute;inset:16px;background:rgba(120,10,20,0.92);color:#fff;padding:16px;border-radius:12px;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;z-index:50;';
+        box.style.cssText = 'position:absolute;inset:14px;background:rgba(120,10,20,0.92);color:#fff;padding:14px;border-radius:12px;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;z-index:50;';
         frame.appendChild(box);
       }
       box.textContent = msg;
