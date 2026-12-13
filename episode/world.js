@@ -1,10 +1,24 @@
-// 3-Zone V8 Ricks-Style 3D World for "The Walkie-Talkie Death Ray (20 Fenchurch Street)"
-// Includes all 9 custom multi-part 3D props + deterministic VfxSystem
+// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree"
+// Loads your 5 Draco-compressed .glb assets from ./assets/ + Procedural Mechanics & VFX
 import * as THREE from 'three';
-import { stone, tiles, wood } from '../engine/paint.js';
+import { stone, grass, wood } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
-import { roundedBoxGeo, createDetailedCar, createOrganicTree, createBuildingFacade, createSignBoard } from '../engine/props-kit.js';
+import { roundedBoxGeo, createDetailedCar, createOrganicTree } from '../engine/props-kit.js';
+import { loadGlbModel } from '../engine/asset-loader.js';
 import { VfxSystem } from '../engine/vfx.js';
+
+// ============================================================================
+// ปรับทิศหน้าโมเดล .GLB ตรงนี้ (หน่วยเป็นองศา: 0, 90, -90, 180)
+// ถ้ารถหันข้างหรือหันหลังใน Contact Sheet ให้ลองเปลี่ยนค่าเหล่านี้ได้เลย
+// ============================================================================
+const DEG = Math.PI / 180;
+const MODEL_YAW = {
+  lone_tree:   0 * DEG,
+  sheriff_car: 0 * DEG,
+  tow_truck:   0 * DEG,
+  sedan_car:   0 * DEG,
+  lawn_chair:  0 * DEG,
+};
 
 function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(geo, mat);
@@ -17,377 +31,352 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) 
 }
 
 /**
- * Prop 1: 20 Fenchurch Street ("Walkie-Talkie") — Top-heavy flared silhouette,
- * curved CONCAVE glass facade, and animated sliding Sunshade Louvers!
+ * Giant Flashing LED Warning Arrow Sign bolted onto the lone tree
  */
-function createWalkieTalkieBuilding(parent, x, z) {
+function createFlashingArrowSign(parent) {
   const g = new THREE.Group();
-  g.position.set(x, 0, z);
   parent.add(g);
 
-  const matFrame = toonMat('#334155', null, { roughness: 0.4, metalness: 0.35 });
-  const matGlass = new THREE.MeshStandardMaterial({ color: '#7dd3fc', roughness: 0.08, metalness: 0.65 });
-  const matGlassBright = new THREE.MeshBasicMaterial({ color: '#e0f2fe' });
-  const matShade = toonMat('#94a3b8', null, { roughness: 0.55, metalness: 0.35 });
+  const matBoard = toonMat('#111827', null, { roughness: 0.5 });
+  const matYellow = toonMat('#facc15', null, { roughness: 0.35 });
+  const matPole = toonMat('#475569', null, { metalness: 0.5 });
 
-  // Stepped flared core (narrow base -> wide Walkie-Talkie crown)
-  const tiers = 14;
-  for (let i = 0; i < tiers; i++) {
-    const u = i / (tiers - 1);
-    const w = 5.4 + Math.pow(u, 1.35) * 2.8;
-    const d = 4.2 + u * 1.4;
-    const h = 1.32;
-    const y = i * h + h * 0.5;
-    addMesh(g, roundedBoxGeo(w, h - 0.06, d, 0.08), matFrame, 0, y, -d * 0.5);
+  // Support bracket & sign board
+  addMesh(g, roundedBoxGeo(2.35, 1.05, 0.14, 0.06), matBoard, 0, 0, 0);
+  addMesh(g, roundedBoxGeo(2.20, 0.90, 0.16, 0.05), matYellow, 0, 0, 0.01);
+  // Black border frame
+  addMesh(g, roundedBoxGeo(1.98, 0.68, 0.17, 0.04), matBoard, 0, 0, 0.015);
+  // Mounting clamp to tree trunk
+  addMesh(g, new THREE.BoxGeometry(0.18, 0.22, 0.45), matPole, 0, 0, -0.22);
 
-    // Concave curved glass facade ribs facing +Z
-    const curveZ = -Math.sin(u * Math.PI) * 1.25; // inward concave dip!
-    const segs = 7;
-    for (let s = 0; s < segs; s++) {
-      const su = (s / (segs - 1)) * 2 - 1; // -1..1
-      const gx = su * (w * 0.44);
-      const gz = 0.05 + curveZ + (su * su) * 0.55;
-      const pane = addMesh(g, new THREE.BoxGeometry(w / segs - 0.08, h - 0.14, 0.10), (i > 4 && i < 11 && Math.abs(su) < 0.6) ? matGlassBright : matGlass, gx, y, gz, 0, -su * 0.28, 0);
-      pane.castShadow = false;
-    }
+  // Flashing LED Bulbs arranged as a bold arrow pointing RIGHT (toward tree / warning)
+  const bulbs = [];
+  const bulbPts = [
+    [-0.78, 0], [-0.46, 0], [-0.14, 0], [0.18, 0], [0.50, 0], [0.76, 0],
+    [0.44, 0.22], [0.22, 0.34], [0.44, -0.22], [0.22, -0.34],
+  ];
+  for (let i = 0; i < bulbPts.length; i++) {
+    const matOn = new THREE.MeshBasicMaterial({ color: '#ffe047' });
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), matOn);
+    m.position.set(bulbPts[i][0], bulbPts[i][1], 0.13);
+    g.add(m);
+    bulbs.push({ mesh: m, mat: matOn, idx: i });
   }
-
-  // Iconic arched Sky Garden glass roof crown
-  addMesh(g, roundedBoxGeo(8.5, 0.9, 5.8, 0.22), matFrame, 0, tiers * 1.32 + 0.45, -2.8);
-
-  // Sliding Horizontal Sunshade Louver Shield (animates down in Shot 24!)
-  const sunshade = new THREE.Group();
-  sunshade.position.set(0, tiers * 1.32 + 2.0, 0.72);
-  g.add(sunshade);
-  for (let r = 0; r < 22; r++) {
-    addMesh(sunshade, new THREE.BoxGeometry(7.8, 0.16, 0.24), matShade, 0, -r * 0.72, 0, 0.22, 0, 0);
-  }
-  // Vertical louver rails
-  addMesh(sunshade, new THREE.BoxGeometry(0.18, 16.0, 0.18), matFrame, -3.7, -7.8, -0.06);
-  addMesh(sunshade, new THREE.BoxGeometry(0.18, 16.0, 0.18), matFrame, 3.7, -7.8, -0.06);
-
-  return { group: g, sunshade };
+  return { group: g, bulbs };
 }
 
 /**
- * Prop 2: Red London Telephone Booth
+ * Tree Stump sitting directly beneath the lone tree (revealed once tree is chopped!)
  */
-function createPhoneBooth(parent, x, z, rotY = 0) {
+function createTreeStump(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  g.rotation.y = rotY;
   parent.add(g);
 
-  const matRed = toonMat('#dc2626', null, { roughness: 0.35 });
-  const matDark = toonMat('#1e293b');
-  const matGlass = new THREE.MeshStandardMaterial({ color: '#e0f2fe', roughness: 0.1, transparent: true, opacity: 0.68 });
-
-  addMesh(g, roundedBoxGeo(1.02, 0.16, 1.02, 0.04), matDark, 0, 0.08, 0);
-  // 4 corner pillars
-  for (const [px, pz] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]]) {
-    addMesh(g, new THREE.BoxGeometry(0.12, 2.05, 0.12), matRed, px, 1.12, pz);
-  }
-  addMesh(g, new THREE.BoxGeometry(0.84, 1.82, 0.84), matGlass, 0, 1.12, 0);
-  // Top crown dome + white "TELEPHONE" header
-  addMesh(g, roundedBoxGeo(1.06, 0.24, 1.06, 0.05), matRed, 0, 2.24, 0);
-  addMesh(g, new THREE.BoxGeometry(0.76, 0.12, 1.08), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 0, 2.24, 0);
-  addMesh(g, new THREE.SphereGeometry(0.56, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), matRed, 0, 2.34, 0);
+  const matBark = toonMat('#5c3a21', null, { roughness: 0.92 });
+  const matCut = toonMat('#deb887', null, { roughness: 0.78 });
+  addMesh(g, new THREE.CylinderGeometry(0.36, 0.52, 0.72, 12), matBark, 0, 0.36, 0);
+  addMesh(g, new THREE.CylinderGeometry(0.34, 0.34, 0.04, 12), matCut, 0, 0.72, 0);
+  // Subtle wood ring on top
+  addMesh(g, new THREE.TorusGeometry(0.18, 0.018, 6, 16), matBark, 0, 0.745, 0, Math.PI / 2, 0, 0);
   return g;
 }
 
 /**
- * Prop 3: Antique London Street Lamp
+ * Zone 2: First-Person POV Car Dashboard + Turning Steering Wheel + Speedometer
  */
-function createLondonLamp(parent, x, z) {
+function createPovCockpit(parent) {
   const g = new THREE.Group();
-  g.position.set(x, 0, z);
   parent.add(g);
 
-  const matIron = toonMat('#18181b', null, { roughness: 0.5, metalness: 0.5 });
-  const matBulb = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
-  addMesh(g, new THREE.CylinderGeometry(0.14, 0.22, 0.75, 10), matIron, 0, 0.375, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.06, 0.10, 3.1, 10), matIron, 0, 2.25, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.24, 0.16, 0.44, 6), matBulb, 0, 4.0, 0);
-  addMesh(g, new THREE.ConeGeometry(0.32, 0.28, 6), matIron, 0, 4.35, 0);
-  return g;
+  const matDash = toonMat('#18181b', null, { roughness: 0.65 });
+  const matTrim = toonMat('#3f3f46', null, { roughness: 0.45, metalness: 0.3 });
+  const matWheel = toonMat('#09090b', null, { roughness: 0.4 });
+  const matSkin = toonMat('#f6cfa9', null, { roughness: 0.7 });
+  const matSleeve = toonMat('#b48a4e', null, { roughness: 0.8 });
+
+  // Windshield A-pillars framing the 9:16 POV shot
+  addMesh(g, roundedBoxGeo(0.16, 1.9, 0.16, 0.03), matDash, -0.95, 1.25, -0.65, 0.25, 0, -0.08);
+  addMesh(g, roundedBoxGeo(0.16, 1.9, 0.16, 0.03), matDash, 0.95, 1.25, -0.65, 0.25, 0, 0.08);
+  addMesh(g, roundedBoxGeo(2.1, 0.22, 0.25, 0.04), matDash, 0, 2.08, -0.45);
+
+  // Dashboard + Hood visible through windshield
+  addMesh(g, roundedBoxGeo(2.15, 0.55, 0.75, 0.08), matDash, 0, 0.52, -0.78);
+  addMesh(g, roundedBoxGeo(1.85, 0.12, 1.65, 0.05), toonMat('#1e293b', null, { roughness: 0.35 }), 0, 0.48, -1.85);
+
+  // Speedometer cluster (glowing green/yellow dial showing ~20 km/h)
+  const dialCanvas = document.createElement('canvas');
+  dialCanvas.width = 256; dialCanvas.height = 128;
+  const dctx = dialCanvas.getContext('2d');
+  dctx.fillStyle = '#090d16'; dctx.fillRect(0, 0, 256, 128);
+  dctx.strokeStyle = '#38bdf8'; dctx.lineWidth = 6; dctx.beginPath(); dctx.arc(128, 92, 68, Math.PI, 0); dctx.stroke();
+  dctx.fillStyle = '#4ade80'; dctx.font = '800 36px "Kanit", sans-serif'; dctx.textAlign = 'center';
+  dctx.fillText('20 km/h', 128, 98);
+  const dialTex = new THREE.CanvasTexture(dialCanvas);
+  dialTex.colorSpace = THREE.SRGBColorSpace;
+  const dialMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.26), new THREE.MeshBasicMaterial({ map: dialTex }));
+  dialMesh.position.set(0, 0.82, -0.58);
+  g.add(dialMesh);
+
+  // Steering Wheel Group + Two Hands Gripping at 10-and-2!
+  const wheel = new THREE.Group();
+  wheel.position.set(0, 0.62, -0.42);
+  wheel.rotation.x = -0.25;
+  g.add(wheel);
+
+  addMesh(wheel, new THREE.TorusGeometry(0.32, 0.042, 12, 28), matWheel, 0, 0, 0);
+  addMesh(wheel, new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), matTrim, 0, 0, 0, Math.PI / 2, 0, 0);
+  addMesh(wheel, new THREE.BoxGeometry(0.58, 0.055, 0.04), matTrim, 0, -0.02, 0);
+  addMesh(wheel, new THREE.BoxGeometry(0.055, 0.30, 0.04), matTrim, 0, -0.15, 0);
+
+  // Left & Right gripping hands (rotate WITH the steering wheel!)
+  for (const dir of [-1, 1]) {
+    addMesh(wheel, new THREE.SphereGeometry(0.075, 12, 10), matSkin, dir * 0.27, 0.14, 0.03);
+    addMesh(wheel, new THREE.CylinderGeometry(0.055, 0.065, 0.42, 10), matSleeve, dir * 0.34, -0.08, 0.16, 0.6, 0, dir * 0.28);
+  }
+
+  return { group: g, wheel };
 }
 
 /**
- * Prop 4: Orange & White Striped Traffic Cone
+ * Zone 3: Dramatic Glowing Lighthouse (for "เด่นเด้งออกมาเหมือนประภาคาร")
  */
-function createTrafficCone(parent, x, z) {
+function createLighthouse(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   parent.add(g);
-  const matOrange = toonMat('#f97316');
+
   const matWhite = toonMat('#f8fafc');
-  addMesh(g, roundedBoxGeo(0.46, 0.06, 0.46, 0.02), matOrange, 0, 0.03, 0);
-  addMesh(g, new THREE.ConeGeometry(0.18, 0.62, 12), matOrange, 0, 0.35, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.095, 0.125, 0.14, 12), matWhite, 0, 0.38, 0);
-  return g;
-}
+  const matRed = toonMat('#dc2626');
+  const matDark = toonMat('#1e293b');
+  const matGlow = new THREE.MeshBasicMaterial({ color: '#fff3a0' });
 
-/**
- * Prop 5: Sizzling Frying Pan + Animated Cooking Fried Egg
- */
-function createFryingPanEgg(parent, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  parent.add(g);
-
-  const matPan = toonMat('#1e293b', null, { roughness: 0.35, metalness: 0.5 });
-  addMesh(g, new THREE.CylinderGeometry(0.34, 0.28, 0.08, 22), matPan, 0, 0.04, 0);
-  // Pan handle
-  addMesh(g, roundedBoxGeo(0.08, 0.05, 0.42, 0.02), matPan, 0, 0.07, 0.48, -0.1, 0, 0);
-
-  // Egg white (expands and turns opaque white as it cooks!)
-  const eggWhiteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.2, transparent: true, opacity: 0.25 });
-  const eggWhite = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.025, 18), eggWhiteMat);
-  eggWhite.position.set(0, 0.085, 0);
-  g.add(eggWhite);
-
-  const eggYolk = addMesh(g, new THREE.SphereGeometry(0.085, 14, 10), toonMat('#f59e0b', null, { roughness: 0.15 }), 0.02, 0.10, -0.02);
-  eggYolk.scale.set(1, 0.55, 1);
-
-  return { group: g, eggWhite, eggWhiteMat, eggYolk };
-}
-
-/**
- * Prop 6: Styled 3D Magnifying Glass (for Cutaway Shot 20)
- */
-function createMagnifyingGlass(parent, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  parent.add(g);
-
-  const matRim = toonMat('#f59e0b', null, { roughness: 0.3, metalness: 0.6 });
-  const matHandle = toonMat('#78350f', null, { roughness: 0.6 });
-  const matLens = new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55 });
-
-  addMesh(g, new THREE.TorusGeometry(0.72, 0.09, 12, 28), matRim, 0, 0, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.68, 0.68, 0.08, 24), matLens, 0, 0, 0, Math.PI / 2, 0, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.09, 0.12, 1.15, 12), matHandle, 0, -1.25, 0);
-  return g;
-}
-
-/**
- * Prop 7: Animated Giant 3D Thermometer (30C -> 110C red mercury spike!)
- */
-function createThermometer(parent, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  parent.add(g);
-
-  const matBoard = toonMat('#f8fafc');
-  const matGlass = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.1, transparent: true, opacity: 0.5 });
-  const matMercury = new THREE.MeshBasicMaterial({ color: '#ff2a2a' });
-
-  addMesh(g, roundedBoxGeo(0.75, 2.55, 0.14, 0.06), matBoard, 0, 1.28, -0.06);
-  // Tick marks on side
-  for (let i = 0; i < 8; i++) {
-    addMesh(g, new THREE.BoxGeometry(0.18, 0.03, 0.04), toonMat(i >= 6 ? '#ef4444' : '#334155'), 0.22, 0.55 + i * 0.24, 0.03);
+  // Striped tapered tower
+  const bands = 6;
+  for (let i = 0; i < bands; i++) {
+    const rBot = 1.35 - i * 0.12;
+    const rTop = 1.35 - (i + 1) * 0.12;
+    addMesh(g, new THREE.CylinderGeometry(rTop, rBot, 1.25, 18), i % 2 === 0 ? matWhite : matRed, 0, 0.625 + i * 1.25, 0);
   }
-  // Bulb & glass tube
-  addMesh(g, new THREE.SphereGeometry(0.24, 16, 14), matMercury, 0, 0.28, 0.06);
-  addMesh(g, new THREE.CylinderGeometry(0.11, 0.11, 2.0, 14), matGlass, 0, 1.38, 0.06);
-  // Dynamic rising mercury column
-  const mercuryCol = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.9, 12), matMercury);
-  mercuryCol.position.set(0, 0.42, 0.06);
-  g.add(mercuryCol);
+  const topY = bands * 1.25;
+  addMesh(g, new THREE.CylinderGeometry(0.95, 0.95, 0.18, 18), matDark, 0, topY + 0.09, 0);
+  addMesh(g, new THREE.CylinderGeometry(0.62, 0.62, 0.95, 16), matGlow, 0, topY + 0.64, 0);
+  addMesh(g, new THREE.ConeGeometry(0.88, 0.72, 16), matRed, 0, topY + 1.46, 0);
 
-  return { group: g, mercuryCol };
+  // Rotating volumetric lighthouse beams
+  const beamPivot = new THREE.Group();
+  beamPivot.position.set(0, topY + 0.64, 0);
+  g.add(beamPivot);
+  const beamGeo = new THREE.ConeGeometry(1.6, 14, 18, 1, true);
+  beamGeo.rotateZ(-Math.PI / 2);
+  beamGeo.translate(7, 0, 0);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: '#ffe57f', transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const b1 = new THREE.Mesh(beamGeo, beamMat); b1.userData.hideInNd = true; beamPivot.add(b1);
+  const b2 = new THREE.Mesh(beamGeo, beamMat); b2.rotation.y = Math.PI; b2.userData.hideInNd = true; beamPivot.add(b2);
+
+  return { group: g, beamPivot };
 }
 
-export function buildWorld(scene) {
+export async function buildWorld(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const hemi = new THREE.HemisphereLight('#a8d8ff', '#3a4659', 0.52);
+  // Lights
+  const hemi = new THREE.HemisphereLight('#a8d8ff', '#4b553a', 0.50);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight('#fff0c4', 2.65);
-  sun.position.set(12, 11, 8);
+  const sun = new THREE.DirectionalLight('#fff0c8', 2.75);
+  sun.position.set(14, 11, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 65;
-  const ext = 16;
+  sun.shadow.camera.far = 75;
+  const ext = 20;
   sun.shadow.camera.left = -ext; sun.shadow.camera.right = ext;
   sun.shadow.camera.top = ext; sun.shadow.camera.bottom = -ext;
   sun.shadow.bias = -0.0005;
   scene.add(sun);
   scene.add(sun.target);
 
-  const sky = createSkyDome(scene, { top: '#1862d6', horizon: '#a8dcff', sunColor: '#ffe49e', sunSize: 1.1 });
-  const clouds = createCloudCluster(root, 10, 48, 16, -24);
+  const sky = createSkyDome(scene, { top: '#1862d6', horizon: '#b9e2ff', sunColor: '#ffe49e', sunSize: 1.05 });
+  const clouds = createCloudCluster(root, 12, 55, 14, -26);
 
-  const texAsphalt = stone({ seed: 101, base: '#3b4252', rx: 8, ry: 8 });
-  const texSidewalk = tiles({ seed: 202, base: '#cbd5e1', accent: '#94a3b8', rx: 10, ry: 4 });
-  const texWood = wood({ seed: 303, base: '#7c4d2b', rx: 2, ry: 2 });
-
-  const matRoad = toonMat('#475569', texAsphalt);
-  const matWalk = toonMat('#e2e8f0', texSidewalk);
-  const matDoor = toonMat('#854d27', texWood);
+  // Painted Textures
+  const texGrass = grass({ seed: 71, rx: 22, ry: 22 });
+  const texAsphalt = stone({ seed: 81, base: '#374151', rx: 4, ry: 28 });
+  const matField = toonMat('#c5d696', texGrass);
+  const matRoad = toonMat('#4b5563', texAsphalt);
+  const matLineY = toonMat('#facc15');
+  const matLineW = toonMat('#f8fafc');
 
   // =========================================================================
-  // ZONE 1 (x = 0): LONDON FENCHURCH STREET (Shots 1–17, 23–25)
+  // ZONE 1 (x = 0): ENDLESS STRAIGHT HIGHWAY & THE LONE TREE
   // =========================================================================
   const z1 = new THREE.Group();
   root.add(z1);
 
-  // Asphalt street + raised sidewalk
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(42, 34), matRoad);
-  road.rotation.x = -Math.PI / 2; road.receiveShadow = true; z1.add(road);
-  addMesh(z1, new THREE.BoxGeometry(36, 0.16, 4.6), matWalk, 0, 0.08, -4.4);
-  addMesh(z1, new THREE.BoxGeometry(36, 0.16, 4.6), matWalk, 0, 0.08, 6.2);
-  // Road dashed markings
-  for (let i = -4; i <= 4; i++) {
-    addMesh(z1, new THREE.BoxGeometry(1.8, 0.02, 0.18), toonMat('#f8fafc'), i * 3.8, 0.015, 0.6);
+  // Vast flat open plains (completely empty except for the ONE tree!)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 180), matField);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; z1.add(ground);
+
+  // Dead-straight 2-lane highway running along Z axis (-85 to +85)
+  addMesh(z1, new THREE.BoxGeometry(6.2, 0.06, 170), matRoad, 0, 0.03, 0);
+  // White side shoulder lines
+  addMesh(z1, new THREE.BoxGeometry(0.14, 0.07, 170), matLineW, -2.85, 0.032, 0);
+  addMesh(z1, new THREE.BoxGeometry(0.14, 0.07, 170), matLineW, 2.85, 0.032, 0);
+  // Dashed yellow center lines
+  for (let z = -76; z <= 76; z += 4.8) {
+    addMesh(z1, new THREE.BoxGeometry(0.16, 0.07, 2.2), matLineY, 0, 0.032, z);
   }
+  // Subtle gravel shoulders
+  addMesh(z1, new THREE.BoxGeometry(1.4, 0.04, 170), toonMat('#a89b84'), -3.8, 0.02, 0);
+  addMesh(z1, new THREE.BoxGeometry(1.4, 0.04, 170), toonMat('#a89b84'), 3.8, 0.02, 0);
 
-  // Opposite-side Storefront with Wooden Door & Scorched Doormat (z = -6.6)
-  createBuildingFacade(z1, -3.2, -8.2, { w: 5.4, h: 6.4, d: 3.4, wallColor: '#991b1b', roofColor: '#450a0a', glowColor: '#fef08a' });
-  createBuildingFacade(z1, 3.6, -8.2, { w: 5.2, h: 6.0, d: 3.4, wallColor: '#475569', roofColor: '#1e293b', glowColor: '#bae6fd' });
-  // Burnt Doormat on sidewalk in front of shop (x = -3.2, z = -5.5)
-  addMesh(z1, roundedBoxGeo(1.15, 0.04, 0.72, 0.02), toonMat('#a16207'), -3.2, 0.18, -5.5);
-  const burnHole = addMesh(z1, new THREE.CylinderGeometry(0.28, 0.30, 0.05, 16), toonMat('#09090b'), -3.2, 0.185, -5.5);
-  const burnGlow = addMesh(z1, new THREE.TorusGeometry(0.29, 0.03, 8, 18), new THREE.MeshBasicMaterial({ color: '#ff5500' }), -3.2, 0.21, -5.5, Math.PI / 2, 0, 0);
-  // Shop wooden door that smokes
-  addMesh(z1, roundedBoxGeo(1.1, 2.0, 0.14, 0.03), matDoor, -3.2, 1.15, -6.45);
+  // Load all 5 compressed .glb models in parallel from ./assets/
+  const [glbTree, glbSheriff, glbTow, glbSedan, glbChair] = await Promise.all([
+    loadGlbModel('./assets/lone_tree.glb', {
+      targetHeight: 6.2, rotY: MODEL_YAW.lone_tree,
+      fallback: () => createOrganicTree(new THREE.Group(), 0, 0, { scale: 1.85 }),
+    }),
+    loadGlbModel('./assets/sheriff_car.glb', {
+      targetLength: 4.5, rotY: MODEL_YAW.sheriff_car,
+      fallback: () => createDetailedCar(new THREE.Group(), { color: '#1e293b' }).group,
+    }),
+    loadGlbModel('./assets/tow_truck.glb', {
+      targetLength: 5.6, rotY: MODEL_YAW.tow_truck,
+      fallback: () => createDetailedCar(new THREE.Group(), { color: '#f97316' }).group,
+    }),
+    loadGlbModel('./assets/sedan_car.glb', {
+      targetLength: 4.3, rotY: MODEL_YAW.sedan_car,
+      fallback: () => createDetailedCar(new THREE.Group(), { color: '#dc2626' }).group,
+    }),
+    loadGlbModel('./assets/lawn_chair.glb', {
+      targetHeight: 1.05, rotY: MODEL_YAW.lawn_chair,
+      fallback: () => {
+        const g = new THREE.Group();
+        addMesh(g, roundedBoxGeo(0.75, 0.45, 0.75, 0.04), toonMat('#0ea5e9'), 0, 0.35, 0);
+        return g;
+      },
+    }),
+  ]);
 
-  // Iconic London Street Props: Red Phone Booth, Antique Street Lamps, Organic Trees & Sign
-  createPhoneBooth(z1, 2.6, -4.6, -0.15);
-  createLondonLamp(z1, -5.2, -2.5);
-  createLondonLamp(z1, 4.6, -2.5);
-  createOrganicTree(z1, -7.2, -4.8, { scale: 1.05, leafColor: '#3f8a3c' });
-  createOrganicTree(z1, 6.8, -4.8, { scale: 1.1, leafColor: '#4da342' });
-  createSignBoard(z1, 'LONDON 2013', 'FENCHURCH ST.', { x: 4.1, y: 2.35, z: -4.2, w: 1.9, h: 0.85, bg: '#1e293b', fg: '#ffe047' });
+  // --- HERO 1: LONE TREE + STUMP + GIANT FLASHING ARROW (Right roadside: x = 4.1, z = 0.0) ---
+  const TREE_POS = [4.1, 0, 0.0];
+  const stump = createTreeStump(z1, TREE_POS[0], TREE_POS[2]);
+  stump.visible = true; // stays behind when tree topples!
 
-  // Traffic Cones closing street (shown starting Shot 15)
-  const coneGroup = new THREE.Group();
-  z1.add(coneGroup);
-  createTrafficCone(coneGroup, -1.8, 0.6);
-  createTrafficCone(coneGroup, -0.4, 0.6);
-  createTrafficCone(coneGroup, 1.0, 0.6);
-  createTrafficCone(coneGroup, 2.4, 0.6);
-  coneGroup.visible = false;
+  const treePivot = new THREE.Group();
+  treePivot.position.set(TREE_POS[0], 0.45, TREE_POS[2]);
+  z1.add(treePivot);
+  glbTree.position.set(0, -0.45, 0);
+  treePivot.add(glbTree);
 
-  // Hero Prop: Luxury Jaguar Car (parked at x = 0.0, z = -1.2, facing +X along curb)
-  const jag = createDetailedCar(z1, { color: '#1e293b', x: 0.0, y: 0, z: -1.2, rotY: Math.PI * 0.5 });
-  // Attach animated melting side-mirror & bubbling hood overlay onto Jaguar!
-  const meltMirror = new THREE.Group();
-  meltMirror.position.set(0.98, 0.98, 0.56); // roadside mirror facing +Z camera!
-  jag.group.add(meltMirror);
-  const mirrorBlob = addMesh(meltMirror, new THREE.SphereGeometry(0.14, 12, 10), toonMat('#111827', null, { roughness: 0.25 }), 0, 0, 0);
-  const mirrorDrip = addMesh(meltMirror, new THREE.CylinderGeometry(0.05, 0.08, 0.42, 10), toonMat('#0f172a', null, { roughness: 0.2 }), 0, -0.22, 0);
-  mirrorDrip.visible = false;
+  // Giant Flashing Arrow bolted onto tree trunk facing approaching traffic (+Z)
+  const arrowSign = createFlashingArrowSign(treePivot);
+  arrowSign.group.position.set(-0.2, 2.35, 0.75);
+  arrowSign.group.visible = false;
 
-  const warpedHood = addMesh(jag.group, roundedBoxGeo(1.58, 0.16, 1.15, 0.06), toonMat('#0f172a', null, { roughness: 0.25 }), 0, 0.94, 1.32);
-  warpedHood.visible = false;
+  // --- HERO 2: CIVILIAN SEDAN CAR RIG ---
+  const sedanRig = new THREE.Group();
+  sedanRig.add(glbSedan);
+  z1.add(sedanRig);
 
-  // Hero Prop: Sizzling Frying Pan & Egg on sidewalk (x = -0.3, z = -3.1)
-  const panEgg = createFryingPanEgg(z1, -0.3, 0.16, -3.1);
-  panEgg.group.visible = false;
+  // --- HERO 3: SHERIFF CRUISER RIG ---
+  const sheriffRig = new THREE.Group();
+  sheriffRig.add(glbSheriff);
+  // Subtle red/blue police roof lightbar glow overlay (pulses with Bloom!)
+  const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
+  sRed.position.set(-0.32, 1.62, 0.0); sheriffRig.add(sRed);
+  const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
+  sBlue.position.set(0.32, 1.62, 0.0); sheriffRig.add(sBlue);
+  z1.add(sheriffRig);
 
-  // Hero Prop: 20 Fenchurch Street Walkie-Talkie Tower across street (x = 0.0, z = +14.5 facing -Z, AND mirror copy at z = -18 for easy front shots)
-  // Placed at x = 0, z = -15.5 behind street so Tilt-Up & Hero Reveal look effortlessly dramatic!
-  const tower = createWalkieTalkieBuilding(z1, 0.0, -15.5);
+  // --- HERO 4: TOW TRUCK & LAWN CHAIR (Parked on left shoulder: x = -5.4, z = 4.8) ---
+  const towRig = new THREE.Group();
+  towRig.position.set(-5.6, 0, 5.2);
+  towRig.rotation.y = 0.45;
+  towRig.add(glbTow);
+  z1.add(towRig);
 
-  // Scorching Glowing Hotspot decal on pavement
-  const hotSpot = new THREE.Mesh(
-    new THREE.CircleGeometry(1.35, 24),
-    new THREE.MeshBasicMaterial({ color: '#ffdd66', transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending })
-  );
-  hotSpot.rotation.x = -Math.PI / 2;
-  hotSpot.position.set(0, 0.03, -1.2);
-  hotSpot.userData.hideInNd = true;
-  z1.add(hotSpot);
+  const chairRig = new THREE.Group();
+  chairRig.position.set(-4.3, 0, 2.5);
+  chairRig.rotation.y = 1.1;
+  chairRig.add(glbChair);
+  z1.add(chairRig);
+
+  // --- TARGET FIXATION LASER LINES (Glowing red sightlines locking driver -> tree/stump!) ---
+  const laserMat = new THREE.MeshBasicMaterial({
+    color: '#ff2a2a', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const laserLine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), laserMat);
+  laserLine.userData.hideInNd = true;
+  laserLine.visible = false;
+  z1.add(laserLine);
+
+  // Pulsing Red Target Reticle Ring around tree / stump
+  const reticle = new THREE.Group();
+  reticle.position.set(TREE_POS[0], 2.2, TREE_POS[2] + 0.5);
+  const rMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+  const r1 = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.02, 28), rMat); r1.userData.hideInNd = true; reticle.add(r1);
+  const r2 = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 24), rMat); r2.userData.hideInNd = true; reticle.add(r2);
+  reticle.visible = false;
+  z1.add(reticle);
 
   // =========================================================================
-  // ZONE 2 (x = 45): OPTICAL DEATH-RAY CUTAWAY STAGE (Shots 18–22)
+  // ZONE 2 (x = 0, attached to moving camera rig): POV COCKPIT STAGE
   // =========================================================================
-  const z2 = new THREE.Group();
-  z2.position.set(45, 0, 0);
-  root.add(z2);
-
-  const stageFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), toonMat('#111827'));
-  stageFloor.rotation.x = -Math.PI / 2; stageFloor.receiveShadow = true; z2.add(stageFloor);
-  // Subtle blueprint grid floor
-  const grid = new THREE.GridHelper(18, 18, '#38bdf8', '#1e293b');
-  grid.position.y = 0.02; grid.userData.hideInNd = true; z2.add(grid);
-
-  // Miniature Curved Concave Facade Cross-Section (Left side: x = -2.2)
-  const cutCurve = new THREE.Group();
-  cutCurve.position.set(-2.1, 0, -0.4);
-  z2.add(cutCurve);
-  const matCurveGlass = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.08, metalness: 0.7 });
-  for (let i = 0; i < 11; i++) {
-    const u = i / 10;
-    const y = 0.4 + u * 4.4;
-    const xOff = -Math.sin(u * Math.PI) * 0.85;
-    const tilt = (u - 0.5) * 0.65;
-    addMesh(cutCurve, roundedBoxGeo(0.24, 0.46, 2.2, 0.04), matCurveGlass, xOff, y, 0, 0, 0, tilt);
-  }
-  // Curved backing wall
-  addMesh(cutCurve, roundedBoxGeo(0.5, 4.9, 2.3, 0.06), toonMat('#334155'), -1.15, 2.5, 0);
-
-  // 5 Converging Laser-like Sunbeams (from curved glass -> focal point at x = +1.8, y = 0.15)
-  const beams = [];
-  const beamMat = new THREE.MeshBasicMaterial({ color: '#ffe047', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
-  for (let i = 0; i < 5; i++) {
-    const sy = 1.0 + i * 0.85;
-    const sx = -2.1 - Math.sin(((i + 1) / 6) * Math.PI) * 0.7;
-    const start = new THREE.Vector3(sx, sy, -0.4);
-    const end = new THREE.Vector3(1.85, 0.18, -0.4);
-    const len = start.distanceTo(end);
-    const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, len, 8), beamMat);
-    bm.position.copy(start).lerp(end, 0.5);
-    bm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize());
-    bm.userData.hideInNd = true;
-    z2.add(bm);
-    beams.push(bm);
-  }
-
-  // Focal Hotspot Fire Glow on cutaway floor (x = +1.85)
-  const cutHot = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff4500' }));
-  cutHot.position.set(1.85, 0.12, -0.4); cutHot.scale.set(1.4, 0.25, 1.4); cutHot.userData.hideInNd = true;
-  z2.add(cutHot);
-
-  // Giant Magnifying Glass (positioned along beam path for Shot 20!)
-  const magGlass = createMagnifyingGlass(z2, 0.0, 2.2, -0.4);
-  magGlass.rotation.y = Math.PI * 0.5;
-  magGlass.rotation.z = -0.35;
-  magGlass.visible = false;
-
-  // Giant 3D Thermometer beside focal hotspot (for Shot 22: 30C -> 110C!)
-  const thermo = createThermometer(z2, 2.15, 0.0, -0.4);
-  thermo.group.visible = false;
+  const povRig = createPovCockpit(z1);
+  povRig.group.visible = false;
 
   // =========================================================================
-  // VFX SYSTEM (V8 Deterministic Particles & God Rays)
+  // ZONE 3 (x = 90): DRAMATIC LIGHTHOUSE METAPHOR STAGE (Shot 23)
+  // =========================================================================
+  const z3 = new THREE.Group();
+  z3.position.set(90, 0, 0);
+  root.add(z3);
+
+  const darkPlain = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), toonMat('#111827'));
+  darkPlain.rotation.x = -Math.PI / 2; darkPlain.receiveShadow = true; z3.add(darkPlain);
+  const lighthouse = createLighthouse(z3, 0, -4.5);
+
+  // =========================================================================
+  // VFX SYSTEM (Deterministic Crashes, Wood Chips, Smoke & Flying Cash!)
   // =========================================================================
   const vfx = new VfxSystem(scene);
-  // Blinding solar death-ray shaft hitting the Jaguar
-  const deathRay = vfx.addGodRay([0.2, 3.6, -1.2], { radiusTop: 0.45, radiusBot: 1.55, height: 7.2, color: '#ffe58f', opacity: 0.34, rotZ: -0.22, activeRange: [0, 1940] });
-  // Sizzling smoke rising from Jaguar & melted plastic
-  vfx.addLoop('smokeStream', [0.2, 1.0, -1.2], { count: 24, spread: [1.4, 2.6, 1.0], color: '#cbd5e1', activeRange: [0, 221] });
-  vfx.addLoop('smokeStream', [0.2, 0.9, -1.2], { count: 28, spread: [1.5, 2.8, 1.1], color: '#94a3b8', activeRange: [474, 754] });
-  // Cooking steam rising from frying pan
-  vfx.addLoop('smokeStream', [-0.3, 0.25, -3.1], { count: 16, spread: [0.5, 1.6, 0.5], color: '#ffffff', activeRange: [867, 1016] });
-  // Smoke & sparks from burnt doormat
-  vfx.addLoop('smokeStream', [-3.2, 0.25, -5.5], { count: 22, spread: [0.8, 2.4, 0.8], color: '#64748b', activeRange: [1017, 1195] });
-  vfx.addBurst('sparks', 118, [0.4, 1.0, -0.3], { duration: 48, count: 22, scale: 0.9 });
-  vfx.addBurst('sparks', 1025, [-3.2, 0.35, -5.5], { duration: 60, count: 26, scale: 1.0 });
-  vfx.addBurst('sparks', 1650, [46.85, 0.25, -0.4], { duration: 75, count: 32, scale: 1.15, color: '#ff5500' });
-  vfx.addBurst('explosion', 1730, [46.85, 0.4, -0.4], { duration: 55, count: 24, scale: 0.85 });
-  // Cash fluttering when building owner pays Martin for Jaguar repairs!
-  vfx.addLoop('cash', [0.0, 0.6, 0.2], { count: 26, spread: [3.2, 3.2, 2.2], color: '#4ade80', activeRange: [1794, 1895] });
+  // Hook crash sparks & smoke (F 145)
+  vfx.addBurst('sparks', 145, [3.2, 1.1, 1.2], { duration: 42, count: 28, scale: 1.0 });
+  vfx.addBurst('smoke',  148, [3.2, 1.1, 1.2], { duration: 60, count: 18, scale: 1.1 });
+  // Weekly crash (F 495)
+  vfx.addBurst('sparks', 495, [3.2, 1.1, 1.2], { duration: 40, count: 26, scale: 1.0 });
+  vfx.addBurst('smoke',  498, [3.2, 1.1, 1.2], { duration: 55, count: 18, scale: 1.1 });
+  // Double crash pile-up (F 795)
+  vfx.addBurst('explosion', 795, [3.2, 1.2, 1.2], { duration: 46, count: 26, scale: 0.95 });
+  vfx.addLoop('smokeStream', [3.2, 1.1, 1.2], { count: 22, spread: [1.5, 2.6, 1.4], color: '#cbd5e1', activeRange: [796, 940] });
+  // Cash fluttering around Tow Truck Driver (F 964–1056)
+  vfx.addLoop('cash', [-4.3, 0.8, 2.6], { count: 32, spread: [3.4, 3.2, 2.6], color: '#4ade80', activeRange: [950, 1060] });
+  // Sheriff crash #1 into tree (F 1380)
+  vfx.addBurst('sparks', 1380, [3.2, 1.1, 1.2], { duration: 44, count: 30, scale: 1.1 });
+  vfx.addBurst('smoke',  1384, [3.2, 1.1, 1.2], { duration: 70, count: 22, scale: 1.15 });
+  // Wood chips flying on Sheriff axe chops! (F 1510, 1545, 1575)
+  vfx.addBurst('debris', 1510, [3.9, 1.0, 0.2], { duration: 30, count: 18, scale: 0.85, color: '#a16207' });
+  vfx.addBurst('debris', 1545, [3.9, 1.0, 0.2], { duration: 30, count: 22, scale: 0.9, color: '#a16207' });
+  vfx.addBurst('debris', 1575, [3.9, 1.0, 0.2], { duration: 35, count: 28, scale: 1.0, color: '#854d0e' });
+  // Dust cloud when tree hits the ground! (F 1645)
+  vfx.addBurst('smoke',  1645, [7.2, 0.5, 0.0], { duration: 60, count: 26, scale: 1.35, color: '#d6ccb8' });
+  // Sheriff crash #2 into STUMP! (F 1995)
+  vfx.addBurst('sparks', 1995, [3.3, 0.7, 0.9], { duration: 45, count: 30, scale: 1.0 });
+  vfx.addBurst('smoke',  1998, [3.3, 0.7, 0.9], { duration: 65, count: 22, scale: 1.1 });
+  // Spotlight GodRay on lone tree during Target Fixation reveal
+  vfx.addGodRay([TREE_POS[0], 4.2, TREE_POS[2]], {
+    radiusTop: 0.6, radiusBot: 2.3, height: 8.4, color: '#ffe57f', opacity: 0.30, rotZ: 0.08, activeRange: [2126, 2672],
+  });
 
   return {
     hemi, sun, sky, clouds, vfx,
-    jag, meltMirror, mirrorBlob, mirrorDrip, warpedHood,
-    panEgg, burnHole, burnGlow, coneGroup, tower, hotSpot, deathRay,
-    beams, cutHot, magGlass, thermo,
+    treePivot, stump, arrowSign, sedanRig, sheriffRig, sRed, sBlue,
+    towRig, chairRig, povRig, laserLine, reticle, lighthouse, TREE_POS,
   };
 }
 
@@ -397,57 +386,70 @@ export function updateWorld(refs, W, f, camera) {
   refs.clouds.update(f);
   refs.vfx.update(f);
 
-  // Jaguar position & wheel spin (drives into frame in Shot 4, parked elsewhere)
-  refs.jag.group.position.x = W.carX ?? 0;
-  if (W.carSpin) {
-    refs.jag.wheels.forEach((w) => { w.rotation.x = W.carSpin; });
+  // Tree standing vs chopped & fallen onto right grass field
+  const fall = W.treeFall || 0;
+  refs.treePivot.rotation.z = -fall * (Math.PI * 0.48); // falls rightwards (+X) away from road!
+  refs.treePivot.visible = !W.hideTree;
+
+  // Giant Flashing Arrow LED Chase Animation
+  refs.arrowSign.group.visible = Boolean(W.showArrow);
+  if (W.showArrow) {
+    const flashOn = Math.floor(f / 6) % 2 === 0;
+    const chase = Math.floor(f / 3) % 6;
+    for (const b of refs.arrowSign.bulbs) {
+      const lit = flashOn || b.idx === chase;
+      b.mat.color.set(lit ? '#ffe047' : '#78350f');
+      b.mesh.scale.setScalar(lit ? 1.18 : 0.75);
+    }
   }
 
-  // Animated melting side mirror & warped hood!
-  const melt = W.meltAmt || 0;
-  refs.mirrorDrip.visible = melt > 0.05;
-  refs.warpedHood.visible = melt > 0.2;
-  if (melt > 0.05) {
-    refs.mirrorBlob.scale.set(1 + melt * 0.25, 1 + melt * 0.9, 1);
-    refs.mirrorDrip.scale.set(1, 0.2 + melt * 1.4, 1);
-    refs.mirrorDrip.position.y = -0.14 - melt * 0.24;
-    refs.warpedHood.scale.y = 1 + Math.sin(f * 0.15) * 0.08 * melt;
+  // Vehicles visibility & poses
+  refs.sedanRig.visible = Boolean(W.sedan);
+  if (W.sedan) {
+    refs.sedanRig.position.set(W.sedan.x, W.sedan.y || 0, W.sedan.z);
+    refs.sedanRig.rotation.set(W.sedan.rx || 0, W.sedan.ry || 0, W.sedan.rz || 0);
   }
 
-  // Frying pan & animated cooking egg (raw -> cooked fluffy white)
-  refs.panEgg.group.visible = Boolean(W.showPan);
-  if (W.showPan) {
-    const cook = W.eggCook || 0;
-    refs.panEgg.eggWhiteMat.opacity = 0.25 + cook * 0.75;
-    refs.panEgg.eggWhite.scale.set(0.65 + cook * 0.45, 1 + cook * 0.6, 0.65 + cook * 0.45);
-    refs.panEgg.eggYolk.position.y = 0.10 + cook * 0.025;
+  refs.sheriffRig.visible = Boolean(W.sheriff);
+  if (W.sheriff) {
+    refs.sheriffRig.position.set(W.sheriff.x, W.sheriff.y || 0, W.sheriff.z);
+    refs.sheriffRig.rotation.set(W.sheriff.rx || 0, W.sheriff.ry || 0, W.sheriff.rz || 0);
+    const sirenAlt = Math.floor(f / 5) % 2 === 0;
+    refs.sRed.visible = sirenAlt;
+    refs.sBlue.visible = !sirenAlt;
   }
 
-  // Burnt doormat glow pulse & traffic cones
-  refs.burnGlow.visible = Boolean(W.showBurn);
-  refs.coneGroup.visible = Boolean(W.showCones);
-  refs.hotSpot.visible = Boolean(W.showHotspot);
+  refs.towRig.visible = Boolean(W.showTow);
+  refs.chairRig.visible = Boolean(W.showChair);
 
-  // Walkie-Talkie Sunshade Louvers sliding down in Shot 24!
-  const shadeP = W.shadeProgress || 0;
-  refs.tower.sunshade.position.y = 20.5 - shadeP * 3.0;
-  refs.tower.sunshade.visible = shadeP > 0.01;
-
-  // Optical Cutaway beams, Magnifying Glass & Thermometer 30C -> 110C
-  refs.magGlass.visible = Boolean(W.showMag);
-  if (W.showMag) {
-    refs.magGlass.position.y = 2.05 + Math.sin(f * 0.12) * 0.08;
+  // POV Cockpit & Steering Wheel Rig
+  refs.povRig.group.visible = Boolean(W.pov);
+  if (W.pov) {
+    refs.povRig.group.position.set(W.pov.x, W.pov.y, W.pov.z);
+    refs.povRig.group.rotation.y = W.pov.ry || 0;
+    refs.povRig.wheel.rotation.z = -(W.pov.steer || 0); // steers clockwise toward right-side tree!
   }
-  const beamOn = W.beamGrow || 0;
-  refs.beams.forEach((b) => { b.visible = beamOn > 0.01; b.scale.set(1, beamOn, 1); });
-  refs.cutHot.visible = beamOn > 0.75;
-  refs.cutHot.scale.setScalar(0.85 + Math.sin(f * 0.4) * 0.18);
 
-  refs.thermo.group.visible = Boolean(W.showThermo);
-  if (W.showThermo) {
-    const tp = W.thermoProgress || 0;
-    const h = 0.25 + tp * 1.65;
-    refs.thermo.mercuryCol.scale.y = h / 1.9;
-    refs.thermo.mercuryCol.position.y = 0.34 + h * 0.5;
+  // Target Fixation Laser & Pulsing Reticle
+  refs.reticle.visible = Boolean(W.showReticle);
+  if (W.showReticle) {
+    refs.reticle.position.set(refs.TREE_POS[0], W.reticleY ?? 2.2, refs.TREE_POS[2] + 0.55);
+    refs.reticle.rotation.z = f * 0.05;
+    refs.reticle.scale.setScalar(0.92 + Math.sin(f * 0.35) * 0.14);
+  }
+
+  refs.laserLine.visible = Boolean(W.laserFrom);
+  if (W.laserFrom) {
+    const a = new THREE.Vector3(...W.laserFrom);
+    const b = new THREE.Vector3(refs.TREE_POS[0], W.reticleY ?? 2.2, refs.TREE_POS[2]);
+    const len = a.distanceTo(b);
+    refs.laserLine.position.copy(a).lerp(b, 0.5);
+    refs.laserLine.scale.set(1, len, 1);
+    refs.laserLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  }
+
+  // Lighthouse spinning beam
+  if (W.inLighthouse) {
+    refs.lighthouse.beamPivot.rotation.y = f * 0.055;
   }
 }
