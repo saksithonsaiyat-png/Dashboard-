@@ -7,7 +7,7 @@ export const VIDEO_W = 1080;
 export const VIDEO_H = 1920;
 export const DEFAULT_FPS = 30;
 
-/* ==================== GLSL SHADERS (V7.5 CINEMATIC SSAO + ACES PIPELINE) ==================== */
+/* ==================== GLSL SHADERS (V8 SSAO + ACES + BLOOM + DOF) ==================== */
 
 const FULLSCREEN_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -72,7 +72,6 @@ const INK_GRADE_FRAG = /* glsl */ `
   bool isSky(vec4 nd)  { return nd.a >= 0.9995; }
   vec3 decN(vec4 nd)   { return normalize((nd.rgb - 0.5) / 0.4); }
 
-  // ACES Filmic Tone Mapping for rich, non-washed-out movie color
   vec3 acesFilm(vec3 x) {
     float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
@@ -81,14 +80,12 @@ const INK_GRADE_FRAG = /* glsl */ `
   void main() {
     vec3 col = texture2D(uColorTex, vUv).rgb;
     vec4 ndC = texture2D(uNdTex, vUv);
-    float edge = 0.0;
-    float ao = 0.0;
+    float edge = 0.0, ao = 0.0;
 
     vec2 dirs[8];
     dirs[0]=vec2(1.,0.); dirs[1]=vec2(-1.,0.); dirs[2]=vec2(0.,1.); dirs[3]=vec2(0.,-1.);
     dirs[4]=vec2(.7071,.7071); dirs[5]=vec2(-.7071,.7071); dirs[6]=vec2(.7071,-.7071); dirs[7]=vec2(-.7071,-.7071);
 
-    // 1. Soft Emissive & Highlight Bloom (warm glow on lights, sun & fairy bulbs)
     if (uBloom > 0.001) {
       vec3 glow = vec3(0.0);
       for (int i = 0; i < 8; i++) {
@@ -101,16 +98,12 @@ const INK_GRADE_FRAG = /* glsl */ `
       col += (glow / 8.0) * uBloom;
     }
 
-    // 2. Crisp 3D Ink Outlines + Screen-Space Ambient Occlusion (SSAO Contact Shadows)
     if (!isCard(ndC) && !isSky(ndC)) {
       float dC = ndC.a * uFar;
       vec3 nC = decN(ndC);
-
-      float maxD = 0.0, maxN = 0.0;
-      float aoOcc = 0.0;
+      float maxD = 0.0, maxN = 0.0, aoOcc = 0.0;
 
       for (int i = 0; i < 8; i++) {
-        // Ink edge dual-ring taps
         if (uInkStrength > 0.001) {
           for (int r = 0; r < 2; r++) {
             float rad = r == 0 ? uInkRadius * 0.85 : uInkRadius * 1.5;
@@ -126,8 +119,6 @@ const INK_GRADE_FRAG = /* glsl */ `
             }
           }
         }
-
-        // SSAO crevice & contact shadow taps (inner 9px + outer 22px)
         if (uAoStrength > 0.001) {
           vec4 a1 = texture2D(uNdTex, clamp(vUv + dirs[i] * uTexel * 9.0, 0.001, 0.999));
           vec4 a2 = texture2D(uNdTex, clamp(vUv + dirs[i] * uTexel * 22.0, 0.001, 0.999));
@@ -151,26 +142,18 @@ const INK_GRADE_FRAG = /* glsl */ `
       ao = clamp((aoOcc / 9.5) * uAoStrength * fade, 0.0, 0.72);
     }
 
-    // Apply colored SSAO crevice shadows (deep cool indigo-plum instead of muddy gray)
     col = mix(col, col * uShadowTint, ao);
-
-    // Apply crisp dark ink outline
     col = mix(col, vec3(0.0018, 0.0014, 0.0032), edge);
 
-    // 3. Cinematic Split Toning + Exposure Gain + ACES Filmic Curve
     float l0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(col * uCoolTint, col * uWarmTint, smoothstep(0.12, 0.72, l0));
     col = max(vec3(0.0), col * uGain + vec3(uLift));
     col = acesFilm(col);
-
-    // Filmic Contrast S-Curve
     col = pow(max(col, vec3(0.0)), vec3(uContrast));
 
-    // Vibrance / Saturation boost
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(vec3(luma), col, uSaturation);
 
-    // Atmospheric Vignette
     vec2 q = (vUv - 0.5) * vec2(1.0, 1.15);
     col *= clamp(1.0 - dot(q, q) * uVignette, 0.44, 1.0);
     col = mix(col, vec3(1.0), clamp(uFlash, 0.0, 1.0));
@@ -219,40 +202,57 @@ const DOF_48_FRAG = /* glsl */ `
   }
 `;
 
-/* ==================== SUBTITLES & CALLOUT OVERLAYS ==================== */
+/* ==================== KINETIC WORD-BY-WORD SUBTITLES & SAFE AREA ==================== */
 
-function parseSubtitleSpans(entry) {
-  if (!entry) return [];
-  const raw = String(entry.text ?? '');
+function parseSubtitleSpans(raw) {
   if (!raw) return [];
   const spans = [];
-  const rx = /\[([yr])\](.*?)\[\/\1\]/g;
+  const rx = /\[([yrg])\](.*?)\[\/\1\]/g;
   let last = 0, m;
   while ((m = rx.exec(raw)) !== null) {
     if (m.index > last) spans.push({ text: raw.slice(last, m.index), color: '#FFFFFF' });
-    spans.push({ text: m[2], color: m[1] === 'y' ? '#FFE047' : '#FF3B30' });
+    const c = m[1] === 'y' ? '#FFE047' : m[1] === 'r' ? '#FF3B30' : '#4ADE80';
+    spans.push({ text: m[2], color: c });
     last = rx.lastIndex;
   }
   if (last < raw.length) spans.push({ text: raw.slice(last), color: '#FFFFFF' });
   return spans;
 }
 
-function drawThaiSubtitle(ctx, entry, frame) {
-  const spans = parseSubtitleSpans(entry);
+/**
+ * Ricks-style Kinetic Subtitle:
+ * - If entry.words is provided (array of short chunks), pops the active word/chunk one by one.
+ * - Otherwise renders entry.text with punchy spring pop & thick comic outline.
+ */
+function drawKineticSubtitle(ctx, entry, frame) {
+  let displayText = String(entry.text ?? '');
+  let localAge = Math.max(0, frame - (entry.start ?? 0));
+
+  if (Array.isArray(entry.words) && entry.words.length > 0) {
+    const dur = Math.max(1, (entry.end ?? entry.start + 30) - (entry.start ?? 0));
+    const idx = Math.min(entry.words.length - 1, Math.floor((localAge / dur) * entry.words.length));
+    const segLen = dur / entry.words.length;
+    localAge = localAge - idx * segLen;
+    displayText = entry.words[idx];
+  }
+
+  const spans = parseSubtitleSpans(displayText);
   if (!spans.length) return;
   const fullText = spans.map((s) => s.text).join('');
-  const age = Math.max(0, frame - (entry.start ?? 0));
-  const pop = age < 4 ? 0.88 + 0.12 * M.back(age / 4) : 1.0;
+
+  // Punchy 5-frame spring pop on every new word/phrase
+  const pop = localAge < 5 ? 0.80 + 0.20 * M.back(localAge / 5, 2.2) : 1.0;
 
   ctx.save();
-  let fontSize = entry.size || 72;
+  let fontSize = entry.size || (fullText.length <= 14 ? 86 : 72);
   ctx.font = `800 ${fontSize}px "Kanit", sans-serif`;
-  while (ctx.measureText(fullText).width > VIDEO_W * 0.88 && fontSize > 40) {
+  while (ctx.measureText(fullText).width > VIDEO_W * 0.84 && fontSize > 40) {
     fontSize -= 2;
     ctx.font = `800 ${fontSize}px "Kanit", sans-serif`;
   }
 
-  ctx.translate(VIDEO_W * 0.5, VIDEO_H * 0.78);
+  // TikTok / Shorts Safe Zone (Y = 74% — clear of bottom UI descriptions)
+  ctx.translate(VIDEO_W * 0.5, VIDEO_H * (entry.y ?? 0.74));
   ctx.scale(pop, pop);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
@@ -262,11 +262,11 @@ function drawThaiSubtitle(ctx, entry, frame) {
   let cx = -widths.reduce((a, b) => a + b, 0) * 0.5;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.88)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 6;
+  ctx.shadowColor = 'rgba(0,0,0,0.92)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 7;
   ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 16;
+  ctx.lineWidth = 18;
   let sx = cx;
   for (let i = 0; i < spans.length; i++) {
     ctx.strokeText(spans[i].text, sx, 0);
@@ -289,11 +289,11 @@ function drawDiagramBadges(ctx, badges) {
   ctx.textBaseline = 'middle';
   for (const b of badges) {
     const x = (b.x ?? 0.5) * VIDEO_W;
-    const y = (b.y ?? 0.3) * VIDEO_H;
+    const y = (b.y ?? 0.22) * VIDEO_H;
     ctx.font = `800 ${b.size || 46}px "Kanit", sans-serif`;
     const w = ctx.measureText(b.text).width + 44;
     const h = (b.size || 46) + 28;
-    ctx.fillStyle = b.bg || 'rgba(15, 23, 42, 0.86)';
+    ctx.fillStyle = b.bg || 'rgba(15, 23, 42, 0.88)';
     ctx.strokeStyle = b.color || '#FFE047';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -306,11 +306,35 @@ function drawDiagramBadges(ctx, badges) {
   ctx.restore();
 }
 
+/**
+ * Preview-only 9:16 Safe Area Guide (auto-hidden during MP4 export).
+ */
+function drawSafeAreaGuide(ctx) {
+  ctx.save();
+  // Danger zones (Top header, Right Shorts/TikTok buttons, Bottom description)
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+  ctx.fillRect(0, 0, VIDEO_W, VIDEO_H * 0.12); // Top 12%
+  ctx.fillRect(VIDEO_W * 0.84, VIDEO_H * 0.45, VIDEO_W * 0.16, VIDEO_H * 0.35); // Right icons
+  ctx.fillRect(0, VIDEO_H * 0.80, VIDEO_W, VIDEO_H * 0.20); // Bottom 20%
+
+  // Inner Safe Box
+  ctx.strokeStyle = '#2dd4bf';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([16, 12]);
+  ctx.strokeRect(VIDEO_W * 0.08, VIDEO_H * 0.12, VIDEO_W * 0.76, VIDEO_H * 0.68);
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#2dd4bf';
+  ctx.font = '700 28px "Kanit", sans-serif';
+  ctx.fillText('SAFE AREA 9:16 (ซ่อนอัตโนมัติตอน Export)', VIDEO_W * 0.10, VIDEO_H * 0.145);
+  ctx.restore();
+}
+
 /* ==================== ENGINE SINGLETON ==================== */
 
 const state = {
   initialized: false, story: null, fps: DEFAULT_FPS, totalFrames: 300, currentFrame: 0,
-  playing: false, exporting: false, showSubs: true, enableBgmSfx: true,
+  playing: false, exporting: false, showSubs: true, enableBgmSfx: true, showSafeArea: false,
   webglCanvas: null, renderer: null, scene: null, camera: null,
   rtColor: null, rtNd: null, rtInk: null, postCam: null,
   inkScene: null, inkMat: null, dofScene: null, dofMat: null,
@@ -480,7 +504,7 @@ export function renderFrame(f) {
   for (const o of hidden) o.visible = true;
   scene.background = savedBg; scene.fog = savedFog;
 
-  // Pass 3: Ink + SSAO Crevice Shadows + ACES Filmic Split-Tone Grade + Bloom
+  // Pass 3: Ink + SSAO + ACES Split-Tone + Bloom
   inkMat.uniforms.uColorTex.value = rtColor.texture;
   inkMat.uniforms.uNdTex.value = rtNd.texture;
   inkMat.uniforms.uFar.value = uFar;
@@ -520,7 +544,10 @@ export function renderFrame(f) {
   if (typeof story?.drawOverlay === 'function') story.drawOverlay(compositeCtx, frame, { width: VIDEO_W, height: VIDEO_H, fps, totalFrames });
   if (state.showSubs && Array.isArray(story?.subtitles)) {
     const sub = story.subtitles.find((s) => frame >= s.start && frame <= s.end);
-    if (sub) drawThaiSubtitle(compositeCtx, sub, frame);
+    if (sub) drawKineticSubtitle(compositeCtx, sub, frame);
+  }
+  if (state.showSafeArea && !state.exporting) {
+    drawSafeAreaGuide(compositeCtx);
   }
 
   return state.compositeCanvas;
@@ -530,17 +557,17 @@ export async function generateContactSheet() {
   if (state.playing) pausePlayback();
   const saved = state.currentFrame;
   const shots = getShots();
-  const cols = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(shots.length))));
+  const cols = Math.min(5, Math.max(2, Math.ceil(Math.sqrt(shots.length))));
   const rows = Math.ceil(shots.length / cols);
-  const cw = 324, ch = 576, hh = 48, pad = 16, th = 64;
+  const cw = 270, ch = 480, hh = 46, pad = 14, th = 64;
 
   const sheet = document.createElement('canvas');
   sheet.width = cols * cw + (cols + 1) * pad;
   sheet.height = th + rows * (ch + hh) + (rows + 1) * pad;
   const g = sheet.getContext('2d');
   g.fillStyle = '#0c0e14'; g.fillRect(0, 0, sheet.width, sheet.height);
-  g.fillStyle = '#fff'; g.font = '800 28px "Kanit", sans-serif'; g.textBaseline = 'middle';
-  g.fillText(`CONTACT SHEET (V7.5 CINEMATIC) • ${state.story?.title || ''}`, pad, th * 0.5);
+  g.fillStyle = '#fff'; g.font = '800 26px "Kanit", sans-serif'; g.textBaseline = 'middle';
+  g.fillText(`CONTACT SHEET V8 (${shots.length} SHOTS) • ${state.story?.title || ''}`, pad, th * 0.5);
 
   if (state.dom.contactGrid) state.dom.contactGrid.innerHTML = '';
 
@@ -553,14 +580,14 @@ export async function generateContactSheet() {
     const x = pad + c * (cw + pad), y = th + pad + r * (ch + hh + pad);
     g.fillStyle = '#181c2b'; g.fillRect(x, y, cw, ch + hh);
     g.drawImage(state.compositeCanvas, 0, 0, VIDEO_W, VIDEO_H, x, y, cw, ch);
-    g.fillStyle = '#fff'; g.font = '700 18px "Kanit", sans-serif';
-    g.fillText(sh.label, x + 10, y + ch + 22, cw - 20);
+    g.fillStyle = '#fff'; g.font = '700 16px "Kanit", sans-serif';
+    g.fillText(sh.label, x + 8, y + ch + 22, cw - 16);
 
     if (state.dom.contactGrid) {
       const tc = document.createElement('canvas'); tc.width = 270; tc.height = 480;
       tc.getContext('2d').drawImage(state.compositeCanvas, 0, 0, 270, 480);
       const card = document.createElement('div'); card.className = 'contact-card';
-      card.innerHTML = `<img class="contact-thumb" src="${tc.toDataURL('image/jpeg', 0.86)}" /><div class="contact-info"><div class="contact-shot-label">${sh.label}</div><div class="contact-shot-meta">F ${mid} • ${fmtTime(mid / state.fps)}</div></div>`;
+      card.innerHTML = `<img class="contact-thumb" src="${tc.toDataURL('image/jpeg', 0.85)}" /><div class="contact-info"><div class="contact-shot-label">${sh.label}</div><div class="contact-shot-meta">F ${mid} • ${fmtTime(mid / state.fps)}</div></div>`;
       card.onclick = () => { state.currentFrame = mid; renderFrame(mid); updateHud(mid); state.dom.contactModal?.classList.remove('open'); };
       state.dom.contactGrid.appendChild(card);
     }
@@ -638,21 +665,37 @@ export async function initEngine(story) {
     btnContactSheet: $('btn-contact-sheet'), hudShot: $('hud-shot'), hudStatus: $('hud-status'),
     timeDisplay: $('time-display'), scrubber: $('scrubber'), frameDisplay: $('frame-display'),
     btnPlay: $('btn-play'), btnRestart: $('btn-restart'), toggleSubs: $('toggle-subs'), toggleBgm: $('toggle-bgm'),
-    progressStatus: $('progress-status'), progressPercent: $('progress-percent'), progressBar: $('progress-bar'),
-    btnExport: $('btn-export'), contactModal: $('contact-modal'), contactGrid: $('contact-grid'),
-    btnDownloadSheet: $('btn-download-sheet'), btnCloseModal: $('btn-close-modal'),
+    toggleSafe: $('toggle-safe'), progressStatus: $('progress-status'), progressPercent: $('progress-percent'),
+    progressBar: $('progress-bar'), btnExport: $('btn-export'), contactModal: $('contact-modal'),
+    contactGrid: $('contact-grid'), btnDownloadSheet: $('btn-download-sheet'), btnCloseModal: $('btn-close-modal'),
   };
 
-  if (state.dom.clipTitle) state.dom.clipTitle.textContent = story.title || '9:16 Vertical Short V7.5';
-  if (state.dom.clipMeta) state.dom.clipMeta.textContent = `1080 × 1920 • ${state.fps} fps • ${fmtTime(state.totalFrames / state.fps)} (${state.totalFrames} เฟรม)`;
+  if (state.dom.clipTitle) state.dom.clipTitle.textContent = story.title || '9:16 Vertical Short V8';
+  if (state.dom.clipMeta) state.dom.clipMeta.textContent = `1080 × 1920 • ${state.fps} fps • ${fmtTime(state.totalFrames / state.fps)} (${getShots().length} ช็อต)`;
   if (state.dom.scrubber) {
     state.dom.scrubber.max = String(state.totalFrames - 1);
     state.dom.scrubber.oninput = () => { pausePlayback(); state.currentFrame = +state.dom.scrubber.value; renderFrame(state.currentFrame); updateHud(state.currentFrame); };
   }
   if (state.dom.btnPlay) state.dom.btnPlay.onclick = () => (state.playing ? pausePlayback() : startPlayback());
   if (state.dom.btnRestart) state.dom.btnRestart.onclick = () => { pausePlayback(); state.currentFrame = 0; renderFrame(0); updateHud(0); startPlayback(); };
-  if (state.dom.toggleSubs) state.dom.toggleSubs.onclick = () => { state.showSubs = !state.showSubs; state.dom.toggleSubs.setAttribute('aria-pressed', String(state.showSubs)); state.dom.toggleSubs.textContent = state.showSubs ? 'ซับไทย: เปิด' : 'ซับไทย: ปิด'; renderFrame(state.currentFrame); };
-  if (state.dom.toggleBgm) state.dom.toggleBgm.onclick = () => { state.enableBgmSfx = !state.enableBgmSfx; state.mixedCacheDirty = true; state.dom.toggleBgm.setAttribute('aria-pressed', String(state.enableBgmSfx)); state.dom.toggleBgm.textContent = state.enableBgmSfx ? 'BGM/SFX: เปิด' : 'BGM/SFX: ปิด'; };
+  if (state.dom.toggleSubs) state.dom.toggleSubs.onclick = () => {
+    state.showSubs = !state.showSubs;
+    state.dom.toggleSubs.setAttribute('aria-pressed', String(state.showSubs));
+    state.dom.toggleSubs.textContent = state.showSubs ? 'ซับไทย: เปิด' : 'ซับไทย: ปิด';
+    renderFrame(state.currentFrame);
+  };
+  if (state.dom.toggleBgm) state.dom.toggleBgm.onclick = () => {
+    state.enableBgmSfx = !state.enableBgmSfx;
+    state.mixedCacheDirty = true;
+    state.dom.toggleBgm.setAttribute('aria-pressed', String(state.enableBgmSfx));
+    state.dom.toggleBgm.textContent = state.enableBgmSfx ? 'BGM/SFX: เปิด' : 'BGM/SFX: ปิด';
+  };
+  if (state.dom.toggleSafe) state.dom.toggleSafe.onclick = () => {
+    state.showSafeArea = !state.showSafeArea;
+    state.dom.toggleSafe.setAttribute('aria-pressed', String(state.showSafeArea));
+    state.dom.toggleSafe.textContent = state.showSafeArea ? 'กรอบ Safe: เปิด' : 'กรอบ Safe: ปิด';
+    renderFrame(state.currentFrame);
+  };
   if (state.dom.btnLoadWav) state.dom.btnLoadWav.onclick = () => state.dom.wavInput?.click();
   if (state.dom.wavInput) {
     state.dom.wavInput.onchange = async () => {
@@ -682,7 +725,7 @@ export async function initEngine(story) {
   if (state.dom.btnCloseModal) state.dom.btnCloseModal.onclick = () => state.dom.contactModal?.classList.remove('open');
   if (state.dom.btnDownloadSheet) state.dom.btnDownloadSheet.onclick = () => {
     if (!state.lastContactCanvas) return;
-    const a = document.createElement('a'); a.download = `${story.slug || 'sheet'}_9x16.png`; a.href = state.lastContactCanvas.toDataURL('image/png'); a.click();
+    const a = document.createElement('a'); a.download = `${story.slug || 'sheet'}_v8.png`; a.href = state.lastContactCanvas.toDataURL('image/png'); a.click();
   };
   if (state.dom.btnExport) {
     state.dom.btnExport.onclick = async () => {
