@@ -1,5 +1,4 @@
-// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree"
-// Upgraded Sky/Clouds/Sun/Shadows + Rolling Horizon Hills + Fixed Camera-Locked POV Cockpit
+// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree" (Polished Zero-Bug Pass)
 import * as THREE from 'three';
 import { stone, grass, radial } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -27,7 +26,7 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, 
 }
 
 /**
- * Giant Flashing LED Warning Arrow Sign bolted onto the lone tree
+ * Giant Flashing LED Warning Arrow Sign (proportioned cleanly for 9:16 Safe Area)
  */
 function createFlashingArrowSign(parent) {
   const g = new THREE.Group();
@@ -37,29 +36,26 @@ function createFlashingArrowSign(parent) {
   const matYellow = toonMat('#facc15', null, { roughness: 0.35 });
   const matPole = toonMat('#475569', null, { metalness: 0.5 });
 
-  addMesh(g, roundedBoxGeo(2.35, 1.05, 0.14, 0.06), matBoard, 0, 0, 0);
-  addMesh(g, roundedBoxGeo(2.20, 0.90, 0.16, 0.05), matYellow, 0, 0, 0.01);
-  addMesh(g, roundedBoxGeo(1.98, 0.68, 0.17, 0.04), matBoard, 0, 0, 0.015);
-  addMesh(g, new THREE.BoxGeometry(0.18, 0.22, 0.45), matPole, 0, 0, -0.22);
+  addMesh(g, roundedBoxGeo(1.85, 0.84, 0.12, 0.05), matBoard, 0, 0, 0);
+  addMesh(g, roundedBoxGeo(1.72, 0.72, 0.14, 0.04), matYellow, 0, 0, 0.01);
+  addMesh(g, roundedBoxGeo(1.54, 0.54, 0.15, 0.04), matBoard, 0, 0, 0.015);
+  addMesh(g, new THREE.BoxGeometry(0.15, 0.18, 0.42), matPole, 0, 0, -0.20);
 
   const bulbs = [];
   const bulbPts = [
-    [-0.78, 0], [-0.46, 0], [-0.14, 0], [0.18, 0], [0.50, 0], [0.76, 0],
-    [0.44, 0.22], [0.22, 0.34], [0.44, -0.22], [0.22, -0.34],
+    [-0.60, 0], [-0.35, 0], [-0.10, 0], [0.15, 0], [0.40, 0], [0.60, 0],
+    [0.34, 0.17], [0.16, 0.27], [0.34, -0.17], [0.16, -0.27],
   ];
   for (let i = 0; i < bulbPts.length; i++) {
     const matOn = new THREE.MeshBasicMaterial({ color: '#ffe047' });
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), matOn);
-    m.position.set(bulbPts[i][0], bulbPts[i][1], 0.13);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matOn);
+    m.position.set(bulbPts[i][0], bulbPts[i][1], 0.11);
     g.add(m);
     bulbs.push({ mesh: m, mat: matOn, idx: i });
   }
   return { group: g, bulbs };
 }
 
-/**
- * Slimmer realistic Tree Stump tucked cleanly beneath the trunk (revealed once chopped!)
- */
 function createTreeStump(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -74,36 +70,31 @@ function createTreeStump(parent, x, z) {
 }
 
 /**
- * Distant Rolling Horizon Hills — eliminates harsh flat horizon line and adds depth!
+ * Distant Rolling Horizon Hills around Zone 1 (kept well clear of Zone 3 Lighthouse at x = 180!)
  */
 function createHorizonHills(parent) {
   const g = new THREE.Group();
   parent.add(g);
   const colors = ['#557a4a', '#4a6e44', '#638754', '#4e7348'];
-  for (let i = 0; i < 20; i++) {
-    const ang = (i / 20) * Math.PI * 2;
-    const dist = 76 + (i % 3) * 8;
+  for (let i = 0; i < 18; i++) {
+    const ang = (i / 18) * Math.PI * 2;
+    const dist = 68 + (i % 3) * 6;
     const hx = Math.sin(ang) * dist;
     const hz = Math.cos(ang) * dist - 10;
-    // Keep road corridor completely open!
     if (Math.abs(hx) < 9.5) continue;
-    const rad = 14 + (i % 4) * 5;
+    const rad = 13 + (i % 4) * 4;
     const hill = new THREE.Mesh(
       new THREE.SphereGeometry(rad, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
       toonMat(colors[i % colors.length], null, { roughness: 0.95 })
     );
     hill.position.set(hx, -0.4, hz);
-    hill.scale.set(1.5, 0.26 + (i % 3) * 0.09, 1.15);
+    hill.scale.set(1.45, 0.25 + (i % 3) * 0.08, 1.12);
     hill.receiveShadow = true;
     g.add(hill);
   }
   return g;
 }
 
-/**
- * Fixed Camera-Locked POV Cockpit (lower 35% steering wheel + hands + speedometer;
- * top 65% crystal clear windshield view of the highway and lone tree!).
- */
 function createPovCockpit(parent) {
   const g = new THREE.Group();
   parent.add(g);
@@ -114,17 +105,13 @@ function createPovCockpit(parent) {
   const matSkin = toonMat('#f6cfa9', null, { roughness: 0.7 });
   const matSleeve = toonMat('#b48a4e', null, { roughness: 0.8 });
 
-  // Windshield left/right A-pillars + top visor framing the 9:16 screen edges
   addMesh(g, new THREE.BoxGeometry(0.055, 0.95, 0.06), matDash, -0.27, 0.05, -0.92, 0, 0, -0.06, false);
   addMesh(g, new THREE.BoxGeometry(0.055, 0.95, 0.06), matDash,  0.27, 0.05, -0.92, 0, 0,  0.06, false);
   addMesh(g, new THREE.BoxGeometry(0.62, 0.08, 0.08), matDash, 0, 0.43, -0.92, 0, 0, 0, false);
 
-  // Low Dashboard (sits cleanly below y = -0.30 so it NEVER blocks the road!)
   addMesh(g, roundedBoxGeo(0.82, 0.18, 0.42, 0.03), matDash, 0, -0.39, -1.04, 0, 0, 0, false);
-  // Subtle hood peeking below windshield
   addMesh(g, roundedBoxGeo(0.76, 0.05, 0.88, 0.02), toonMat('#1e293b', null, { roughness: 0.35 }), 0, -0.43, -1.62, 0, 0, 0, false);
 
-  // Glowing Speedometer Gauge (20 km/h) cleanly visible above steering column
   const dialCanvas = document.createElement('canvas');
   dialCanvas.width = 256; dialCanvas.height = 128;
   const dctx = dialCanvas.getContext('2d');
@@ -138,7 +125,6 @@ function createPovCockpit(parent) {
   dialMesh.position.set(0, -0.255, -0.96);
   g.add(dialMesh);
 
-  // Steering Wheel + Two Gripping Hands (lower center: y = -0.25, z = -0.76)
   const wheel = new THREE.Group();
   wheel.position.set(0, -0.25, -0.76);
   wheel.rotation.x = -0.18;
@@ -157,9 +143,6 @@ function createPovCockpit(parent) {
   return { group: g, wheel };
 }
 
-/**
- * Zone 3: Dramatic Glowing Lighthouse (Shot 25)
- */
 function createLighthouse(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -181,14 +164,19 @@ function createLighthouse(parent, x, z) {
   addMesh(g, new THREE.CylinderGeometry(0.62, 0.62, 0.95, 16), matGlow, 0, topY + 0.64, 0);
   addMesh(g, new THREE.ConeGeometry(0.88, 0.72, 16), matRed, 0, topY + 1.46, 0);
 
+  // Subtle warm point light illuminating the red & white tower stripes at night
+  const lampLight = new THREE.PointLight('#ffe58f', 6.5, 22);
+  lampLight.position.set(0, topY + 0.7, 2.2);
+  g.add(lampLight);
+
   const beamPivot = new THREE.Group();
   beamPivot.position.set(0, topY + 0.64, 0);
   g.add(beamPivot);
-  const beamGeo = new THREE.ConeGeometry(1.6, 14, 18, 1, true);
+  const beamGeo = new THREE.ConeGeometry(1.5, 14, 18, 1, true);
   beamGeo.rotateZ(-Math.PI / 2);
   beamGeo.translate(7, 0, 0);
   const beamMat = new THREE.MeshBasicMaterial({
-    color: '#ffe57f', transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+    color: '#ffe57f', transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const b1 = new THREE.Mesh(beamGeo, beamMat); b1.userData.hideInNd = true; beamPivot.add(b1);
   const b2 = new THREE.Mesh(beamGeo, beamMat); b2.rotation.y = Math.PI; b2.userData.hideInNd = true; beamPivot.add(b2);
@@ -200,7 +188,6 @@ export async function buildWorld(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  // 3-Point Outdoor Lighting: Cool Sky Hemi + Strong Cross-Lighting Key Sun (Long Shadows!) + Soft Front Fill
   const hemi = new THREE.HemisphereLight('#69a8f0', '#24331d', 0.34);
   scene.add(hemi);
 
@@ -218,13 +205,11 @@ export async function buildWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  // Front-left bounce fill so vehicles & characters stay vibrant while cast shadows stay deep!
   const fillLight = new THREE.DirectionalLight('#d8eaff', 0.72);
   fillLight.position.set(-10, 6.5, 14);
   fillLight.castShadow = false;
   scene.add(fillLight);
 
-  // Rich 3-stop Sky Dome with visible Sun Disc + Fog-immune 2-tone Shaded 3D Clouds
   const sky = createSkyDome(scene, {
     top: '#0a3a9c',
     mid: '#1f70d8',
@@ -235,7 +220,6 @@ export async function buildWorld(scene) {
   });
   const clouds = createCloudCluster(root, 14, 34, 8.2, -32);
 
-  // Painted Textures
   const texGrass = grass({ seed: 71, rx: 24, ry: 24 });
   const texAsphalt = stone({ seed: 81, base: '#46505e', rx: 4, ry: 28 });
   const matField = toonMat('#9db86b', texGrass);
@@ -249,7 +233,7 @@ export async function buildWorld(scene) {
   const z1 = new THREE.Group();
   root.add(z1);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 200), matField);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 200), matField);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; z1.add(ground);
 
   createHorizonHills(z1);
@@ -263,7 +247,6 @@ export async function buildWorld(scene) {
   addMesh(z1, new THREE.BoxGeometry(1.4, 0.04, 175), toonMat('#b0a084'), -3.8, 0.02, 0);
   addMesh(z1, new THREE.BoxGeometry(1.4, 0.04, 175), toonMat('#b0a084'), 3.8, 0.02, 0);
 
-  // Load all 5 Draco-compressed .glb models from ./assets/
   const [glbTree, glbSheriff, glbTow, glbSedan, glbChair] = await Promise.all([
     loadGlbModel('./assets/lone_tree.glb', {
       targetHeight: 6.2, rotY: MODEL_YAW.lone_tree,
@@ -274,7 +257,7 @@ export async function buildWorld(scene) {
       fallback: () => createDetailedCar(new THREE.Group(), { color: '#1e293b' }).group,
     }),
     loadGlbModel('./assets/tow_truck.glb', {
-      targetLength: 5.6, rotY: MODEL_YAW.tow_truck,
+      targetLength: 5.4, rotY: MODEL_YAW.tow_truck,
       fallback: () => createDetailedCar(new THREE.Group(), { color: '#f97316' }).group,
     }),
     loadGlbModel('./assets/sedan_car.glb', {
@@ -291,12 +274,10 @@ export async function buildWorld(scene) {
     }),
   ]);
 
-  // --- HERO 1: LONE TREE + SLIM STUMP + LONG GROUNDED CANOPY SHADOW + FLASHING ARROW ---
   const TREE_POS = [4.1, 0, 0.0];
   const stump = createTreeStump(z1, TREE_POS[0], TREE_POS[2]);
-  stump.visible = false; // stays hidden until chopped so trunk base looks clean!
+  stump.visible = false;
 
-  // Soft elongated shadow stretching diagonally across road toward foreground (-X, +Z)
   const treeShadowTex = radial({ size: 256, color: '18, 26, 40', innerAlpha: 0.48, midAlpha: 0.22 });
   const treeShadowMat = new THREE.MeshBasicMaterial({ map: treeShadowTex, transparent: true, depthWrite: false, opacity: 0.85 });
   const treeShadow = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.8), treeShadowMat);
@@ -313,26 +294,26 @@ export async function buildWorld(scene) {
   treePivot.add(glbTree);
 
   const arrowSign = createFlashingArrowSign(treePivot);
-  arrowSign.group.position.set(-0.2, 2.35, 0.75);
+  arrowSign.group.position.set(-0.15, 2.35, 0.72);
   arrowSign.group.visible = false;
 
-  // --- HERO 2 & 3: SEDAN & SHERIFF CRUISER ---
   const sedanRig = new THREE.Group();
   sedanRig.add(glbSedan);
   z1.add(sedanRig);
 
   const sheriffRig = new THREE.Group();
   sheriffRig.add(glbSheriff);
-  const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
-  sRed.position.set(-0.32, 1.62, 0.0); sheriffRig.add(sRed);
-  const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
-  sBlue.position.set(0.32, 1.62, 0.0); sheriffRig.add(sBlue);
+  // Subtle compact police lightbar glow sitting cleanly on roof (no giant floating orb!)
+  const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
+  sRed.position.set(-0.24, 1.48, 0.0); sheriffRig.add(sRed);
+  const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
+  sBlue.position.set(0.24, 1.48, 0.0); sheriffRig.add(sBlue);
   z1.add(sheriffRig);
 
-  // --- HERO 4: TOW TRUCK & LAWN CHAIR (pushed slightly left so frame is cleaner) ---
+  // Tow Truck parked cleanly behind-left of the Lawn Chair so it frames without blocking!
   const towRig = new THREE.Group();
-  towRig.position.set(-6.4, 0, 4.4);
-  towRig.rotation.y = 0.42;
+  towRig.position.set(-7.6, 0, 0.4);
+  towRig.rotation.y = 0.78;
   towRig.add(glbTow);
   z1.add(towRig);
 
@@ -342,11 +323,11 @@ export async function buildWorld(scene) {
   chairRig.add(glbChair);
   z1.add(chairRig);
 
-  // --- TARGET FIXATION LASER & RETICLE ---
+  // Sleek thin Target Fixation Laser & Scalable Reticle
   const laserMat = new THREE.MeshBasicMaterial({
-    color: '#ff2a2a', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false,
+    color: '#ff2a2a', transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false,
   });
-  const laserLine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), laserMat);
+  const laserLine = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.0, 8), laserMat);
   laserLine.userData.hideInNd = true;
   laserLine.visible = false;
   z1.add(laserLine);
@@ -354,33 +335,30 @@ export async function buildWorld(scene) {
   const reticle = new THREE.Group();
   reticle.position.set(TREE_POS[0], 2.2, TREE_POS[2] + 0.5);
   const rMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
-  const r1 = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.02, 28), rMat); r1.userData.hideInNd = true; reticle.add(r1);
-  const r2 = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 24), rMat); r2.userData.hideInNd = true; reticle.add(r2);
+  const r1 = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.96, 28), rMat); r1.userData.hideInNd = true; reticle.add(r1);
+  const r2 = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 24), rMat); r2.userData.hideInNd = true; reticle.add(r2);
   reticle.visible = false;
   z1.add(reticle);
 
-  // --- CAMERA-LOCKED POV COCKPIT ---
   const povRig = createPovCockpit(z1);
   povRig.group.visible = false;
 
-  // --- ZONE 3 (x = 90): LIGHTHOUSE ---
+  // =========================================================================
+  // ZONE 3 (x = 180): ISOLATED LIGHTHOUSE STAGE (100% clear of Zone 1 Hills!)
+  // =========================================================================
   const z3 = new THREE.Group();
-  z3.position.set(90, 0, 0);
+  z3.position.set(180, 0, 0);
   root.add(z3);
-  const darkPlain = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), toonMat('#111827'));
+  const darkPlain = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), toonMat('#111827'));
   darkPlain.rotation.x = -Math.PI / 2; darkPlain.receiveShadow = true; z3.add(darkPlain);
   const lighthouse = createLighthouse(z3, 0, -4.5);
 
   // =========================================================================
-  // VFX SYSTEM (Sunbeams, Crashes, Wood Chips, Smoke & Cash!)
+  // VFX SYSTEM (No hard daytime cone! Soft twilight spotlight + crisp crashes!)
   // =========================================================================
   const vfx = new VfxSystem(scene);
-  // Subtle warm diagonal sunbeams streaming through the lone tree in daytime shots!
-  vfx.addGodRay([6.2, 4.6, -2.0], {
-    radiusTop: 0.8, radiusBot: 2.8, height: 10.5, color: '#ffe599', opacity: 0.14, rotZ: -0.45, activeRange: [0, 1425],
-  });
-  vfx.addBurst('sparks', 145, [3.2, 1.1, 1.2], { duration: 42, count: 28, scale: 1.0 });
-  vfx.addBurst('smoke',  148, [3.2, 1.1, 1.2], { duration: 60, count: 18, scale: 1.1 });
+  vfx.addBurst('sparks', 152, [3.2, 1.1, 1.2], { duration: 42, count: 28, scale: 1.0 });
+  vfx.addBurst('smoke',  155, [3.2, 1.1, 1.2], { duration: 60, count: 18, scale: 1.1 });
   vfx.addBurst('sparks', 495, [3.2, 1.1, 1.2], { duration: 40, count: 26, scale: 1.0 });
   vfx.addBurst('smoke',  498, [3.2, 1.1, 1.2], { duration: 55, count: 18, scale: 1.1 });
   vfx.addBurst('explosion', 795, [3.2, 1.2, 1.2], { duration: 46, count: 26, scale: 0.95 });
@@ -394,8 +372,9 @@ export async function buildWorld(scene) {
   vfx.addBurst('smoke',  1645, [7.2, 0.5, 0.0], { duration: 60, count: 26, scale: 1.35, color: '#d6ccb8' });
   vfx.addBurst('sparks', 1995, [3.3, 0.7, 0.9], { duration: 45, count: 30, scale: 1.0 });
   vfx.addBurst('smoke',  1998, [3.3, 0.7, 0.9], { duration: 65, count: 22, scale: 1.1 });
+  // Soft atmospheric glow on lone tree during twilight explanation (no harsh yellow trapezoid!)
   vfx.addGodRay([TREE_POS[0], 4.2, TREE_POS[2]], {
-    radiusTop: 0.6, radiusBot: 2.3, height: 8.4, color: '#ffe57f', opacity: 0.30, rotZ: 0.08, activeRange: [2126, 2672],
+    radiusTop: 1.1, radiusBot: 3.1, height: 8.6, color: '#ffe899', opacity: 0.11, rotZ: 0.06, activeRange: [2126, 2672],
   });
 
   return {
@@ -408,19 +387,17 @@ export async function buildWorld(scene) {
 export function updateWorld(refs, W, f, camera) {
   if (!refs) return;
   refs.sky.mesh.position.copy(camera.position);
-  refs.clouds.update(f, W.inLighthouse ? 90 : 0);
+  refs.clouds.update(f, W.inLighthouse ? 180 : 0);
   refs.vfx.update(f);
 
   const fall = W.treeFall || 0;
   refs.treePivot.rotation.z = -fall * (Math.PI * 0.48);
   refs.treePivot.visible = !W.hideTree;
 
-  // Reveal slim stump when chopping starts or tree is gone; fade canopy shadow when tree falls
   refs.stump.visible = fall > 0.02 || Boolean(W.hideTree) || f >= 1496;
   refs.treeShadow.visible = !W.hideTree && fall < 0.85;
   refs.treeShadowMat.opacity = 0.82 * (1 - fall);
 
-  // Flashing LED Arrow
   refs.arrowSign.group.visible = Boolean(W.showArrow);
   if (W.showArrow) {
     const flashOn = Math.floor(f / 6) % 2 === 0;
@@ -432,7 +409,6 @@ export function updateWorld(refs, W, f, camera) {
     }
   }
 
-  // Vehicles
   refs.sedanRig.visible = Boolean(W.sedan);
   if (W.sedan) {
     refs.sedanRig.position.set(W.sedan.x, W.sedan.y || 0, W.sedan.z);
@@ -451,7 +427,6 @@ export function updateWorld(refs, W, f, camera) {
   refs.towRig.visible = Boolean(W.showTow);
   refs.chairRig.visible = Boolean(W.showChair);
 
-  // Camera-Locked POV Cockpit — always sits cleanly at bottom 35% of screen, NEVER blocks view!
   refs.povRig.group.visible = Boolean(W.pov);
   if (W.pov) {
     refs.povRig.group.position.copy(camera.position);
@@ -459,12 +434,12 @@ export function updateWorld(refs, W, f, camera) {
     refs.povRig.wheel.rotation.z = -(W.pov.steer || 0);
   }
 
-  // Target Fixation Laser & Reticle
   refs.reticle.visible = Boolean(W.showReticle);
   if (W.showReticle) {
+    const rScale = W.reticleScale ?? 1.0;
     refs.reticle.position.set(refs.TREE_POS[0], W.reticleY ?? 2.2, refs.TREE_POS[2] + 0.55);
     refs.reticle.rotation.z = f * 0.05;
-    refs.reticle.scale.setScalar(0.92 + Math.sin(f * 0.35) * 0.14);
+    refs.reticle.scale.setScalar(rScale * (0.94 + Math.sin(f * 0.35) * 0.10));
   }
 
   refs.laserLine.visible = Boolean(W.laserFrom);
