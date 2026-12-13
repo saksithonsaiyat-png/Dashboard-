@@ -7,7 +7,7 @@ export const VIDEO_W = 1080;
 export const VIDEO_H = 1920;
 export const DEFAULT_FPS = 30;
 
-/* ==================== GLSL SHADERS (V7 4-PASS PIPELINE) ==================== */
+/* ==================== GLSL SHADERS (V7.5 CINEMATIC SSAO + ACES PIPELINE) ==================== */
 
 const FULLSCREEN_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -64,74 +64,115 @@ const INK_GRADE_FRAG = /* glsl */ `
   uniform vec2 uTexel;
   uniform float uFar, uInkStrength, uInkRadius, uDepthThresh, uNormalThresh;
   uniform float uSaturation, uGain, uLift, uVignette, uFlash, uBloom;
-  uniform vec3 uWarmTint, uCoolTint;
+  uniform float uAoStrength, uContrast;
+  uniform vec3 uWarmTint, uCoolTint, uShadowTint;
   varying vec2 vUv;
 
   bool isCard(vec4 nd) { return (nd.r + nd.g + nd.b) < 0.05 && nd.a < 0.9995; }
   bool isSky(vec4 nd)  { return nd.a >= 0.9995; }
   vec3 decN(vec4 nd)   { return normalize((nd.rgb - 0.5) / 0.4); }
 
+  // ACES Filmic Tone Mapping for rich, non-washed-out movie color
+  vec3 acesFilm(vec3 x) {
+    float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
   void main() {
     vec3 col = texture2D(uColorTex, vUv).rgb;
     vec4 ndC = texture2D(uNdTex, vUv);
     float edge = 0.0;
+    float ao = 0.0;
 
-    // 1. Soft Emissive Bloom Halo (for night lights, neon signs, glowing windows)
+    vec2 dirs[8];
+    dirs[0]=vec2(1.,0.); dirs[1]=vec2(-1.,0.); dirs[2]=vec2(0.,1.); dirs[3]=vec2(0.,-1.);
+    dirs[4]=vec2(.7071,.7071); dirs[5]=vec2(-.7071,.7071); dirs[6]=vec2(.7071,-.7071); dirs[7]=vec2(-.7071,-.7071);
+
+    // 1. Soft Emissive & Highlight Bloom (warm glow on lights, sun & fairy bulbs)
     if (uBloom > 0.001) {
       vec3 glow = vec3(0.0);
-      vec2 boff[8];
-      boff[0]=vec2(1.,0.); boff[1]=vec2(-1.,0.); boff[2]=vec2(0.,1.); boff[3]=vec2(0.,-1.);
-      boff[4]=vec2(.7,.7); boff[5]=vec2(-.7,.7); boff[6]=vec2(.7,-.7); boff[7]=vec2(-.7,-.7);
       for (int i = 0; i < 8; i++) {
-        vec3 s = texture2D(uColorTex, clamp(vUv + boff[i] * uTexel * 6.5, 0.001, 0.999)).rgb;
-        float b = max(max(s.r, s.g), s.b);
-        glow += s * smoothstep(0.82, 1.35, b);
+        vec3 s1 = texture2D(uColorTex, clamp(vUv + dirs[i] * uTexel * 5.5, 0.001, 0.999)).rgb;
+        vec3 s2 = texture2D(uColorTex, clamp(vUv + dirs[i] * uTexel * 12.5, 0.001, 0.999)).rgb;
+        float b1 = max(max(s1.r, s1.g), s1.b);
+        float b2 = max(max(s2.r, s2.g), s2.b);
+        glow += s1 * smoothstep(0.78, 1.35, b1) * 0.65 + s2 * smoothstep(0.82, 1.45, b2) * 0.35;
       }
       col += (glow / 8.0) * uBloom;
     }
 
-    // 2. Crisp 3D Ink Outlines (100% skipped on 2D cards and sky)
-    if (!isCard(ndC) && !isSky(ndC) && uInkStrength > 0.001) {
+    // 2. Crisp 3D Ink Outlines + Screen-Space Ambient Occlusion (SSAO Contact Shadows)
+    if (!isCard(ndC) && !isSky(ndC)) {
       float dC = ndC.a * uFar;
       vec3 nC = decN(ndC);
-      vec2 dirs[8];
-      dirs[0]=vec2(1.,0.); dirs[1]=vec2(-1.,0.); dirs[2]=vec2(0.,1.); dirs[3]=vec2(0.,-1.);
-      dirs[4]=vec2(.7071,.7071); dirs[5]=vec2(-.7071,.7071); dirs[6]=vec2(.7071,-.7071); dirs[7]=vec2(-.7071,-.7071);
 
       float maxD = 0.0, maxN = 0.0;
+      float aoOcc = 0.0;
+
       for (int i = 0; i < 8; i++) {
-        for (int r = 0; r < 2; r++) {
-          float rad = r == 0 ? uInkRadius * 0.85 : uInkRadius * 1.55;
-          vec4 tap = texture2D(uNdTex, vUv + dirs[i] * uTexel * rad);
-          if (!isCard(tap)) {
-            float dt = tap.a * uFar;
-            float rel = abs(dt - dC) / max(dC, 0.35);
-            maxD = max(maxD, dt > dC ? rel * (r == 0 ? 1.0 : 0.72) : rel * 0.3);
-            if (!isSky(tap)) {
-              float ndiff = 1.0 - max(0.0, dot(nC, decN(tap)));
-              maxN = max(maxN, ndiff * (r == 0 ? 1.0 : 0.7));
+        // Ink edge dual-ring taps
+        if (uInkStrength > 0.001) {
+          for (int r = 0; r < 2; r++) {
+            float rad = r == 0 ? uInkRadius * 0.85 : uInkRadius * 1.5;
+            vec4 tap = texture2D(uNdTex, clamp(vUv + dirs[i] * uTexel * rad, 0.001, 0.999));
+            if (!isCard(tap)) {
+              float dt = tap.a * uFar;
+              float rel = abs(dt - dC) / max(dC, 0.35);
+              maxD = max(maxD, dt > dC ? rel * (r == 0 ? 1.0 : 0.72) : rel * 0.3);
+              if (!isSky(tap)) {
+                float ndiff = 1.0 - max(0.0, dot(nC, decN(tap)));
+                maxN = max(maxN, ndiff * (r == 0 ? 1.0 : 0.7));
+              }
             }
           }
         }
+
+        // SSAO crevice & contact shadow taps (inner 9px + outer 22px)
+        if (uAoStrength > 0.001) {
+          vec4 a1 = texture2D(uNdTex, clamp(vUv + dirs[i] * uTexel * 9.0, 0.001, 0.999));
+          vec4 a2 = texture2D(uNdTex, clamp(vUv + dirs[i] * uTexel * 22.0, 0.001, 0.999));
+          if (!isSky(a1) && !isCard(a1)) {
+            float diff1 = dC - (a1.a * uFar);
+            if (diff1 > 0.04 && diff1 < 1.15) aoOcc += smoothstep(0.04, 0.55, diff1) * (1.0 - smoothstep(0.55, 1.15, diff1));
+          }
+          if (!isSky(a2) && !isCard(a2)) {
+            float diff2 = dC - (a2.a * uFar);
+            if (diff2 > 0.08 && diff2 < 1.8) aoOcc += 0.55 * smoothstep(0.08, 0.85, diff2) * (1.0 - smoothstep(0.85, 1.8, diff2));
+          }
+        }
       }
-      float dMask = smoothstep(uDepthThresh, uDepthThresh * 2.3, maxD);
-      float nMask = smoothstep(uNormalThresh, uNormalThresh * 2.0, maxN);
-      float fade = 1.0 - smoothstep(uFar * 0.48, uFar * 0.88, dC);
-      edge = clamp(max(dMask, nMask * 0.85) * uInkStrength * fade, 0.0, 1.0);
+
+      float fade = 1.0 - smoothstep(uFar * 0.45, uFar * 0.86, dC);
+      if (uInkStrength > 0.001) {
+        float dMask = smoothstep(uDepthThresh, uDepthThresh * 2.3, maxD);
+        float nMask = smoothstep(uNormalThresh, uNormalThresh * 2.0, maxN);
+        edge = clamp(max(dMask, nMask * 0.82) * uInkStrength * fade, 0.0, 1.0);
+      }
+      ao = clamp((aoOcc / 9.5) * uAoStrength * fade, 0.0, 0.72);
     }
 
-    col = mix(col, vec3(0.0012, 0.0010, 0.0018), edge);
+    // Apply colored SSAO crevice shadows (deep cool indigo-plum instead of muddy gray)
+    col = mix(col, col * uShadowTint, ao);
 
-    // 3. Filmic Warm-Cool Split Toning (gives Tontorpai-grade vibrant light/shadow depth)
+    // Apply crisp dark ink outline
+    col = mix(col, vec3(0.0018, 0.0014, 0.0032), edge);
+
+    // 3. Cinematic Split Toning + Exposure Gain + ACES Filmic Curve
     float l0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(col * uCoolTint, col * uWarmTint, smoothstep(0.15, 0.75, l0));
-
+    col = mix(col * uCoolTint, col * uWarmTint, smoothstep(0.12, 0.72, l0));
     col = max(vec3(0.0), col * uGain + vec3(uLift));
+    col = acesFilm(col);
+
+    // Filmic Contrast S-Curve
+    col = pow(max(col, vec3(0.0)), vec3(uContrast));
+
+    // Vibrance / Saturation boost
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(vec3(luma), col, uSaturation);
 
+    // Atmospheric Vignette
     vec2 q = (vUv - 0.5) * vec2(1.0, 1.15);
-    col *= clamp(1.0 - dot(q, q) * uVignette, 0.48, 1.0);
+    col *= clamp(1.0 - dot(q, q) * uVignette, 0.44, 1.0);
     col = mix(col, vec3(1.0), clamp(uFlash, 0.0, 1.0));
     gl_FragColor = vec4(col, 1.0);
   }
@@ -211,7 +252,6 @@ function drawThaiSubtitle(ctx, entry, frame) {
     ctx.font = `800 ${fontSize}px "Kanit", sans-serif`;
   }
 
-  // Safe Zone: 22% above bottom edge
   ctx.translate(VIDEO_W * 0.5, VIDEO_H * 0.78);
   ctx.scale(pop, pop);
   ctx.textBaseline = 'middle';
@@ -242,9 +282,6 @@ function drawThaiSubtitle(ctx, entry, frame) {
   ctx.restore();
 }
 
-/**
- * Clean 1-2 word diagram callout badges for Cross-Section Reveal shots (Tontorpai style).
- */
 function drawDiagramBadges(ctx, badges) {
   if (!Array.isArray(badges) || badges.length === 0) return;
   ctx.save();
@@ -403,7 +440,6 @@ export function renderFrame(f) {
   camera.updateMatrixWorld(true);
   const uFar = camera.far;
 
-  // Auto-Focus DOF from target world coordinate [x, y, z]
   let focusDist = cfg.focus ?? 4.5;
   if (Array.isArray(cfg.focusTarget) && cfg.focusTarget.length === 3) {
     state._tmpVec.set(cfg.focusTarget[0], cfg.focusTarget[1], cfg.focusTarget[2]);
@@ -444,20 +480,23 @@ export function renderFrame(f) {
   for (const o of hidden) o.visible = true;
   scene.background = savedBg; scene.fog = savedFog;
 
-  // Pass 3: Ink + Split-Tone Grade + Soft Bloom
+  // Pass 3: Ink + SSAO Crevice Shadows + ACES Filmic Split-Tone Grade + Bloom
   inkMat.uniforms.uColorTex.value = rtColor.texture;
   inkMat.uniforms.uNdTex.value = rtNd.texture;
   inkMat.uniforms.uFar.value = uFar;
-  inkMat.uniforms.uInkStrength.value = cfg.inkStrength ?? 0.88;
-  inkMat.uniforms.uInkRadius.value = cfg.inkRadius ?? 1.45;
-  inkMat.uniforms.uSaturation.value = cfg.saturation ?? 1.18;
-  inkMat.uniforms.uGain.value = cfg.gain ?? 1.05;
-  inkMat.uniforms.uLift.value = cfg.lift ?? 0.004;
-  inkMat.uniforms.uVignette.value = cfg.vignette ?? 0.22;
+  inkMat.uniforms.uInkStrength.value = cfg.inkStrength ?? 0.85;
+  inkMat.uniforms.uInkRadius.value = cfg.inkRadius ?? 1.4;
+  inkMat.uniforms.uSaturation.value = cfg.saturation ?? 1.24;
+  inkMat.uniforms.uGain.value = cfg.gain ?? 1.28;
+  inkMat.uniforms.uLift.value = cfg.lift ?? 0.002;
+  inkMat.uniforms.uVignette.value = cfg.vignette ?? 0.28;
   inkMat.uniforms.uFlash.value = cfg.flash ?? 0.0;
-  inkMat.uniforms.uBloom.value = cfg.bloom ?? 0.22;
-  inkMat.uniforms.uWarmTint.value.set(cfg.warmTint || '#fffaf0');
-  inkMat.uniforms.uCoolTint.value.set(cfg.coolTint || '#eef4ff');
+  inkMat.uniforms.uBloom.value = cfg.bloom ?? 0.32;
+  inkMat.uniforms.uAoStrength.value = cfg.aoStrength ?? 0.88;
+  inkMat.uniforms.uContrast.value = cfg.contrast ?? 1.06;
+  inkMat.uniforms.uWarmTint.value.set(cfg.warmTint || '#fff3d6');
+  inkMat.uniforms.uCoolTint.value.set(cfg.coolTint || '#d4e4ff');
+  inkMat.uniforms.uShadowTint.value.set(cfg.shadowTint || '#2b3052');
   renderer.setRenderTarget(rtInk);
   renderer.clear(true, true, false);
   renderer.render(inkScene, postCam);
@@ -501,7 +540,7 @@ export async function generateContactSheet() {
   const g = sheet.getContext('2d');
   g.fillStyle = '#0c0e14'; g.fillRect(0, 0, sheet.width, sheet.height);
   g.fillStyle = '#fff'; g.font = '800 28px "Kanit", sans-serif'; g.textBaseline = 'middle';
-  g.fillText(`CONTACT SHEET (9:16 V7) • ${state.story?.title || ''}`, pad, th * 0.5);
+  g.fillText(`CONTACT SHEET (V7.5 CINEMATIC) • ${state.story?.title || ''}`, pad, th * 0.5);
 
   if (state.dom.contactGrid) state.dom.contactGrid.innerHTML = '';
 
@@ -572,10 +611,13 @@ export async function initEngine(story) {
     vertexShader: FULLSCREEN_VERT, fragmentShader: INK_GRADE_FRAG, depthTest: false, depthWrite: false,
     uniforms: {
       uColorTex: { value: null }, uNdTex: { value: null }, uTexel: { value: new THREE.Vector2(1 / VIDEO_W, 1 / VIDEO_H) },
-      uFar: { value: camera.far }, uInkStrength: { value: 0.88 }, uInkRadius: { value: 1.45 },
+      uFar: { value: camera.far }, uInkStrength: { value: 0.85 }, uInkRadius: { value: 1.4 },
       uDepthThresh: { value: 0.03 }, uNormalThresh: { value: 0.24 },
-      uSaturation: { value: 1.18 }, uGain: { value: 1.05 }, uLift: { value: 0.004 }, uVignette: { value: 0.22 }, uFlash: { value: 0 },
-      uBloom: { value: 0.22 }, uWarmTint: { value: new THREE.Color('#fffaf0') }, uCoolTint: { value: new THREE.Color('#eef4ff') },
+      uSaturation: { value: 1.24 }, uGain: { value: 1.28 }, uLift: { value: 0.002 }, uVignette: { value: 0.28 }, uFlash: { value: 0 },
+      uBloom: { value: 0.32 }, uAoStrength: { value: 0.88 }, uContrast: { value: 1.06 },
+      uWarmTint: { value: new THREE.Color('#fff3d6') },
+      uCoolTint: { value: new THREE.Color('#d4e4ff') },
+      uShadowTint: { value: new THREE.Color('#2b3052') },
     },
   });
   state.inkScene = new THREE.Scene(); state.inkScene.add(new THREE.Mesh(qGeo, state.inkMat));
@@ -601,7 +643,7 @@ export async function initEngine(story) {
     btnDownloadSheet: $('btn-download-sheet'), btnCloseModal: $('btn-close-modal'),
   };
 
-  if (state.dom.clipTitle) state.dom.clipTitle.textContent = story.title || '9:16 Vertical Short V7';
+  if (state.dom.clipTitle) state.dom.clipTitle.textContent = story.title || '9:16 Vertical Short V7.5';
   if (state.dom.clipMeta) state.dom.clipMeta.textContent = `1080 × 1920 • ${state.fps} fps • ${fmtTime(state.totalFrames / state.fps)} (${state.totalFrames} เฟรม)`;
   if (state.dom.scrubber) {
     state.dom.scrubber.max = String(state.totalFrames - 1);
