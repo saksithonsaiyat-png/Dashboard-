@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * V7.5 Stylized PBR Material (replaces flat 3-step toon so curved surfaces,
- * cast shadows, and warm/cool light bounce look rich and sculptural).
+ * V8 Stylized PBR Material — rich light/shadow response on curved surfaces.
  */
 export function toonMat(color, map = null, extra = {}) {
   const cleanExtra = { ...extra };
@@ -18,31 +17,68 @@ export function toonMat(color, map = null, extra = {}) {
 }
 
 /**
- * Gradient Sky Dome with Sun Disc & Atmospheric Glow (hidden in ND Pass).
+ * Rich 3-Stop Atmospheric Sky Dome with Visible Glowing Sun Disc & Warm Corona.
+ * Designed for ACES Filmic grading so the sky stays deep vivid blue (never washes out white).
  */
-export function createSkyDome(scene, { top = '#1d62d8', horizon = '#b9e2ff', sunColor = '#ffe49e', sunSize = 0.85 } = {}) {
+export function createSkyDome(
+  scene,
+  {
+    top = '#0b3b9e',
+    mid = '#1d6ed6',
+    horizon = '#74bbf0',
+    sunColor = '#ffe28a',
+    sunDir = [0.36, 0.28, -0.89],
+    sunSize = 1.0,
+  } = {}
+) {
   const uniforms = {
     uTop: { value: new THREE.Color(top) },
+    uMid: { value: new THREE.Color(mid) },
     uHor: { value: new THREE.Color(horizon) },
     uSunCol: { value: new THREE.Color(sunColor) },
-    uSunDir: { value: new THREE.Vector3(0.45, 0.32, -0.82).normalize() },
+    uSunDir: { value: new THREE.Vector3(sunDir[0], sunDir[1], sunDir[2]).normalize() },
     uSunSize: { value: sunSize },
   };
+
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(115, 28, 18),
+    new THREE.SphereGeometry(130, 32, 20),
     new THREE.ShaderMaterial({
-      uniforms, side: THREE.BackSide, depthWrite: false,
-      vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        uniform vec3 uTop, uHor, uSunCol, uSunDir; uniform float uSunSize; varying vec3 vD;
-        void main(){
-          float h = clamp(vD.y * 1.45 + 0.06, 0.0, 1.0);
-          vec3 col = mix(uHor, uTop, pow(h, 0.62));
-          float d = dot(normalize(vD), normalize(uSunDir));
+      uniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      vertexShader: /* glsl */ `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTop, uMid, uHor, uSunCol, uSunDir;
+        uniform float uSunSize;
+        varying vec3 vDir;
+        void main() {
+          vec3 d = normalize(vDir);
+          // Remap vertical elevation so level cameras show rich mid-to-deep sky blue!
+          float h = clamp(d.y * 2.35, 0.0, 1.0);
+          vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.36, h));
+          col = mix(col, uTop, smoothstep(0.28, 0.95, h));
+
+          // Subtle warm atmospheric scatter around sun direction
+          float sDot = max(0.0, dot(d, normalize(uSunDir)));
           if (uSunSize > 0.01) {
-            col += uSunCol * smoothstep(1.0 - uSunSize * 0.025, 1.0 - uSunSize * 0.005, d);
-            col += uSunCol * 0.42 * pow(max(0.0, d), 14.0);
+            // Wide soft warm halo
+            col += uSunCol * 0.24 * pow(sDot, 6.0) * min(uSunSize, 1.4);
+            // Tight bright corona
+            col += uSunCol * 0.55 * pow(sDot, 36.0) * min(uSunSize, 1.4);
+            // Crisp visible Sun Disc
+            float disc = smoothstep(1.0 - uSunSize * 0.0045, 1.0 - uSunSize * 0.0014, sDot);
+            col = mix(col, uSunCol * 1.45, disc);
           }
+
+          // Darken slightly below horizon
+          col = mix(col * 0.65, col, smoothstep(-0.15, 0.02, d.y));
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -54,36 +90,79 @@ export function createSkyDome(scene, { top = '#1d62d8', horizon = '#b9e2ff', sun
 }
 
 /**
- * Fluffy 3D Clouds with soft warm tops and cool undersides.
+ * Stylized 3D Volumetric-Look Clouds (fog-immune with warm lit tops & cool shadowed undersides)
+ * Positioned cleanly inside 9:16 framing so clouds are always vivid and unmistakable.
  */
-export function createCloudCluster(parent, count = 8, spreadX = 36, y = 11, z = -22) {
+export function createCloudCluster(parent, count = 14, spreadX = 36, y = 8.5, z = -34) {
   const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0.0 });
+  const uniforms = {
+    uSunDir: { value: new THREE.Vector3(0.36, 0.28, -0.89).normalize() },
+    uTopColor: { value: new THREE.Color('#fffdf6') },
+    uBotColor: { value: new THREE.Color('#6f9ed4') },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    fog: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldNormal;
+      void main() {
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uSunDir, uTopColor, uBotColor;
+      varying vec3 vWorldNormal;
+      void main() {
+        vec3 n = normalize(vWorldNormal);
+        float up = n.y * 0.5 + 0.5;
+        float sunLit = max(0.0, dot(n, normalize(uSunDir)));
+        float shade = clamp(up * 0.68 + sunLit * 0.42, 0.0, 1.0);
+        vec3 col = mix(uBotColor, uTopColor, smoothstep(0.18, 0.82, shade));
+        // Subtle sunlit silver lining on edges facing sun
+        col += uTopColor * 0.16 * pow(sunLit, 3.0);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+
   const clouds = [];
   for (let i = 0; i < count; i++) {
     const cg = new THREE.Group();
     const parts = [
-      [0, 0, 0, 1.35], [-1.1, -0.2, 0.1, 0.95], [1.15, -0.15, -0.1, 1.05], [0.35, 0.55, 0.1, 0.9],
+      [0, 0.1, 0, 1.65],
+      [-1.45, -0.22, 0.15, 1.18],
+      [1.52, -0.18, -0.12, 1.25],
+      [-0.55, 0.72, 0.12, 1.08],
+      [0.65, 0.62, -0.08, 1.12],
+      [2.35, -0.35, 0.05, 0.85],
     ];
     for (const [px, py, pz, r] of parts) {
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat);
       m.position.set(px, py, pz);
-      m.scale.set(1.25, 0.78, 0.85);
+      m.scale.set(1.28, 0.72, 0.86);
       m.userData.isCloud = true;
       cg.add(m);
     }
+
     const baseX = ((i / count) - 0.5) * spreadX * 2;
-    cg.position.set(baseX, y + (i % 3) * 1.6, z - (i % 4) * 4.5);
-    cg.scale.setScalar(0.85 + (i % 3) * 0.35);
+    const cy = y + (i % 3) * 2.2 - 1.2;
+    const cz = z - (i % 4) * 5.8;
+    cg.position.set(baseX, cy, cz);
+    cg.scale.setScalar(1.05 + (i % 3) * 0.35);
     group.add(cg);
-    clouds.push({ cg, baseX, speed: 0.008 + (i % 3) * 0.004 });
+    clouds.push({ cg, baseX, speed: 0.012 + (i % 3) * 0.005 });
   }
+
   parent.add(group);
   return {
     group,
-    update(f) {
+    uniforms,
+    update(f, anchorX = 0) {
+      group.position.x = anchorX;
+      const span = spreadX * 2;
       for (const c of clouds) {
-        const span = spreadX * 2;
         c.cg.position.x = ((((c.baseX + f * c.speed) + spreadX) % span) + span) % span - spreadX;
       }
     },
