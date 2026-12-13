@@ -23,15 +23,15 @@ const DEFAULT_OUTFIT = {
   cheek: '#ff8da1',
   shirt: '#4f7cff',
   shirtShade: '#3458c7',
-  pattern: 'none', // 'none' | 'plaid' | 'vest' | 'apron' | 'uniform' | 'stripe' | 'rider'
+  pattern: 'none', // 'none' | 'plaid' | 'vest' | 'apron' | 'stripe' | 'uniform'
   patternColor: 'rgba(255,255,255,0.24)',
   vestColor: '#1e293b',
   pants: '#2f354d',
   shoes: '#1f1b28',
   hair: '#2b1c2d',
-  hairStyle: 'tuft', // 'tuft' | 'bob' | 'spiky' | 'bun' | 'parted' | 'elder' | 'bald'
+  hairStyle: 'tuft', // 'tuft' | 'bob' | 'bun' | 'parted' | 'elder' | 'bald'
   collar: '#ffffff',
-  accessory: 'none', // 'none' | 'glasses' | 'tie' | 'cap' | 'strawHat' | 'helmet' | 'scarf' | 'badge'
+  accessory: 'none', // 'none' | 'glasses' | 'tie' | 'cap' | 'strawHat' | 'helmet' | 'scarf'
   accentColor: '#ffca4b',
   rimColor: 'rgba(255, 246, 224, 0.38)',
   phoneColor: '#1f2937',
@@ -74,9 +74,47 @@ function drawArm(ctx, side, sx, sy, pose, o, opts) {
 
   switch (pose) {
     case 'hang': {
-      const sw = walkArm * 52 + sway * 7;
+      const sw = walkArm * 54 + sway * 7;
       ex = sx + dir * 30 + sw * 0.45; ey = sy + 88;
       hx = sx + dir * 38 + sw; hy = sy + 180 - Math.abs(sw) * 0.14;
+      break;
+    }
+    case 'run': {
+      const swing = Math.sin(phase * 1.45 + (side === 'L' ? 0 : Math.PI)) * 96;
+      ex = sx + dir * 42 + swing * 0.65; ey = sy + 64 - Math.abs(swing) * 0.18;
+      hx = sx + dir * 64 + swing; hy = sy + 24 - swing * 0.35;
+      handStyle = 'fist';
+      break;
+    }
+    case 'drive': {
+      const steer = Math.sin(phase * 0.5) * 14;
+      ex = sx + dir * 62; ey = sy + 52;
+      hx = sx + dir * 136; hy = sy + 10 + (side === 'L' ? steer : -steer);
+      handStyle = 'fist';
+      break;
+    }
+    case 'dig': {
+      const stroke = Math.sin(phase * 0.85);
+      ex = sx + dir * 56 + stroke * 28; ey = sy + 72 + stroke * 18;
+      hx = 352 + stroke * 42; hy = sy + 108 + stroke * 42;
+      handStyle = side === 'R' ? 'shovel' : 'fist';
+      break;
+    }
+    case 'chop': {
+      const swing = Math.sin(phase * 0.95);
+      ex = sx + dir * 74; ey = sy - 10 + swing * 48;
+      hx = sx + dir * 124; hy = sy - 76 + swing * 112;
+      handStyle = side === 'R' ? 'axe' : 'fist';
+      break;
+    }
+    case 'sneak': {
+      ex = sx + dir * 66; ey = sy + 42;
+      hx = sx + dir * 118; hy = sy + 68 + Math.sin(phase * 0.8) * 10;
+      break;
+    }
+    case 'grab': {
+      ex = sx + dir * 84; ey = sy + 16;
+      hx = sx + dir * 168; hy = sy + 4 + Math.sin(phase * 0.5) * 8;
       break;
     }
     case 'point': {
@@ -161,28 +199,41 @@ function drawArm(ctx, side, sx, sy, pose, o, opts) {
   ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + ex) * 0.5, (sy + ey) * 0.5, mx, my); ctx.stroke();
   ctx.strokeStyle = o.shirt; ctx.lineWidth = 28; ctx.stroke();
 
-  // Hand & held prop
+  // Hand & Action Prop
   if (handStyle === 'phone') {
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.18);
     ctx.fillStyle = o.phoneColor; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.roundRect(-24, -46, 48, 86, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = o.screenColor;
-    ctx.beginPath(); ctx.roundRect(-18, -36, 36, 66, 5); ctx.fill();
+    ctx.fillStyle = o.screenColor; ctx.beginPath(); ctx.roundRect(-18, -36, 36, 66, 5); ctx.fill();
     ctx.fillStyle = o.skin; ctx.beginPath(); ctx.ellipse(18, 6, 12, 9, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
   } else if (handStyle === 'blueprint') {
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.16);
     ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.roundRect(-42, -52, 84, 96, 8); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
-    ctx.strokeRect(-30, -38, 60, 68);
-    ctx.beginPath(); ctx.moveTo(-24, 10); ctx.lineTo(24, -18); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.strokeRect(-30, -38, 60, 68);
     ctx.restore();
   } else if (handStyle === 'wrench') {
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.55);
     ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.roundRect(-9, -76, 18, 92, 6); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -82, 20, 0.35 * Math.PI, 2.15 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  } else if (handStyle === 'axe') {
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.35 + Math.sin(phase * 0.95) * 0.65);
+    ctx.fillStyle = '#8b5e3c'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(-8, -110, 16, 130, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.moveTo(8, -108); ctx.quadraticCurveTo(58, -98, 52, -56); ctx.lineTo(8, -68); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  } else if (handStyle === 'shovel') {
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.45);
+    ctx.fillStyle = '#8b5e3c'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(-7, -50, 14, 155, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.moveTo(-24, 96); ctx.lineTo(24, 96); ctx.lineTo(18, 142); ctx.lineTo(0, 158); ctx.lineTo(-18, 142); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
   } else if (handStyle === 'point') {
@@ -203,10 +254,10 @@ function drawArm(ctx, side, sx, sy, pose, o, opts) {
 
 function drawLeg(ctx, side, hipX, hipY, swing, lift, o) {
   const dir = side === 'L' ? -1 : 1;
-  const footX = hipX + dir * 10 + swing * 56;
-  const footY = FOOT_Y - 14 - Math.max(0, lift) * 32;
-  const kneeX = (hipX + footX) * 0.5 + swing * 20 + dir * 6;
-  const kneeY = (hipY + footY) * 0.5 - Math.abs(swing) * 10;
+  const footX = hipX + dir * 10 + swing * 66;
+  const footY = FOOT_Y - 14 - Math.max(0, lift) * 42;
+  const kneeX = (hipX + footX) * 0.5 + swing * 24 + dir * 6;
+  const kneeY = (hipY + footY) * 0.5 - Math.abs(swing) * 14;
 
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -259,7 +310,6 @@ function drawHair(ctx, headX, headY, o) {
     ctx.quadraticCurveTo(headX - 56, headY - 80, headX - 96, headY - 42);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (o.hairStyle === 'elder') {
-    // Side tufts for uncle/elderly characters
     ctx.beginPath(); ctx.arc(headX - 92, headY - 38, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(headX + 92, headY - 38, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else {
@@ -280,7 +330,6 @@ function drawFace(ctx, fx, fy, o, opts) {
   const blink = Math.max(0, Math.min(1, opts.blink || 0));
   const mouthOpen = Math.max(0, Math.min(1, opts.mouthOpen || 0));
   const phase = opts.phase || 0;
-  // Directional Eye Gaze [x, y] in [-1..1]
   const lookX = (opts.eyeLook?.[0] || 0) * 6;
   const lookY = (opts.eyeLook?.[1] || 0) * 4;
 
@@ -291,7 +340,7 @@ function drawFace(ctx, fx, fy, o, opts) {
 
   // Soft cheeks
   ctx.fillStyle = o.cheek;
-  ctx.globalAlpha = expr === 'blush' ? 0.65 : expr === 'laugh' ? 0.45 : 0.24;
+  ctx.globalAlpha = expr === 'blush' ? 0.65 : expr === 'laugh' ? 0.45 : expr === 'furious' ? 0.55 : 0.24;
   ctx.beginPath();
   ctx.ellipse(fx - 58, fy + 16, 17, 9, 0, 0, Math.PI * 2);
   ctx.ellipse(fx + 58, fy + 16, 17, 9, 0, 0, Math.PI * 2);
@@ -319,10 +368,15 @@ function drawFace(ctx, fx, fy, o, opts) {
       ctx.save();
       ctx.translate(ex, eyeY);
       ctx.scale(1, sy);
-      if (expr === 'shock') {
+      if (expr === 'shock' || expr === 'sweatBurst') {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.ellipse(0, 0, 20, 23, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = PLUM_INK; ctx.beginPath(); ctx.arc(lookX * 0.5, lookY * 0.5, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, 21, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PLUM_INK; ctx.beginPath(); ctx.arc(lookX * 0.5, lookY * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+      } else if (expr === 'fireEyes') {
+        ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 17, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffe047';
+        ctx.beginPath(); ctx.arc(0, 2, 9, 0, Math.PI * 2); ctx.fill();
       } else if (expr === 'sparkle') {
         ctx.fillStyle = PLUM_INK; ctx.beginPath(); ctx.ellipse(0, 0, 16, 19, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff59d';
@@ -333,7 +387,7 @@ function drawFace(ctx, fx, fy, o, opts) {
           else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r - 2);
         }
         ctx.closePath(); ctx.fill();
-      } else if (expr === 'smug' || expr === 'tired') {
+      } else if (expr === 'smug' || expr === 'tired' || expr === 'deadpan') {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5.5;
         ctx.beginPath(); ctx.arc(0, 2, 15, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = PLUM_INK; ctx.beginPath(); ctx.arc(lookX * 0.6, 6, 6.5, 0, Math.PI * 2); ctx.fill();
@@ -349,16 +403,21 @@ function drawFace(ctx, fx, fy, o, opts) {
   }
 
   // Eyebrows
-  ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 6;
-  if (expr === 'angry' || expr === 'focused') {
+  ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 6.5;
+  if (expr === 'angry' || expr === 'furious' || expr === 'focused' || expr === 'fireEyes') {
     ctx.beginPath();
-    ctx.moveTo(eyeLX - 16, eyeY - 26); ctx.lineTo(eyeLX + 16, eyeY - 14);
-    ctx.moveTo(eyeRX + 16, eyeY - 26); ctx.lineTo(eyeRX - 16, eyeY - 14);
+    ctx.moveTo(eyeLX - 18, eyeY - 28); ctx.lineTo(eyeLX + 18, eyeY - 12);
+    ctx.moveTo(eyeRX + 18, eyeY - 28); ctx.lineTo(eyeRX - 18, eyeY - 12);
     ctx.stroke();
-  } else if (expr === 'sweat' || expr === 'tired') {
+  } else if (expr === 'sweat' || expr === 'sweatBurst' || expr === 'tired') {
     ctx.beginPath();
     ctx.moveTo(eyeLX - 16, eyeY - 18); ctx.lineTo(eyeLX + 14, eyeY - 28);
     ctx.moveTo(eyeRX + 16, eyeY - 18); ctx.lineTo(eyeRX - 14, eyeY - 28);
+    ctx.stroke();
+  } else if (expr === 'deadpan') {
+    ctx.beginPath();
+    ctx.moveTo(eyeLX - 16, eyeY - 22); ctx.lineTo(eyeLX + 16, eyeY - 22);
+    ctx.moveTo(eyeRX - 16, eyeY - 22); ctx.lineTo(eyeRX + 16, eyeY - 22);
     ctx.stroke();
   } else {
     ctx.beginPath();
@@ -367,42 +426,66 @@ function drawFace(ctx, fx, fy, o, opts) {
     ctx.stroke();
   }
 
-  // Sweat drop
-  if (expr === 'sweat' || expr === 'tired') {
-    const dy = fy - 48 + Math.sin(phase * 0.25) * 4, dx = fx + 82;
-    ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 4.5;
+  // Anime anger vein mark for furious
+  if (expr === 'furious') {
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+    const vx = fx + 62, vy = fy - 58;
     ctx.beginPath();
-    ctx.moveTo(dx, dy - 20); ctx.quadraticCurveTo(dx + 14, dy + 4, dx, dy + 14); ctx.quadraticCurveTo(dx - 14, dy + 4, dx, dy - 20);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.moveTo(vx - 12, vy - 4); ctx.quadraticCurveTo(vx - 4, vy - 4, vx - 4, vy - 12);
+    ctx.moveTo(vx + 12, vy - 4); ctx.quadraticCurveTo(vx + 4, vy - 4, vx + 4, vy - 12);
+    ctx.moveTo(vx - 12, vy + 4); ctx.quadraticCurveTo(vx - 4, vy + 4, vx - 4, vy + 12);
+    ctx.moveTo(vx + 12, vy + 4); ctx.quadraticCurveTo(vx + 4, vy + 4, vx + 4, vy + 12);
+    ctx.stroke();
+  }
+
+  // Sweat drops (single or flying burst)
+  if (expr === 'sweat' || expr === 'tired' || expr === 'sweatBurst') {
+    const drops = expr === 'sweatBurst'
+      ? [[fx + 86, fy - 54, 1], [fx - 86, fy - 42, -1], [fx + 96, fy - 18, 1]]
+      : [[fx + 82, fy - 48, 1]];
+    for (const [dx0, dy0, sgn] of drops) {
+      const dy = dy0 + Math.sin(phase * 0.4 + sgn) * 6;
+      ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(dx0, dy - 18); ctx.quadraticCurveTo(dx0 + 13, dy + 4, dx0, dy + 13); ctx.quadraticCurveTo(dx0 - 13, dy + 4, dx0, dy - 18);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
   }
 
   // Mouth + Lip-Sync
   const my = fy + 34;
-  const open = expr === 'laugh' ? Math.max(0.68, mouthOpen) : expr === 'shock' ? Math.max(0.55, mouthOpen) : mouthOpen;
-  if (open > 0.08) {
-    const mw = expr === 'shock' ? 18 + open * 12 : 22 + open * 16;
-    const mh = 10 + open * 24;
-    ctx.fillStyle = '#7b2038'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5.5;
-    ctx.beginPath();
-    if (expr === 'shock') ctx.ellipse(fx, my + 2, mw * 0.72, mh * 0.85, 0, 0, Math.PI * 2);
-    else {
-      ctx.moveTo(fx - mw, my - 4); ctx.lineTo(fx + mw, my - 4);
-      ctx.quadraticCurveTo(fx + mw * 0.9, my + mh, fx, my + mh);
-      ctx.quadraticCurveTo(fx - mw * 0.9, my + mh, fx - mw, my - 4);
-    }
-    ctx.closePath(); ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = '#f4728a'; ctx.beginPath(); ctx.ellipse(fx, my + mh * 0.8, mw * 0.65, mh * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-    if (expr === 'laugh' || open > 0.55) { ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - mw, my - 6, mw * 2, 10); }
-    ctx.restore();
-    ctx.stroke();
+  if (expr === 'furious') {
+    // Clenched gritty teeth
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.roundRect(fx - 26, my - 10, 52, 22, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx - 26, my + 1); ctx.lineTo(fx + 26, my + 1); ctx.stroke();
   } else {
-    ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 6;
-    ctx.beginPath();
-    if (expr === 'sweat' || expr === 'tired') { ctx.moveTo(fx - 18, my + 6); ctx.quadraticCurveTo(fx, my - 4, fx + 18, my + 6); }
-    else if (expr === 'focused' || expr === 'angry') { ctx.moveTo(fx - 18, my + 2); ctx.lineTo(fx + 18, my + 2); }
-    else { ctx.moveTo(fx - 18, my - 2); ctx.quadraticCurveTo(fx, my + 14, fx + 18, my - 2); }
-    ctx.stroke();
+    const open = expr === 'laugh' ? Math.max(0.68, mouthOpen) : (expr === 'shock' || expr === 'sweatBurst') ? Math.max(0.55, mouthOpen) : mouthOpen;
+    if (open > 0.08) {
+      const mw = (expr === 'shock' || expr === 'sweatBurst') ? 18 + open * 12 : 22 + open * 16;
+      const mh = 10 + open * 24;
+      ctx.fillStyle = '#7b2038'; ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      if (expr === 'shock' || expr === 'sweatBurst') ctx.ellipse(fx, my + 2, mw * 0.72, mh * 0.85, 0, 0, Math.PI * 2);
+      else {
+        ctx.moveTo(fx - mw, my - 4); ctx.lineTo(fx + mw, my - 4);
+        ctx.quadraticCurveTo(fx + mw * 0.9, my + mh, fx, my + mh);
+        ctx.quadraticCurveTo(fx - mw * 0.9, my + mh, fx - mw, my - 4);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = '#f4728a'; ctx.beginPath(); ctx.ellipse(fx, my + mh * 0.8, mw * 0.65, mh * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+      if (expr === 'laugh' || open > 0.55) { ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - mw, my - 6, mw * 2, 10); }
+      ctx.restore();
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 6;
+      ctx.beginPath();
+      if (expr === 'sweat' || expr === 'tired') { ctx.moveTo(fx - 18, my + 6); ctx.quadraticCurveTo(fx, my - 4, fx + 18, my + 6); }
+      else if (expr === 'focused' || expr === 'angry' || expr === 'deadpan') { ctx.moveTo(fx - 18, my + 2); ctx.lineTo(fx + 18, my + 2); }
+      else { ctx.moveTo(fx - 18, my - 2); ctx.quadraticCurveTo(fx, my + 14, fx + 18, my - 2); }
+      ctx.stroke();
+    }
   }
 
   if (o.accessory === 'glasses') {
@@ -419,28 +502,27 @@ export function drawBeanCharacter(ctx, outfit = {}, opts = {}) {
   const pose = opts.pose || 'hang';
   const leftPose = opts.leftPose || pose;
   const rightPose = opts.rightPose || pose;
+  const phase = opts.phase || 0;
   const breath = opts.breath ?? 0.5;
   const sway = opts.sway ?? 0;
   const bob = opts.bob ?? 0;
-  const tilt = (opts.tilt ?? 0) + (opts.bodyTilt ?? 0);
-  const squash = opts.squash ?? 0; // positive = stretch tall, negative = squash wide
+  const isRun = pose === 'run';
+  const isSneak = pose === 'sneak';
+  const tilt = (opts.tilt ?? 0) + (opts.bodyTilt ?? 0) + (isRun ? 0.14 : isSneak ? 0.18 : 0);
+  const squash = opts.squash ?? 0;
   const facing = opts.facing === -1 ? -1 : 1;
-  const legL = opts.legL ?? 0;
-  const legR = opts.legR ?? 0;
-  const clipBottom = Math.max(0, Math.min(0.65, opts.clipBottom || 0)); // hides lower legs for water/seats
+  const legL = isRun ? Math.sin(phase * 1.45) * 1.15 : (opts.legL ?? 0);
+  const legR = isRun ? -Math.sin(phase * 1.45) * 1.15 : (opts.legR ?? 0);
+  const clipBottom = Math.max(0, Math.min(0.65, opts.clipBottom || (pose === 'drive' ? 0.34 : 0)));
 
   ctx.save();
-
-  // Zero-Clipping cut for wading in water or sitting behind seats/counters
   if (clipBottom > 0) {
     ctx.beginPath();
     ctx.rect(0, 0, LOGIC_W, LOGIC_H * (1 - clipBottom));
     ctx.clip();
   }
-
   if (facing === -1) { ctx.translate(LOGIC_W, 0); ctx.scale(-1, 1); }
 
-  // Squash & Stretch + Proportion scaling anchored strictly to soles of feet (300, FOOT_Y)
   const sx = o.scaleX * (1 - squash * 0.65);
   const sy = o.scaleY * (1 + squash);
   ctx.translate(300, FOOT_Y);
@@ -448,7 +530,8 @@ export function drawBeanCharacter(ctx, outfit = {}, opts = {}) {
   ctx.translate(-300, -FOOT_Y);
 
   const bodyX = 300 + sway * 6;
-  const bodyBounce = -bob * 10 - breath * 4;
+  const runBob = isRun ? Math.abs(Math.cos(phase * 1.45)) * 18 : 0;
+  const bodyBounce = -bob * 10 - breath * 4 - runBob + (isSneak ? 26 : 0);
   const hipY = 746 + bodyBounce;
   const shoulderY = 518 + bodyBounce;
   const headY = 336 + bodyBounce - breath * 2.5;
@@ -458,7 +541,7 @@ export function drawBeanCharacter(ctx, outfit = {}, opts = {}) {
   drawLeg(ctx, 'R', bodyX + 42, hipY, legR, Math.max(0, legR), o);
 
   // 2. Back arm
-  const backLeft = leftPose === 'hang' || leftPose === 'holdPhone' || leftPose === 'holdBlueprint';
+  const backLeft = leftPose === 'hang' || leftPose === 'holdPhone' || leftPose === 'holdBlueprint' || leftPose === 'run';
   if (backLeft) drawArm(ctx, 'L', bodyX - 78, shoulderY, leftPose, o, opts);
 
   // 3. Torso + Head
@@ -470,9 +553,7 @@ export function drawBeanCharacter(ctx, outfit = {}, opts = {}) {
   // Torso (always re-traced before final stroke -> zero oval bug)
   ctx.save();
   traceTorso(ctx, bodyX, shoulderY, hipY);
-  ctx.fillStyle = o.shirt;
-  ctx.fill();
-
+  ctx.fillStyle = o.shirt; ctx.fill();
   ctx.save();
   ctx.clip();
   ctx.fillStyle = o.shirtShade;
@@ -517,7 +598,7 @@ export function drawBeanCharacter(ctx, outfit = {}, opts = {}) {
   ctx.strokeStyle = PLUM_INK; ctx.lineWidth = 7.5; ctx.stroke();
   ctx.restore();
 
-  // Head (re-traced before final stroke -> zero oval bug)
+  // Head
   ctx.save();
   ctx.translate(bodyX, headY + 95);
   ctx.rotate((opts.headNod || 0) + sway * 0.03);
@@ -570,7 +651,7 @@ export class Card {
     this.outfit = mergeOutfit(outfit);
     this.height = height;
     this.width = height * (LOGIC_W / LOGIC_H);
-    this.maxYaw = maxYaw; // Optional yaw clamp (radians) to prevent slicing into walls/desks
+    this.maxYaw = maxYaw;
     this.drawer = drawer;
     this.lastKey = '';
     this._worldPos = new THREE.Vector3();
@@ -653,7 +734,7 @@ export class Card {
     if (opts.pos) this.group.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
     const liftY = Math.max(0, opts.jumpY || 0);
     this.mesh.position.y = liftY;
-    const hideShadow = (opts.clipBottom || 0) > 0.05;
+    const hideShadow = (opts.clipBottom || 0) > 0.05 || opts.pose === 'drive';
     this.shadowMesh.visible = !hideShadow;
     if (!hideShadow) {
       const fade = Math.max(0.28, 1 - liftY * 0.42);
