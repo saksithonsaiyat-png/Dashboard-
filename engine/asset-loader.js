@@ -13,15 +13,11 @@ gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
 const cache = new Map();
 
-/**
- * Load Draco/Meshopt-compressed .glb model with auto height scaling, floor grounding (y=0),
- * shadow casting/receiving, and safe fallback if the file is missing.
- */
 export async function loadGlbModel(
   url,
   {
     targetHeight = 1.6,
-    targetLength = null, // Optional: scale by longest horizontal dimension (great for cars/trucks)
+    targetLength = null,
     pos = [0, 0, 0],
     rotY = 0,
     castShadow = true,
@@ -53,7 +49,6 @@ export async function loadGlbModel(
   const wrapper = new THREE.Group();
   wrapper.add(baseScene);
 
-  // Measure bounding box for exact grounding & uniform scaling
   baseScene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(baseScene);
   const size = new THREE.Vector3();
@@ -73,12 +68,28 @@ export async function loadGlbModel(
   baseScene.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 
   baseScene.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = castShadow;
-      o.receiveShadow = receiveShadow;
-      // Ensure standard materials respond cleanly to V7.5/V8 directional sunlight
-      if (o.material && o.material.isMeshStandardMaterial) {
-        o.material.envMapIntensity = 0.6;
+    if (!o.isMesh) return;
+    o.castShadow = castShadow;
+    o.receiveShadow = receiveShadow;
+
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m) continue;
+      if (m.isMeshStandardMaterial) {
+        m.envMapIntensity = 0.55;
+      }
+      // Enable crisp shadow casting for alpha-textured foliage (.glb tree leaves)
+      if ((m.transparent || m.alphaTest > 0) && m.map) {
+        m.alphaTest = Math.max(m.alphaTest || 0, 0.35);
+        m.transparent = false;
+        m.side = THREE.DoubleSide;
+        if (castShadow && !o.customDepthMaterial) {
+          o.customDepthMaterial = new THREE.MeshDepthMaterial({
+            depthPacking: THREE.RGBADepthPacking,
+            map: m.map,
+            alphaTest: 0.35,
+          });
+        }
       }
     }
   });
