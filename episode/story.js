@@ -1,248 +1,256 @@
-// Synced V8 Ricks-Style Short: "The Walkie-Talkie Death Ray (20 Fenchurch Street)"
-// Exact Audio Duration: 67.81s (1:07.81) -> 2,034 frames @ 30 fps | 25 Fast-Paced Shots
+// Synced V8 Ricks-Style Short: "Target Fixation — The Lone Tree"
+// Exact Audio Duration: 95.00s (1:35.00) -> 2,850 frames @ 30 fps | 28 Fast-Paced Shots
 import * as THREE from 'three';
-import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt, walk } from '../engine/motion.js';
+import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
 import { OUTFITS } from './cast.js';
 import { buildWorld, updateWorld } from './world.js';
 
 const DEG = Math.PI / 180;
 
-export const title = 'ตึกหรูกลางลอนดอนที่ "หลอมรถยนต์" เหมือนลำแสงเลเซอร์!';
-export const slug = 'walkie-talkie-death-ray-v8';
+export const title = 'ทำไมรถถึงหักพวงมาลัยพุ่งชน "ต้นไม้ต้นเดียว" ริมถนน?!';
+export const slug = 'target-fixation-lone-tree-v8';
 export const fps = 30;
-export const durationSec = 67.81;
-export const totalFrames = 2034;
+export const durationSec = 95.00;
+export const totalFrames = 2850;
 export const background = '#1862d6';
 
-// 25 Fast-Paced Shots (average 2.7s/shot — zero dead/stagnant frames!)
+// 28 Fast-Paced Shots (Ricks Clips rhythm — synced directly to all 34 audio pauses)
 export const shots = [
-  { id: 's01_hook_car',   name: '01: รถหรูจอดหน้าตึก 2 ชม.',     start: 0,    end: 115,  light: 'scorchDay' },
-  { id: 's02_hook_melt',  name: '02: ละลายเหมือนโดนเลเซอร์!',     start: 116,  end: 221,  light: 'scorchDay' },
-  { id: 's03_year_2013',  name: '03: ลอนดอน ปี 2013',            start: 222,  end: 278,  light: 'brightLondon' },
-  { id: 's04_car_park',   name: '04: มาร์ตินขับ Jaguar จอด',     start: 279,  end: 345,  light: 'brightLondon' },
-  { id: 's05_walk_away',  name: '05: เดินไปคุยธุระตามปกติ',       start: 346,  end: 394,  light: 'brightLondon' },
-  { id: 's06_shock_face', name: '06: กลับมาช็อกตาค้าง!',          start: 395,  end: 473,  light: 'scorchDay' },
-  { id: 's07_melt_mirr',  name: '07: กระจกย้อยเหมือนชีสละลาย',    start: 474,  end: 557,  light: 'scorchDay' },
-  { id: 's08_warp_hood',  name: '08: ตัวถังบิดเบี้ยวเป็นคลื่น',    start: 558,  end: 607,  light: 'scorchDay' },
-  { id: 's09_burn_smoke', name: '09: กลิ่นพลาสติกไหม้คลุ้ง',      start: 608,  end: 676,  light: 'scorchDay' },
-  { id: 's10_arson_crowd',name: '10: ชาวบ้านนึกว่าโดนวางเพลิง',   start: 677,  end: 754,  light: 'scorchDay' },
-  { id: 's11_pan_down',   name: '11: นักข่าววางกระทะบนฟุตบาท',    start: 755,  end: 866,  light: 'scorchDay' },
-  { id: 's12_egg_crack',  name: '12: ตอกไข่ลงกระทะ!',             start: 867,  end: 913,  light: 'scorchDay' },
-  { id: 's13_egg_cooked', name: '13: ไข่สุกจนกินได้จริง ๆ!',      start: 914,  end: 1016, light: 'scorchDay' },
-  { id: 's14_mat_burn',   name: '14: พรมหน้าร้านไหม้เป็นรู!',      start: 1017, end: 1110, light: 'scorchDay' },
-  { id: 's15_close_road', name: '15: แตกตื่นรีบปิดถนน!',           start: 1111, end: 1195, light: 'scorchDay' },
-  { id: 's16_not_alien',  name: '16: ไม่ใช่เอเลี่ยนหรือเลเซอร์',   start: 1196, end: 1290, light: 'dramaticSun' },
-  { id: 's17_tower_rev',  name: '17: ตึกกระจกหรูสูง 37 ชั้น!',     start: 1291, end: 1407, light: 'dramaticSun' },
-  { id: 's18_cut_curve',  name: '18: ผ่าครึ่งผนังกระจกเว้าโค้ง',   start: 1408, end: 1513, light: 'cutawayDark' },
-  { id: 's19_sun_beams',  name: '19: แดดชนกระจกหลายพันบาน',       start: 1514, end: 1579, light: 'cutawayDark' },
-  { id: 's20_mag_glass',  name: '20: กลายเป็นแว่นขยายยักษ์!',      start: 1580, end: 1643, light: 'cutawayDark' },
-  { id: 's21_focus_beam', name: '21: รวมลำแสงยิงลงจุดเดียว',      start: 1644, end: 1718, light: 'cutawayDark' },
-  { id: 's22_temp_100c',  name: '22: อุณหภูมิทะลุ 100°C!',         start: 1719, end: 1793, light: 'cutawayHot' },
-  { id: 's23_pay_repair', name: '23: เจ้าของตึกควักจ่ายค่าซ่อม',   start: 1794, end: 1895, light: 'brightLondon' },
-  { id: 's24_sunshade',   name: '24: ติดแผงกันแดดครอบทั้งตึก',    start: 1896, end: 1965, light: 'brightLondon' },
-  { id: 's25_peace_end',  name: '25: ปิดลำแสงมรณะถาวร!',          start: 1966, end: 2033, light: 'coolCalm' },
+  { id: 's01_hook_tree',  name: '01: ต้นไม้ต้นเดียวริมถนน',       start: 0,    end: 99,   light: 'brightPlains' },
+  { id: 's02_hook_crash', name: '02: รถหักพวงมาลัยพุ่งชน!',       start: 100,  end: 183,  light: 'brightPlains' },
+  { id: 's03_long_road',  name: '03: ถนนตรงแหน่วสุดลูกหูลูกตา',    start: 184,  end: 291,  light: 'brightPlains' },
+  { id: 's04_empty_only', name: '04: รอบข้างไม่มีอะไรเลย',        start: 292,  end: 402,  light: 'brightPlains' },
+  { id: 's05_weekly_hit', name: '05: ทุกอาทิตย์มีคนขับมาเสย!',     start: 403,  end: 525,  light: 'brightPlains' },
+  { id: 's06_nail_arrow', name: '06: ตอกป้ายลูกศรไฟกะพริบยักษ์',   start: 526,  end: 677,  light: 'brightPlains' },
+  { id: 's07_no_miss',    name: '07: จะได้ไม่มีใครพลาดอีก',       start: 678,  end: 766,  light: 'brightPlains' },
+  { id: 's08_double_hit', name: '08: ยอดรถชนพุ่งขึ้น 2 เท่า!',     start: 767,  end: 850,  light: 'goldenDrama' },
+  { id: 's09_lawn_chair', name: '09: รถลากกางเก้าอี้ผ้าใบเฝ้า',     start: 851,  end: 963,  light: 'brightPlains' },
+  { id: 's10_rich_tow',   name: '10: ทำเงินได้เยอะที่สุดในชีวิต',   start: 964,  end: 1056, light: 'goldenDrama' },
+  { id: 's11_sheriff_go', name: '11: นายอำเภอทนไม่ไหว!',         start: 1057, end: 1173, light: 'brightPlains' },
+  { id: 's12_crawl_20',   name: '12: ค่อยๆ คลานมา 20 กม./ชม.',   start: 1174, end: 1265, light: 'brightPlains' },
+  { id: 's13_pov_grip',   name: '13: POV สองมือจับพวงมาลัยแน่น',  start: 1266, end: 1340, light: 'brightPlains' },
+  { id: 's14_sheriff_hit',name: '14: เสยกลางลำต้นดังโครม!',       start: 1341, end: 1425, light: 'goldenDrama' },
+  { id: 's15_furious',    name: '15: นายอำเภอเดือดจัด!',         start: 1426, end: 1495, light: 'goldenDrama' },
+  { id: 's16_chop_tree',  name: '16: คว้าขวานจามต้นไม้!',         start: 1496, end: 1599, light: 'goldenDrama' },
+  { id: 's17_tree_falls', name: '17: ต้นไม้โค่นล้มทั้งต้น!',       start: 1600, end: 1680, light: 'goldenDrama' },
+  { id: 's18_tow_cry',    name: '18: รถลากมองธุรกิจล้มครืน',      start: 1681, end: 1750, light: 'brightPlains' },
+  { id: 's19_fixed_back', name: '19: ซ่อมรถเสร็จขับชมวิวสบายใจ',  start: 1751, end: 1886, light: 'brightPlains' },
+  { id: 's20_stump_aim',  name: '20: แล้วแกก็พุ่งไปเสย...',        start: 1887, end: 1965, light: 'brightPlains' },
+  { id: 's21_stump_hit',  name: '21: ตอไม้ที่เหลืออยู่เต็มๆ!',      start: 1966, end: 2036, light: 'goldenDrama' },
+  { id: 's22_why_happen', name: '22: ทำไมถึงเกิดซ้ำแล้วซ้ำเล่า?',   start: 2037, end: 2125, light: 'twilightMind' },
+  { id: 's23_target_fix', name: '23: ปรากฏการณ์ Target Fixation', start: 2126, end: 2296, light: 'twilightMind' },
+  { id: 's24_empty_km',   name: '24: ขับผ่านถนนว่างเปล่าเป็นกิโล',  start: 2297, end: 2372, light: 'twilightMind' },
+  { id: 's25_lighthouse', name: '25: เด่นเด้งเหมือนประภาคาร!',     start: 2373, end: 2455, light: 'lighthouseDark' },
+  { id: 's26_eye_lock',   name: '26: สายตาจ้องเขม็งไม่ละสายตา',   start: 2456, end: 2605, light: 'twilightMind' },
+  { id: 's27_pov_steer',  name: '27: มือค่อยๆ หมุนพวงมาลัยเข้าหา', start: 2606, end: 2745, light: 'twilightMind' },
+  { id: 's28_stump_end',  name: '28: ต่อให้เหลือแค่ตอไม้ก็ตาม!',    start: 2746, end: 2849, light: 'twilightMind' },
 ];
 
-// Kinetic Word-by-Word Thai Subtitles (Ricks-Style Punchy Pop synced to audio pauses!)
+// Kinetic Word-by-Word Thai Subtitles (Synced to exact 34 waveform pauses)
 export const subtitles = [
-  { start: 0,    end: 115,  words: ['จอดรถหรู', 'หน้าตึกใหม่', 'กลางลอนดอน', 'แค่ [y]2 ชั่วโมง[/y]'] },
-  { start: 116,  end: 221,  words: ['กลับมาอีกที...', 'รถทั้งคัน', '[r]ละลายเป็นน้ำ[/r]', 'เหมือนโดน[r]เลเซอร์![/r]'] },
-  { start: 222,  end: 278,  words: ['เรื่องเกิดขึ้น', 'ในปี [y]2013[/y]'] },
-  { start: 279,  end: 394,  words: ['มาร์ตินขับ [y]Jaguar[/y]', 'มาจอดริมถนน', 'แล้วเดินไปคุยธุระ'] },
-  { start: 395,  end: 473,  words: ['พอเดินกลับมา', 'เขาก็ต้อง', '[r]ช็อกตาค้าง![/r]'] },
-  { start: 474,  end: 557,  words: ['กระจกมองข้าง', 'ห้อยย้อยลงมา', 'เหมือน[y]ชีสละลาย![/y]'] },
-  { start: 558,  end: 607,  words: ['ตัวถังรถ', '[r]บิดเบี้ยวเป็นคลื่น[/r]'] },
-  { start: 608,  end: 676,  words: ['กลิ่นพลาสติกไหม้', 'คลุ้งไปทั่วรถ!'] },
-  { start: 677,  end: 754,  words: ['ตอนแรกทุกคนนึกว่า', 'มีคนแอบมา[r]วางเพลิง![/r]'] },
-  { start: 755,  end: 866,  words: ['จนนักข่าวคนหนึ่ง', 'ถือ[y]กระทะ[/y]มาวาง', 'บนฟุตบาทจุดเดิม'] },
-  { start: 867,  end: 913,  words: ['แล้วตอก[y]ไข่[/y]', 'ใส่ลงไป!'] },
-  { start: 914,  end: 1016, words: ['ไม่กี่นาที...', '[g]ไข่สุกจนกินได้จริง ๆ![/g]'] },
-  { start: 1017, end: 1110, words: ['ชาวบ้านแตกตื่น!', 'พรมหน้าร้าน[r]ไหม้เป็นรู![/r]'] },
-  { start: 1111, end: 1195, words: ['ประตูไม้ควันขึ้น', 'จนต้องรีบ[r]ปิดถนน![/r]'] },
-  { start: 1196, end: 1290, words: ['ที่แท้ตัวการ', 'ไม่ใช่เอเลี่ยน', 'หรือปืนเลเซอร์'] },
-  { start: 1291, end: 1407, words: ['แต่คือ[y]ตึกกระจกหรู[/y]', 'สูง [y]37 ชั้น[/y]', 'ฝั่งตรงข้ามนั่นเอง!'] },
-  { start: 1408, end: 1513, words: ['ด้านหน้าตึก', 'ออกแบบให้', '[y]เว้าโค้งลงมา[/y]'] },
-  { start: 1514, end: 1579, words: ['พอแดดส่องกระทบ', 'กระจกหลายพันบาน'] },
-  { start: 1580, end: 1643, words: ['ตึกทั้งหลังกลายเป็น', '[y]แว่นขยายยักษ์![/y]'] },
-  { start: 1644, end: 1718, words: ['รวมลำแสงแดด', 'ยิงลง[r]จุดเดียวบนถนน[/r]'] },
-  { start: 1719, end: 1793, words: ['จนอุณหภูมิพุ่ง', 'ทะลุ [r]100 องศา![/r]'] },
-  { start: 1794, end: 1895, words: ['เจ้าของตึก', 'ต้องควักเงินจ่าย', '[g]ค่าซ่อมรถ[/g]ให้มาร์ติน'] },
-  { start: 1896, end: 1965, words: ['แล้วรีบติด', '[y]แผงกันแดด[/y]', 'ครอบทั้งตึก'] },
-  { start: 1966, end: 2033, words: ['เพื่อปิด[r]ลำแสงมรณะ[/r]', 'ของตึกหรูแห่งนี้!'] },
+  { start: 0,    end: 99,   words: ['ปลูกต้นไม้ไว้', 'แค่[y]ต้นเดียว[/y]', 'ริมถนนโล่งๆ...'] },
+  { start: 100,  end: 183,  words: ['รถจะหักพวงมาลัย', '[r]พุ่งชนมันเอง![/r]'] },
+  { start: 184,  end: 291,  words: ['ถนนเส้นนี้[y]ตรงแหน่ว[/y]', 'ไกลสุดลูกหูลูกตา'] },
+  { start: 292,  end: 402,  words: ['รอบข้างไม่มีอะไรเลย', 'นอกจาก[y]ต้นไม้นี้ต้นเดียว[/y]'] },
+  { start: 403,  end: 525,  words: ['แต่ไม่รู้ทำไม...', 'ทุกอาทิตย์ต้องมีคน', '[r]ขับมาเสยมันจนได้![/r]'] },
+  { start: 526,  end: 677,  words: ['ทางเมืองเลยแก้ด้วย', 'ตอกป้าย[y]ลูกศรไฟกะพริบ[/y]', 'อันเบ้อเริ่มติดต้นไม้'] },
+  { start: 678,  end: 766,  words: ['จะได้ไม่มีใครพลาดอีก', 'แต่ผลลัพธ์คือ...'] },
+  { start: 767,  end: 850,  words: ['ยอดรถชนดันพุ่ง', 'ขึ้นเป็น [r]2 เท่า![/r]'] },
+  { start: 851,  end: 963,  words: ['คนขับรถลากถึงกับ', 'กาง[y]เก้าอี้ผ้าใบ[/y]', 'มานั่งเฝ้าข้างทาง!'] },
+  { start: 964,  end: 1056, words: ['กลายเป็นช่วงที่เขา', '[g]ทำเงินได้เยอะที่สุดในชีวิต![/g]'] },
+  { start: 1057, end: 1173, words: ['จน[y]นายอำเภอ[/y]ทนไม่ไหว', 'ต้องขับรถออกมาดูเองกับตา'] },
+  { start: 1174, end: 1265, words: ['แกค่อยๆ คลานมา', 'แค่ [y]20 กม./ชม.[/y]'] },
+  { start: 1266, end: 1340, words: ['สองมือจับพวงมาลัย', '[y]แน่นเปรี๊ยะ![/y]'] },
+  { start: 1341, end: 1425, words: ['แล้วก็เสยเข้า', 'กลางลำต้น[r]ดังโครม![/r]'] },
+  { start: 1426, end: 1495, words: ['นายอำเภอ[r]เดือดจัด![/r]'] },
+  { start: 1496, end: 1599, words: ['ปีนลงจากรถ', 'คว้าขวานท้ายรถลาก', 'มา[r]จามต้นไม้โค่นทั้งต้น![/r]'] },
+  { start: 1600, end: 1750, words: ['ท่ามกลางสายตารถลาก', 'ที่มองธุรกิจตัวเอง', '[r]ล้มครืนไปต่อหน้า![/r]'] },
+  { start: 1751, end: 1886, words: ['ซ่อมรถเสร็จ...', 'นายอำเภอขับกลับมา', 'ชมวิวถนนโล่งๆ สบายใจ'] },
+  { start: 1887, end: 1955, words: ['แล้วแกก็พุ่งไปเสย', 'เข้ากับ...'] },
+  { start: 1956, end: 2036, words: ['[r]"ตอไม้"[/r]', 'ที่เหลืออยู่เต็มๆ!'] },
+  { start: 2037, end: 2125, words: ['ทำไมเรื่องบ้าๆ แบบนี้', 'ถึงเกิด[y]ซ้ำแล้วซ้ำเล่า?[/y]'] },
+  { start: 2126, end: 2296, words: ['คำตอบคือปรากฏการณ์', '[y]Target Fixation[/y]', 'อาการ[r]สายตาล็อกเป้า![/r]'] },
+  { start: 2297, end: 2372, words: ['หลังขับผ่านถนน', 'ว่างเปล่ามาเป็นกิโล'] },
+  { start: 2373, end: 2455, words: ['เจ้าต้นไม้นี้เด่นเด้ง', 'ออกมาเหมือน[y]ประภาคาร![/y]'] },
+  { start: 2456, end: 2605, words: ['ยิ่งมีลูกศรไฟกะพริบชี้เป้า', 'สายตาคนขับยิ่ง[r]จ้องเขม็ง[/r]', 'ไม่ยอมละสายตา!'] },
+  { start: 2606, end: 2790, words: ['จังหวะที่ตาจ้องนานๆ', 'มือจะค่อยๆ [y]หมุนพวงมาลัย[/y]', 'เลี้ยวเข้าหาโดยไม่รู้ตัว!'] },
+  { start: 2791, end: 2849, words: ['ต่อให้มันจะเหลือแค่', '[r]"ตอไม้"[/r] ก็ตาม!'] },
 ];
 
 export const audioCues = {
-  bgm: { enabled: true, bpm: 118, mood: 'energetic', vol: 0.30 },
+  bgm: { enabled: true, bpm: 116, mood: 'playful', vol: 0.28 },
   sfx: [
-    { time: 0.3,  type: 'whoosh',  gain: 0.75 },
-    { time: 3.9,  type: 'sting',   gain: 0.90 },
-    { time: 9.4,  type: 'carRev',  gain: 0.70 },
-    { time: 13.3, type: 'sting',   gain: 0.90 },
-    { time: 16.0, type: 'pop',     gain: 0.75 },
-    { time: 20.5, type: 'alarm',   gain: 0.65 },
-    { time: 25.3, type: 'pop',     gain: 0.75 },
-    { time: 29.0, type: 'pop',     gain: 0.85 },
-    { time: 31.2, type: 'ding',    gain: 0.85 },
-    { time: 34.2, type: 'crash',   gain: 0.80 },
-    { time: 37.2, type: 'alarm',   gain: 0.75 },
-    { time: 40.0, type: 'whoosh',  gain: 0.85 },
-    { time: 43.2, type: 'sting',   gain: 0.85 },
-    { time: 47.0, type: 'whoosh',  gain: 0.75 },
-    { time: 52.8, type: 'ding',    gain: 0.80 },
-    { time: 55.0, type: 'whoosh',  gain: 0.85 },
-    { time: 57.5, type: 'explode', gain: 0.85 },
-    { time: 60.0, type: 'cheer',   gain: 0.75 },
-    { time: 63.3, type: 'chop',    gain: 0.80 },
-    { time: 65.5, type: 'ding',    gain: 0.85 },
+    { time: 3.4,  type: 'carRev',  gain: 0.65 },
+    { time: 4.8,  type: 'crash',   gain: 0.90 },
+    { time: 16.5, type: 'crash',   gain: 0.85 },
+    { time: 19.5, type: 'chop',    gain: 0.75 },
+    { time: 20.4, type: 'ding',    gain: 0.70 },
+    { time: 26.5, type: 'explode', gain: 0.90 },
+    { time: 32.2, type: 'cheer',   gain: 0.80 },
+    { time: 39.2, type: 'carRev',  gain: 0.60 },
+    { time: 46.0, type: 'crash',   gain: 0.95 },
+    { time: 48.0, type: 'sting',   gain: 0.85 },
+    { time: 50.3, type: 'chop',    gain: 0.85 },
+    { time: 51.5, type: 'chop',    gain: 0.85 },
+    { time: 52.5, type: 'chop',    gain: 0.90 },
+    { time: 54.8, type: 'crash',   gain: 0.85 },
+    { time: 66.5, type: 'crash',   gain: 0.95 },
+    { time: 71.0, type: 'whoosh',  gain: 0.75 },
+    { time: 79.1, type: 'ding',    gain: 0.80 },
+    { time: 82.0, type: 'alarm',   gain: 0.70 },
+    { time: 89.2, type: 'whoosh',  gain: 0.75 },
+    { time: 93.2, type: 'sting',   gain: 0.85 },
   ],
 };
 
 const LIGHTS = {
-  scorchDay: {
-    sky: '#ffdf9e', ground: '#382f26', hemi: 0.45, sun: '#ffe18c', sunI: 2.85,
-    top: '#1a5ac8', hor: '#ffe2a8', fog: '#f0cfa0', sat: 1.32, gain: 1.35, lift: 0.002, vig: 0.25,
-    bloom: 0.46, ao: 0.88, contrast: 1.07, warmTint: '#ffecc2', coolTint: '#c8d8ff', shadowTint: '#2b2848', sunSize: 1.35,
+  brightPlains: {
+    sky: '#9fd0ff', ground: '#4a5a32', hemi: 0.52, sun: '#fff2cc', sunI: 2.65,
+    top: '#1862d6', hor: '#bde4ff', fog: '#bde4ff', sat: 1.26, gain: 1.30, lift: 0.002, vig: 0.22,
+    bloom: 0.28, ao: 0.86, contrast: 1.06, warmTint: '#fff5d6', coolTint: '#cde0ff', shadowTint: '#2b3452', sunSize: 1.0,
   },
-  brightLondon: {
-    sky: '#9fd0ff', ground: '#2f3d4c', hemi: 0.52, sun: '#fff2cc', sunI: 2.55,
-    top: '#1b64d8', hor: '#b8e2ff', fog: '#b8e2ff', sat: 1.24, gain: 1.30, lift: 0.003, vig: 0.22,
-    bloom: 0.24, ao: 0.86, contrast: 1.05, warmTint: '#fff5db', coolTint: '#d0e2ff', shadowTint: '#2a3354', sunSize: 0.85,
+  goldenDrama: {
+    sky: '#ffc478', ground: '#3d3024', hemi: 0.44, sun: '#ffb347', sunI: 2.85,
+    top: '#243c8c', hor: '#ffaa5c', fog: '#f0b87d', sat: 1.32, gain: 1.34, lift: 0.002, vig: 0.28,
+    bloom: 0.48, ao: 0.90, contrast: 1.08, warmTint: '#ffe3ad', coolTint: '#c8ccff', shadowTint: '#2b2447', sunSize: 1.35,
   },
-  dramaticSun: {
-    sky: '#ffd080', ground: '#1f2937', hemi: 0.38, sun: '#ffca57', sunI: 3.05,
-    top: '#103580', hor: '#ffba66', fog: '#e0a96d', sat: 1.35, gain: 1.38, lift: 0.002, vig: 0.30,
-    bloom: 0.62, ao: 0.90, contrast: 1.09, warmTint: '#ffe6ad', coolTint: '#b8c8ff', shadowTint: '#22244a', sunSize: 1.65,
+  twilightMind: {
+    sky: '#38bdf8', ground: '#111827', hemi: 0.36, sun: '#fde047', sunI: 1.95,
+    top: '#09112b', hor: '#1e3a6e', fog: '#142447', sat: 1.34, gain: 1.32, lift: 0.002, vig: 0.36,
+    bloom: 0.62, ao: 0.92, contrast: 1.08, warmTint: '#ffecb8', coolTint: '#a5ccff', shadowTint: '#131936', sunSize: 0.0,
   },
-  cutawayDark: {
-    sky: '#38bdf8', ground: '#0f172a', hemi: 0.42, sun: '#fde047', sunI: 2.35,
-    top: '#050814', hor: '#0f172a', fog: '#0b1120', sat: 1.34, gain: 1.34, lift: 0.002, vig: 0.38,
-    bloom: 0.58, ao: 0.94, contrast: 1.08, warmTint: '#ffecb8', coolTint: '#a5ccff', shadowTint: '#131936', sunSize: 0.0,
-  },
-  cutawayHot: {
-    sky: '#ff5252', ground: '#1f0808', hemi: 0.38, sun: '#ff6b35', sunI: 2.65,
-    top: '#140507', hor: '#3b0d0c', fog: '#240808', sat: 1.38, gain: 1.36, lift: 0.002, vig: 0.44,
-    bloom: 0.72, ao: 0.92, contrast: 1.10, warmTint: '#ffd1a3', coolTint: '#ffb3b3', shadowTint: '#2b0f18', sunSize: 0.0,
-  },
-  coolCalm: {
-    sky: '#bae6fd', ground: '#334155', hemi: 0.62, sun: '#fff8e1', sunI: 2.15,
-    top: '#2563eb', hor: '#d8f0ff', fog: '#c7e6ff', sat: 1.20, gain: 1.26, lift: 0.004, vig: 0.18,
-    bloom: 0.18, ao: 0.80, contrast: 1.04, warmTint: '#fff8e8', coolTint: '#d8e8ff', shadowTint: '#2d3b5c', sunSize: 0.55,
+  lighthouseDark: {
+    sky: '#1e293b', ground: '#090d16', hemi: 0.26, sun: '#ffe57f', sunI: 1.45,
+    top: '#040712', hor: '#111e3b', fog: '#0b1326', sat: 1.35, gain: 1.30, lift: 0.001, vig: 0.42,
+    bloom: 0.72, ao: 0.92, contrast: 1.09, warmTint: '#ffe8a3', coolTint: '#99b8ff', shadowTint: '#0e1429', sunSize: 0.0,
   },
 };
 
-// 25 Fast-Paced Camera Moves (no shot lingers > 3.5s; every shot has distinct framing!)
+// 28 Distinct, Fast-Paced Camera Shots (Zero stagnant camera holds!)
 const CAM_KEYS = [
-  // 01: Hook Jaguar under beam
-  { f: 0,    pos: [2.2, 1.85, 3.6],    look: [0.0, 0.95, -1.2],   fov: 40 },
-  { f: 115,  pos: [1.0, 1.45, 2.2],    look: [0.0, 0.95, -1.2],   fov: 36 },
-  // 02: Melting mirror close-up hook
-  { f: 116,  pos: [0.9, 1.22, 0.85],   look: [0.55, 0.88, -0.35], fov: 32, cut: true },
-  { f: 221,  pos: [0.45, 1.15, 0.72],  look: [0.55, 0.80, -0.35], fov: 30, roll: -2.5 * DEG },
-  // 03: London 2013 sign & street establishing
-  { f: 222,  pos: [4.2, 2.25, 0.6],    look: [3.8, 2.15, -4.2],   fov: 38, cut: true },
-  { f: 278,  pos: [3.6, 2.10, -0.2],   look: [3.9, 2.15, -4.2],   fov: 35 },
-  // 04: Martin drives Jaguar into spot
-  { f: 279,  pos: [-3.4, 1.10, 1.8],   look: [-1.5, 0.85, -1.2],  fov: 38, cut: true },
-  { f: 345,  pos: [0.6, 1.15, 2.0],    look: [0.0, 0.85, -1.2],   fov: 38 },
-  // 05: Martin walks casually away
-  { f: 346,  pos: [1.8, 1.70, 2.4],    look: [0.4, 1.35, -3.2],   fov: 38, cut: true },
-  { f: 394,  pos: [2.4, 1.70, 2.0],    look: [1.6, 1.35, -3.4],   fov: 36 },
-  // 06: Martin returns -> SHOCK CLOSE-UP
-  { f: 395,  pos: [0.5, 1.62, 1.45],   look: [0.2, 1.38, -2.4],   fov: 34, cut: true },
-  { f: 473,  pos: [0.3, 1.56, 0.25],   look: [0.2, 1.40, -2.4],   fov: 30, roll: 2.2 * DEG },
-  // 07: Macro side mirror melting like cheese
-  { f: 474,  pos: [1.2, 1.18, 0.75],   look: [0.56, 0.82, -0.32], fov: 30, cut: true },
-  { f: 557,  pos: [0.65, 1.08, 0.58],  look: [0.56, 0.74, -0.32], fov: 28 },
-  // 08: Pan across warped hood
-  { f: 558,  pos: [2.6, 1.45, 0.6],    look: [1.2, 0.95, -1.2],   fov: 34, cut: true },
-  { f: 607,  pos: [1.8, 1.55, 1.2],    look: [0.8, 0.95, -1.2],   fov: 34 },
-  // 09: Smoke billowing off car
-  { f: 608,  pos: [-1.8, 1.65, 2.6],   look: [0.2, 1.35, -1.2],   fov: 38, cut: true },
-  { f: 676,  pos: [-1.2, 2.05, 3.0],   look: [0.2, 1.65, -1.2],   fov: 40 },
-  // 10: Crowd pointing thinking arson
-  { f: 677,  pos: [0.0, 2.55, 3.8],    look: [-0.2, 1.25, -2.6],  fov: 42, cut: true },
-  { f: 754,  pos: [1.0, 2.15, 3.2],    look: [-0.2, 1.25, -2.6],  fov: 38 },
-  // 11: Reporter places pan on sidewalk
-  { f: 755,  pos: [-2.1, 1.55, -0.3],  look: [-0.5, 1.05, -3.1],  fov: 38, cut: true },
-  { f: 866,  pos: [-1.3, 1.15, -1.2],  look: [-0.3, 0.45, -3.1],  fov: 34 },
-  // 12: Top-Down Macro crack egg into pan!
-  { f: 867,  pos: [-0.3, 1.75, -2.45], look: [-0.3, 0.22, -3.1],  fov: 32, cut: true },
-  { f: 913,  pos: [-0.3, 1.35, -2.62], look: [-0.3, 0.22, -3.1],  fov: 30 },
-  // 13: Egg cooked + Reporter amazed!
-  { f: 914,  pos: [0.6, 1.32, -0.9],   look: [-0.8, 1.15, -3.2],  fov: 36, cut: true },
-  { f: 1016, pos: [0.9, 1.48, -0.5],   look: [-0.9, 1.25, -3.2],  fov: 35 },
-  // 14: Opposite storefront doormat burning!
-  { f: 1017, pos: [-2.0, 1.25, -3.6],  look: [-3.2, 0.35, -5.5],  fov: 36, cut: true },
-  { f: 1110, pos: [-2.6, 0.95, -4.1],  look: [-3.2, 0.35, -5.5],  fov: 32, roll: -2.0 * DEG },
-  // 15: Panic running & closing road with traffic cones
-  { f: 1111, pos: [0.4, 2.10, 4.4],    look: [-0.2, 1.10, -1.0],  fov: 42, cut: true },
-  { f: 1195, pos: [-0.6, 1.75, 3.8],   look: [0.2, 0.90, 0.4],    fov: 40 },
-  // 16: Dramatic tilt up from street toward sky
-  { f: 1196, pos: [0.0, 1.20, 4.2],    look: [0.0, 2.50, -10.0],  fov: 42, cut: true },
-  { f: 1290, pos: [0.0, 1.40, 4.0],    look: [0.0, 11.5, -15.5],  fov: 44 },
-  // 17: Hero Reveal of 37-story Walkie-Talkie Tower!
-  { f: 1291, pos: [4.8, 6.5, 4.8],     look: [0.0, 10.5, -15.5],  fov: 46, cut: true },
-  { f: 1407, pos: [-4.2, 9.2, 3.8],    look: [0.0, 10.2, -15.5],  fov: 44 },
-  // 18: Cutaway Zone — Concave glass side profile (x=45)
-  { f: 1408, pos: [44.2, 2.8, 7.6],    look: [43.2, 2.4, -0.4],   fov: 38, cut: true },
-  { f: 1513, pos: [45.0, 2.6, 6.8],    look: [43.5, 2.4, -0.4],   fov: 36 },
-  // 19: Sunbeams striking thousands of panes
-  { f: 1514, pos: [45.2, 3.2, 6.2],    look: [44.8, 2.1, -0.4],   fov: 40, cut: true },
-  { f: 1579, pos: [45.8, 2.6, 5.8],    look: [45.2, 1.8, -0.4],   fov: 38 },
-  // 20: Giant Magnifying Glass metaphor
-  { f: 1580, pos: [45.2, 2.4, 5.2],    look: [45.0, 2.0, -0.4],   fov: 36, cut: true },
-  { f: 1643, pos: [45.6, 2.1, 4.4],    look: [45.2, 1.9, -0.4],   fov: 34 },
-  // 21: Beams converging on single street hotspot
-  { f: 1644, pos: [46.2, 1.85, 4.2],   look: [46.85, 0.55, -0.4], fov: 36, cut: true },
-  { f: 1718, pos: [46.6, 1.25, 2.8],   look: [46.85, 0.35, -0.4], fov: 33, roll: -2.0 * DEG },
-  // 22: Giant Thermometer shooting past 100C!
-  { f: 1719, pos: [47.15, 1.55, 3.4],  look: [47.15, 1.40, -0.4], fov: 36, cut: true },
-  { f: 1793, pos: [47.15, 2.05, 2.6],  look: [47.15, 1.95, -0.4], fov: 32 },
-  // 23: Building owner pays Martin for car repair
-  { f: 1794, pos: [0.0, 1.62, 3.8],    look: [0.0, 1.32, 0.2],    fov: 38, cut: true },
-  { f: 1895, pos: [0.4, 1.58, 3.2],    look: [0.0, 1.35, 0.2],    fov: 36 },
-  // 24: Installing Sunshade Louvers across facade!
-  { f: 1896, pos: [3.2, 10.5, 4.2],    look: [0.0, 11.2, -15.0],  fov: 42, cut: true },
-  { f: 1965, pos: [-2.8, 9.2, 4.5],    look: [0.0, 10.2, -15.0],  fov: 44 },
-  // 25: Peaceful London street pull-back finale
-  { f: 1966, pos: [0.0, 2.1, 4.6],     look: [0.0, 2.8, -12.0],   fov: 42, cut: true },
-  { f: 2033, pos: [0.0, 4.2, 8.8],     look: [0.0, 6.2, -14.5],   fov: 46 },
+  // 01: Hook lone tree
+  { f: 0,    pos: [-1.5, 2.2, 11.5],   look: [3.6, 2.2, 0.0],     fov: 40 },
+  { f: 99,   pos: [0.5, 1.8, 7.5],     look: [3.8, 2.0, 0.0],     fov: 38 },
+  // 02: Hook sedan swerves straight into tree!
+  { f: 100,  pos: [-1.2, 1.4, 8.8],    look: [2.4, 1.1, 2.0],     fov: 40, cut: true },
+  { f: 183,  pos: [-0.4, 1.5, 5.2],    look: [3.2, 1.1, 0.5],     fov: 36, roll: -2.2 * DEG },
+  // 03: Endless dead-straight road drone view
+  { f: 184,  pos: [0.0, 9.5, 26.0],    look: [0.0, 1.2, -14.0],   fov: 44, cut: true },
+  { f: 291,  pos: [0.0, 6.5, 18.0],    look: [1.5, 1.4, -4.0],    fov: 42 },
+  // 04: Nothing around except this ONE tree
+  { f: 292,  pos: [-4.5, 2.1, 6.5],    look: [4.1, 2.5, 0.0],     fov: 38, cut: true },
+  { f: 402,  pos: [-2.0, 1.8, 5.8],    look: [4.1, 2.3, 0.0],     fov: 36 },
+  // 05: Weekly crash into tree
+  { f: 403,  pos: [6.8, 1.6, 7.2],     look: [2.2, 1.1, 1.5],     fov: 38, cut: true },
+  { f: 525,  pos: [6.2, 1.5, 4.6],     look: [3.2, 1.1, 0.6],     fov: 35 },
+  // 06: Worker nails giant flashing arrow onto trunk
+  { f: 526,  pos: [1.5, 2.3, 5.2],     look: [3.8, 2.4, 0.4],     fov: 36, cut: true },
+  { f: 677,  pos: [2.4, 2.5, 4.2],     look: [3.9, 2.6, 0.4],     fov: 34 },
+  // 07: Flashing arrow blinding close-up
+  { f: 678,  pos: [3.9, 2.75, 4.4],    look: [3.9, 2.75, 0.6],    fov: 34, cut: true },
+  { f: 766,  pos: [3.9, 2.75, 3.6],    look: [3.9, 2.75, 0.6],    fov: 32 },
+  // 08: Crashes DOUBLE!
+  { f: 767,  pos: [-1.5, 2.2, 7.8],    look: [3.2, 1.2, 0.8],     fov: 40, cut: true },
+  { f: 850,  pos: [0.5, 1.8, 5.6],     look: [3.2, 1.3, 0.8],     fov: 38, roll: 2.5 * DEG },
+  // 09: Tow truck driver sets up lawn chair by roadside
+  { f: 851,  pos: [-1.2, 1.65, 5.8],   look: [-4.6, 1.25, 3.2],   fov: 38, cut: true },
+  { f: 963,  pos: [-1.8, 1.55, 4.8],   look: [-4.4, 1.25, 2.8],   fov: 36 },
+  // 10: Cash flying around tow truck driver!
+  { f: 964,  pos: [-2.0, 1.50, 4.2],   look: [-4.3, 1.35, 2.5],   fov: 35, cut: true },
+  { f: 1056, pos: [-2.5, 1.65, 4.8],   look: [-4.3, 1.35, 2.5],   fov: 37 },
+  // 11: Sheriff cruises out to investigate
+  { f: 1057, pos: [-2.8, 1.45, 20.0],  look: [1.2, 1.1, 14.0],    fov: 38, cut: true },
+  { f: 1173, pos: [-2.4, 1.40, 14.5],  look: [1.4, 1.1, 10.5],    fov: 36 },
+  // 12: Crawling slowly at 20 km/h side tracking shot
+  { f: 1174, pos: [-2.5, 1.15, 12.2],  look: [1.5, 0.95, 10.2],   fov: 35, cut: true },
+  { f: 1265, pos: [-2.2, 1.15, 7.5],   look: [1.8, 0.95, 6.2],    fov: 35 },
+  // 13: POV Inside Sheriff Car (both hands gripping steering wheel!)
+  { f: 1266, pos: [1.6, 1.12, 8.8],    look: [2.2, 0.95, 0.0],    fov: 46, cut: true },
+  { f: 1340, pos: [2.0, 1.12, 5.6],    look: [3.6, 1.05, 0.0],    fov: 46 },
+  // 14: Sheriff SLAMS right into trunk!
+  { f: 1341, pos: [0.0, 1.65, 6.6],    look: [3.2, 1.15, 0.8],    fov: 38, cut: true },
+  { f: 1425, pos: [1.0, 1.50, 5.0],    look: [3.4, 1.15, 0.8],    fov: 36, roll: -2.4 * DEG },
+  // 15: Furious Sheriff close-up
+  { f: 1426, pos: [0.2, 1.55, 3.8],    look: [1.8, 1.40, 1.4],    fov: 32, cut: true },
+  { f: 1495, pos: [0.8, 1.52, 3.1],    look: [1.8, 1.42, 1.4],    fov: 30 },
+  // 16: Sheriff swings axe chopping tree!
+  { f: 1496, pos: [0.4, 1.65, 4.6],    look: [3.4, 1.35, 0.2],    fov: 38, cut: true },
+  { f: 1599, pos: [1.2, 1.55, 3.9],    look: [3.6, 1.30, 0.2],    fov: 36 },
+  // 17: Tree topples down crashing to the grass!
+  { f: 1600, pos: [1.5, 2.2, 9.5],     look: [5.2, 2.2, 0.0],     fov: 42, cut: true },
+  { f: 1680, pos: [2.5, 1.8, 8.8],     look: [6.4, 1.0, 0.0],     fov: 42 },
+  // 18: Tow driver horrified watching his business collapse
+  { f: 1681, pos: [-2.0, 1.55, 4.4],   look: [-4.3, 1.35, 2.5],   fov: 34, cut: true },
+  { f: 1750, pos: [-2.5, 1.52, 3.8],   look: [-4.3, 1.38, 2.5],   fov: 32 },
+  // 19: Fixed cruiser cruising back enjoying empty road
+  { f: 1751, pos: [-2.2, 1.65, 15.5],  look: [1.2, 1.1, 9.5],     fov: 38, cut: true },
+  { f: 1886, pos: [-1.8, 1.55, 10.0],  look: [1.6, 1.0, 5.0],     fov: 38 },
+  // 20: Cruiser drifts right toward remaining stump!
+  { f: 1887, pos: [1.8, 1.12, 7.6],    look: [3.8, 0.65, 0.0],    fov: 44, cut: true },
+  { f: 1965, pos: [2.6, 1.12, 4.2],    look: [4.1, 0.55, 0.0],    fov: 44 },
+  // 21: PLOWS straight into the STUMP!
+  { f: 1966, pos: [0.4, 1.50, 5.2],    look: [3.6, 0.75, 0.4],    fov: 36, cut: true },
+  { f: 2036, pos: [1.2, 1.35, 4.0],    look: [3.8, 0.70, 0.2],    fov: 34, roll: 2.8 * DEG },
+  // 22: Why does this keep happening? High dramatic angle
+  { f: 2037, pos: [0.0, 6.2, 11.0],    look: [3.5, 1.2, 0.0],     fov: 42, cut: true },
+  { f: 2125, pos: [1.5, 4.8, 9.2],     look: [3.8, 1.4, 0.0],     fov: 40 },
+  // 23: Target Fixation — Red reticle & laser reveal!
+  { f: 2126, pos: [-0.8, 2.3, 8.8],    look: [3.8, 2.2, 0.0],     fov: 38, cut: true },
+  { f: 2296, pos: [0.6, 2.1, 6.6],     look: [4.0, 2.2, 0.0],     fov: 36 },
+  // 24: Miles of empty road lead-in
+  { f: 2297, pos: [0.0, 3.2, 22.0],    look: [1.5, 1.8, 0.0],     fov: 42, cut: true },
+  { f: 2372, pos: [0.0, 2.8, 14.0],    look: [2.8, 2.0, 0.0],     fov: 40 },
+  // 25: Lighthouse metaphor (Zone 3 at x = 90)
+  { f: 2373, pos: [90.0, 3.2, 9.5],    look: [90.0, 4.8, -4.5],   fov: 44, cut: true },
+  { f: 2455, pos: [92.8, 4.5, 8.2],    look: [90.0, 5.2, -4.5],   fov: 42 },
+  // 26: Giant flashing arrow locking driver's eyes
+  { f: 2456, pos: [0.5, 2.2, 7.6],     look: [4.0, 2.4, 0.2],     fov: 36, cut: true },
+  { f: 2605, pos: [1.6, 2.3, 5.2],     look: [4.0, 2.4, 0.2],     fov: 32 },
+  // 27: POV Hands slowly turning wheel into the tree!
+  { f: 2606, pos: [1.5, 1.12, 9.2],    look: [3.8, 1.4, 0.0],     fov: 46, cut: true },
+  { f: 2745, pos: [2.5, 1.12, 4.5],    look: [4.1, 1.1, 0.0],     fov: 46 },
+  // 28: Final punchline — even when it's JUST A STUMP!
+  { f: 2746, pos: [1.8, 1.35, 4.6],    look: [4.1, 0.55, 0.0],    fov: 34, cut: true },
+  { f: 2849, pos: [2.6, 1.10, 3.0],    look: [4.1, 0.50, 0.0],    fov: 30 },
 ];
 
 const KICKS = [
-  { f: 118,  amp: 0.9 },
-  { f: 398,  amp: 0.85 },
-  { f: 1025, amp: 0.8 },
-  { f: 1650, amp: 0.75 },
-  { f: 1730, amp: 1.0 },
+  { f: 145,  amp: 1.0 }, // Hook crash
+  { f: 495,  amp: 0.9 }, // Weekly crash
+  { f: 795,  amp: 1.0 }, // Double crash
+  { f: 1380, amp: 1.0 }, // Sheriff crash #1
+  { f: 1510, amp: 0.55 },
+  { f: 1545, amp: 0.55 },
+  { f: 1575, amp: 0.70 },
+  { f: 1645, amp: 0.85 }, // Tree hits ground
+  { f: 1995, amp: 1.0 },  // Sheriff hits stump!
 ];
 
 let worldRefs = null;
-let martin = null, reporter = null, shopkeeper = null, bystander = null, owner = null;
+let sheriff = null, towDriver = null, driver1 = null, worker = null;
 
 function shotAt(f) {
   return shots.find((s) => f >= s.start && f <= s.end) || shots[shots.length - 1];
 }
 
 export async function setup({ scene }) {
-  worldRefs = buildWorld(scene);
-  scene.fog = new THREE.Fog('#b8e2ff', 18, 66);
+  worldRefs = await buildWorld(scene);
+  scene.fog = new THREE.Fog('#bde4ff', 22, 85);
 
-  martin = new Card({ outfit: OUTFITS.martin, height: 1.78, maxYaw: 0.42 });
-  reporter = new Card({ outfit: OUTFITS.reporter, height: 1.70, maxYaw: 0.42 });
-  shopkeeper = new Card({ outfit: OUTFITS.shopkeeper, height: 1.74, maxYaw: 0.42 });
-  bystander = new Card({ outfit: OUTFITS.bystander, height: 1.74, maxYaw: 0.42 });
-  owner = new Card({ outfit: OUTFITS.buildingOwner, height: 1.80, maxYaw: 0.42 });
+  sheriff = new Card({ outfit: OUTFITS.sheriff, height: 1.80, maxYaw: 0.42 });
+  towDriver = new Card({ outfit: OUTFITS.towDriver, height: 1.76, maxYaw: 0.42 });
+  driver1 = new Card({ outfit: OUTFITS.driver1, height: 1.74, maxYaw: 0.42 });
+  worker = new Card({ outfit: OUTFITS.worker, height: 1.74, maxYaw: 0.42 });
 
-  [martin, reporter, shopkeeper, bystander, owner].forEach((c) => scene.add(c.group));
+  [sheriff, towDriver, driver1, worker].forEach((c) => scene.add(c.group));
 }
 
 export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const S = shotAt(frame);
-  const L = LIGHTS[S.light] || LIGHTS.brightLondon;
-  const inCutaway = S.light === 'cutawayDark' || S.light === 'cutawayHot';
-  const zoneX = inCutaway ? 45 : 0;
+  const L = LIGHTS[S.light] || LIGHTS.brightPlains;
+  const inLighthouse = S.id === 's25_lighthouse';
+  const zoneX = inLighthouse ? 90 : 0;
 
   if (worldRefs) {
     worldRefs.hemi.color.set(L.sky);
@@ -250,8 +258,8 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     worldRefs.hemi.intensity = L.hemi;
     worldRefs.sun.color.set(L.sun);
     worldRefs.sun.intensity = L.sunI;
-    worldRefs.sun.position.set(zoneX + 12, 11, 8);
-    worldRefs.sun.target.position.set(zoneX, 1.5, -2.5);
+    worldRefs.sun.position.set(zoneX + 14, 11, 9);
+    worldRefs.sun.target.position.set(zoneX + 2, 1.0, 0);
     worldRefs.sun.target.updateMatrixWorld();
     worldRefs.sky.uniforms.uTop.value.set(L.top);
     worldRefs.sky.uniforms.uHor.value.set(L.hor);
@@ -263,147 +271,168 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const camState = camFromKeys(CAM_KEYS, frame, { kicks: KICKS, drift: 0.006 });
   applyCam(camera, camState);
 
-  // World Dynamic Props State
-  const carDriveU = M.easeOut(ramp(frame, 279, 340));
+  // Compute World Props & Vehicle Motion per Shot
   const W = {
-    carX: S.id === 's04_car_park' ? lerp(-5.5, 0.0, carDriveU) : 0.0,
-    carSpin: S.id === 's04_car_park' ? carDriveU * 14 : 0,
-    meltAmt: (frame < 222) ? M.easeIn(ramp(frame, 80, 190)) : (frame >= 395 && frame < 1896) ? 1.0 : 0.0,
-    showPan: frame >= 755 && frame <= 1016,
-    eggCook: M.smooth(ramp(frame, 880, 975)),
-    showBurn: frame >= 1017 && frame <= 1290,
-    showCones: frame >= 1111 && frame <= 1965,
-    showHotspot: frame < 222 || (frame >= 395 && frame <= 1407),
-    shadeProgress: frame >= 1896 ? M.smoother(ramp(frame, 1896, 1960)) : 0,
-    showMag: S.id === 's20_mag_glass',
-    beamGrow: inCutaway ? M.easeOut(ramp(frame, 1514, 1595)) : 0,
-    showThermo: S.id === 's22_temp_100c',
-    thermoProgress: M.easeOut(ramp(frame, 1720, 1785)),
+    treeFall: 0,
+    hideTree: false,
+    showArrow: (frame >= 565 && frame < 1681) || (frame >= 2456 && frame < 2746),
+    sedan: null,
+    sheriff: null,
+    showTow: frame >= 851 && frame <= 1750,
+    showChair: frame >= 851 && frame <= 1750,
+    pov: null,
+    showReticle: false,
+    reticleY: 2.2,
+    laserFrom: null,
+    inLighthouse,
   };
-  updateWorld(worldRefs, W, frame, camera);
 
-  // Hide all characters by default per shot
-  [martin, reporter, shopkeeper, bystander, owner].forEach((c) => { c.group.visible = false; });
-
-  const mouth = hasVoice ? lipOpen : (Math.sin(frame * 0.7) > 0 ? 0.65 : 0.12);
-  let focusTarget = [zoneX, 1.3, -1.2];
-  let cinf = 3.8;
-  let badges = null;
-
-  if (S.id === 's01_hook_car' || S.id === 's02_hook_melt') {
-    focusTarget = [0.4, 0.9, -0.8];
-    badges = S.id === 's02_hook_melt' ? [{ text: 'ละลายเหมือนชีส!', x: 0.5, y: 0.20, color: '#FF3B30' }] : null;
-  } else if (S.id === 's04_car_park') {
-    martin.group.visible = true;
-    martin.update(camera, {
-      pos: [W.carX - 0.1, 0.18, -1.2], expr: 'normal', pose: 'drive', facing: 1,
-      blink: blinkAt(frame, 1), mouthOpen: 0, phase: frame * 0.3, ...idle(frame, 1),
-    });
-    focusTarget = [W.carX, 0.95, -1.2];
-  } else if (S.id === 's05_walk_away') {
-    martin.group.visible = true;
-    const wk = walk(frame, 346, 394, 1.15);
-    martin.update(camera, {
-      pos: [lerp(-0.4, 2.2, wk.t), 0.16, -3.3], expr: 'normal', pose: 'hang', facing: 1,
-      blink: blinkAt(frame, 1), mouthOpen: 0, phase: frame * 0.3, ...idle(frame, 1), ...wk,
-    });
-    focusTarget = [lerp(-0.4, 2.2, wk.t), 1.35, -3.3];
-  } else if (S.id === 's06_shock_face') {
-    martin.group.visible = true;
-    const b = talkBounce(frame, 0.8, 'shock', 1);
-    martin.update(camera, {
-      pos: [0.2, 0.16, -2.5], expr: 'sweatBurst', pose: 'panic', facing: 1,
-      eyeLook: [0, -0.4], blink: 0, mouthOpen: 0.75, phase: frame * 0.4, ...idle(frame, 1), ...b,
-    });
-    focusTarget = [0.2, 1.4, -2.5];
-  } else if (S.id === 's07_melt_mirr' || S.id === 's08_warp_hood' || S.id === 's09_burn_smoke') {
-    focusTarget = [0.5, 0.9, -0.9];
-    cinf = 3.2;
-  } else if (S.id === 's10_arson_crowd') {
-    martin.group.visible = true; bystander.group.visible = true; shopkeeper.group.visible = true;
-    martin.update(camera, { pos: [-1.4, 0.16, -2.9], expr: 'sweat', pose: 'think', facing: 1, blink: blinkAt(frame, 1), phase: frame * 0.25, ...idle(frame, 1) });
-    bystander.update(camera, { pos: [0.2, 0.16, -3.1], expr: 'shock', pose: 'point', facing: -1, blink: blinkAt(frame, 2), phase: frame * 0.3, ...idle(frame, 2), ...talkBounce(frame, 0.5, 'shock', 2) });
-    shopkeeper.update(camera, { pos: [1.5, 0.16, -2.8], expr: 'furious', pose: 'panic', facing: -1, blink: blinkAt(frame, 3), phase: frame * 0.3, ...idle(frame, 3) });
-    focusTarget = [0.0, 1.25, -2.9];
-  } else if (S.id === 's11_pan_down' || S.id === 's13_egg_cooked') {
-    reporter.group.visible = true;
-    const cooked = S.id === 's13_egg_cooked';
-    reporter.update(camera, {
-      pos: [-1.25, 0.16, -3.2], expr: cooked ? 'sparkle' : 'focused', pose: cooked ? 'cheer' : 'point', facing: 1,
-      eyeLook: [0.6, -0.4], blink: blinkAt(frame, 4), mouthOpen: cooked ? 0.65 : 0.2, phase: frame * 0.28,
-      ...idle(frame, 4), ...talkBounce(frame, cooked ? 0.7 : 0.2, cooked ? 'laugh' : 'normal', 4),
-    });
-    focusTarget = cooked ? [-0.9, 1.25, -3.2] : [-0.4, 0.6, -3.1];
-    if (cooked) badges = [{ text: 'สุกจริงบนฟุตบาท!', x: 0.5, y: 0.20, color: '#4ADE80' }];
-  } else if (S.id === 's12_egg_crack') {
-    focusTarget = [-0.3, 0.22, -3.1];
-    cinf = 2.6;
-  } else if (S.id === 's14_mat_burn') {
-    focusTarget = [-3.2, 0.35, -5.5];
-    badges = [{ text: 'พรมไหม้เป็นรู!', x: 0.5, y: 0.20, color: '#FF3B30' }];
-  } else if (S.id === 's15_close_road') {
-    shopkeeper.group.visible = true; bystander.group.visible = true;
-    const runU = ramp(frame, 1111, 1195);
-    shopkeeper.update(camera, {
-      pos: [lerp(-2.8, 2.2, runU), 0.16, -2.8], expr: 'sweatBurst', pose: 'run', facing: 1,
-      blink: 0, mouthOpen: 0.6, phase: frame * 0.35, ...idle(frame, 3),
-    });
-    bystander.update(camera, {
-      pos: [lerp(2.4, -2.0, runU), 0, 1.6], expr: 'shock', pose: 'run', facing: -1,
-      blink: 0, mouthOpen: 0.5, phase: frame * 0.35, ...idle(frame, 2),
-    });
-    focusTarget = [0.0, 1.0, 0.2];
-  } else if (S.id === 's16_not_alien' || S.id === 's17_tower_rev') {
-    focusTarget = [0.0, 9.5, -15.5];
-    cinf = 1.6;
-    if (S.id === 's17_tower_rev') badges = [{ text: '20 FENCHURCH ST. (37 ชั้น)', x: 0.5, y: 0.18, color: '#FFE047' }];
-  } else if (S.id === 's18_cut_curve') {
-    focusTarget = [43.2, 2.4, -0.4];
-    cinf = 2.2;
-    badges = [{ text: 'ผนังกระจกเว้าโค้ง', x: 0.5, y: 0.20, color: '#38BDF8' }];
-  } else if (S.id === 's19_sun_beams') {
-    focusTarget = [44.8, 2.0, -0.4];
-    cinf = 2.2;
-  } else if (S.id === 's20_mag_glass') {
-    focusTarget = [45.0, 2.0, -0.4];
-    cinf = 2.2;
-    badges = [{ text: 'แว่นขยายยักษ์!', x: 0.5, y: 0.19, color: '#FFE047' }];
-  } else if (S.id === 's21_focus_beam') {
-    focusTarget = [46.85, 0.35, -0.4];
-    cinf = 2.6;
-    badges = [{ text: 'จุดรวมแสงมรณะ', x: 0.5, y: 0.20, color: '#FF3B30' }];
-  } else if (S.id === 's22_temp_100c') {
-    focusTarget = [47.15, 1.75, -0.4];
-    cinf = 2.4;
-    const deg = Math.round(lerp(32, 117, W.thermoProgress));
-    badges = [{ text: `🔥 ${deg}°C (ทะลุจุดเดือด!)`, x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's23_pay_repair') {
-    owner.group.visible = true; martin.group.visible = true;
-    owner.update(camera, {
-      pos: [-0.85, 0, 0.2], expr: 'sweat', pose: 'grab', facing: 1,
-      blink: blinkAt(frame, 5), mouthOpen: mouth * 0.5, phase: frame * 0.25, ...idle(frame, 5),
-    });
-    martin.update(camera, {
-      pos: [0.85, 0, 0.2], expr: 'smug', pose: 'cheer', facing: -1,
-      blink: blinkAt(frame, 1), mouthOpen: 0.4, phase: frame * 0.25, ...idle(frame, 1), ...talkBounce(frame, 0.5, 'laugh', 1),
-    });
-    focusTarget = [0.0, 1.35, 0.2];
-  } else if (S.id === 's24_sunshade') {
-    focusTarget = [0.0, 10.5, -15.0];
-    cinf = 1.6;
-    badges = [{ text: 'ติดแผงกันแดดครอบตึก!', x: 0.5, y: 0.19, color: '#4ADE80' }];
-  } else if (S.id === 's25_peace_end') {
-    martin.group.visible = true;
-    martin.update(camera, {
-      pos: [0.0, 0.16, -3.2], expr: 'laugh', pose: 'wave', facing: 1,
-      blink: blinkAt(frame, 1), mouthOpen: 0.3, phase: frame * 0.25, ...idle(frame, 1),
-    });
-    focusTarget = [0.0, 4.5, -12.0];
-    cinf = 1.4;
+  // Tree chopped & toppled state (F 1600–2036 & final stump F 2746–2849)
+  if (frame >= 1600 && frame < 1681) {
+    W.treeFall = M.easeIn(ramp(frame, 1605, 1648));
+  } else if (frame >= 1681 && frame <= 2036) {
+    W.treeFall = 1.0;
+  } else if (frame >= 2746) {
+    W.hideTree = true; // Only stump remains for the final punchline!
   }
 
-  // Brief crisp flash on major transition beats
-  const flashes = [116, 395, 1017, 1408, 1719, 1896];
+  // Vehicles choreography
+  if (S.id === 's02_hook_crash') {
+    const u = M.easeIn(ramp(frame, 100, 145));
+    W.sedan = { x: lerp(1.4, 3.2, u), z: lerp(14.0, 2.2, u), ry: Math.PI - u * 0.42 };
+  } else if (S.id === 's05_weekly_hit') {
+    const u = M.easeIn(ramp(frame, 425, 495));
+    W.sedan = { x: lerp(1.3, 3.2, u), z: lerp(15.0, 2.2, u), ry: Math.PI - u * 0.38 };
+  } else if (S.id === 's08_double_hit') {
+    const u = M.easeIn(ramp(frame, 767, 795));
+    W.sedan = { x: lerp(1.2, 3.2, u), z: lerp(11.0, 2.2, u), ry: Math.PI - u * 0.45 };
+  } else if (S.id === 's09_lawn_chair' || S.id === 's10_rich_tow') {
+    // Crashed sedan sits smoking by tree while tow driver profits!
+    W.sedan = { x: 3.2, z: 2.2, ry: Math.PI - 0.45 };
+  } else if (S.id === 's11_sheriff_go' || S.id === 's12_crawl_20') {
+    const u = ramp(frame, 1057, 1265);
+    W.sheriff = { x: lerp(1.4, 1.8, u), z: lerp(18.0, 6.2, u), ry: Math.PI };
+  } else if (S.id === 's13_pov_grip') {
+    const u = ramp(frame, 1266, 1340);
+    const px = lerp(1.6, 2.0, u), pz = lerp(8.8, 5.6, u);
+    W.pov = { x: px, y: 0.42, z: pz, ry: -u * 0.25, steer: u * 0.48 };
+  } else if (S.id === 's14_sheriff_hit') {
+    const u = M.easeIn(ramp(frame, 1341, 1380));
+    W.sheriff = { x: lerp(2.0, 3.3, u), z: lerp(5.6, 2.2, u), ry: Math.PI - u * 0.42 };
+  } else if (S.id === 's15_furious' || S.id === 's16_chop_tree') {
+    W.sheriff = { x: 3.3, z: 2.4, ry: Math.PI - 0.42 };
+  } else if (S.id === 's19_fixed_back') {
+    const u = ramp(frame, 1751, 1886);
+    W.sheriff = { x: lerp(1.4, 1.9, u), z: lerp(14.5, 5.2, u), ry: Math.PI };
+  } else if (S.id === 's20_stump_aim') {
+    const u = ramp(frame, 1887, 1965);
+    W.pov = { x: lerp(1.8, 2.6, u), y: 0.42, z: lerp(7.6, 4.2, u), ry: -u * 0.32, steer: u * 0.55 };
+  } else if (S.id === 's21_stump_hit') {
+    const u = M.easeIn(ramp(frame, 1966, 1995));
+    W.sheriff = { x: lerp(2.5, 3.5, u), z: lerp(4.6, 1.6, u), ry: Math.PI - u * 0.35, rx: u > 0.9 ? -0.14 : 0 };
+  } else if (S.id === 's23_target_fix') {
+    W.showReticle = true;
+    W.reticleY = 2.4;
+    W.laserFrom = [0.6, 1.5, 9.5];
+  } else if (S.id === 's26_eye_lock') {
+    W.showReticle = true;
+    W.reticleY = 2.6;
+    W.laserFrom = [1.2, 1.6, 8.2];
+  } else if (S.id === 's27_pov_steer') {
+    const u = M.smooth(ramp(frame, 2606, 2745));
+    const px = lerp(1.5, 2.5, u), pz = lerp(9.2, 4.5, u);
+    W.pov = { x: px, y: 0.42, z: pz, ry: -u * 0.36, steer: u * 0.72 };
+    W.showReticle = true;
+    W.reticleY = 2.2;
+    W.laserFrom = [px, 1.25, pz - 0.5];
+  } else if (S.id === 's28_stump_end') {
+    W.showReticle = true;
+    W.reticleY = 0.55;
+    W.laserFrom = [2.4, 1.0, 4.5];
+  }
+
+  updateWorld(worldRefs, W, frame, camera);
+
+  // Hide all 2D characters cleanly by default per shot
+  [sheriff, towDriver, driver1, worker].forEach((c) => { c.group.visible = false; });
+
+  const mouth = hasVoice ? lipOpen : (Math.sin(frame * 0.7) > 0 ? 0.65 : 0.12);
+  let focusTarget = [zoneX + 3.5, 1.6, 0.0];
+  let cinf = 3.4;
+  let badges = null;
+
+  if (S.id === 's06_nail_arrow') {
+    worker.group.visible = true;
+    worker.update(camera, {
+      pos: [2.5, 0, 1.4], expr: 'focused', pose: 'holdTool', facing: 1,
+      eyeLook: [0.6, 0.3], blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.35, ...idle(frame, 4),
+    });
+    focusTarget = [3.6, 2.3, 0.5];
+  } else if (S.id === 's07_no_miss') {
+    focusTarget = [3.9, 2.75, 0.6];
+    badges = [{ text: 'ป้ายไฟกะพริบเตือน!', x: 0.5, y: 0.19, color: '#FFE047' }];
+  } else if (S.id === 's08_double_hit') {
+    focusTarget = [3.2, 1.2, 1.2];
+    badges = [{ text: 'ยอดชนพุ่ง 2 เท่า!!', x: 0.5, y: 0.19, color: '#FF3B30' }];
+  } else if (S.id === 's09_lawn_chair' || S.id === 's10_rich_tow') {
+    towDriver.group.visible = true;
+    const isRich = S.id === 's10_rich_tow';
+    towDriver.update(camera, {
+      pos: [-3.9, 0.12, 2.75], expr: isRich ? 'sparkle' : 'laugh', pose: isRich ? 'cheer' : 'laughHold', facing: 1,
+      clipBottom: 0.22, // sits cleanly at lawn chair height!
+      blink: blinkAt(frame, 2), mouthOpen: 0.55, phase: frame * 0.3, ...idle(frame, 2), ...talkBounce(frame, 0.6, 'laugh', 2),
+    });
+    focusTarget = [-4.2, 1.2, 2.6];
+    if (isRich) badges = [{ text: '💸 รวยเละ!!', x: 0.5, y: 0.19, color: '#4ADE80' }];
+  } else if (S.id === 's12_crawl_20') {
+    focusTarget = [W.sheriff.x, 1.0, W.sheriff.z];
+    badges = [{ text: 'ความเร็วแค่ 20 กม./ชม.', x: 0.5, y: 0.19, color: '#38BDF8' }];
+  } else if (S.id === 's13_pov_grip' || S.id === 's20_stump_aim' || S.id === 's27_pov_steer') {
+    focusTarget = [4.1, 1.2, 0.0];
+    cinf = 1.6; // keep steering wheel + road crisp!
+  } else if (S.id === 's15_furious') {
+    sheriff.group.visible = true;
+    sheriff.update(camera, {
+      pos: [1.8, 0, 1.4], expr: 'furious', pose: 'angry', facing: 1,
+      blink: 0, mouthOpen: 0.7, phase: frame * 0.4, ...idle(frame, 1), ...talkBounce(frame, 0.8, 'angry', 1),
+    });
+    focusTarget = [1.8, 1.4, 1.4];
+  } else if (S.id === 's16_chop_tree') {
+    sheriff.group.visible = true;
+    sheriff.update(camera, {
+      pos: [2.75, 0, 0.4], expr: 'fireEyes', pose: 'chop', facing: 1,
+      blink: 0, mouthOpen: 0.5, phase: frame * 0.45, ...idle(frame, 1), ...talkBounce(frame, 0.6, 'angry', 1),
+    });
+    focusTarget = [3.3, 1.3, 0.3];
+  } else if (S.id === 's18_tow_cry') {
+    towDriver.group.visible = true;
+    towDriver.update(camera, {
+      pos: [-4.2, 0, 2.5], expr: 'sweatBurst', pose: 'panic', facing: 1,
+      blink: 0, mouthOpen: 0.75, phase: frame * 0.4, ...idle(frame, 2), ...talkBounce(frame, 0.8, 'shock', 2),
+    });
+    focusTarget = [-4.2, 1.35, 2.5];
+    badges = [{ text: 'ธุรกิจล่มแล้ว!! 😭', x: 0.5, y: 0.19, color: '#FF3B30' }];
+  } else if (S.id === 's21_stump_hit') {
+    focusTarget = [3.8, 0.7, 0.2];
+    badges = [{ text: 'ชน "ตอไม้" เต็มๆ!!', x: 0.5, y: 0.19, color: '#FF3B30' }];
+  } else if (S.id === 's23_target_fix') {
+    focusTarget = [4.0, 2.2, 0.0];
+    badges = [{ text: '🎯 TARGET FIXATION', x: 0.5, y: 0.19, color: '#FF3B30' }];
+  } else if (S.id === 's25_lighthouse') {
+    focusTarget = [90.0, 4.8, -4.5];
+    cinf = 1.8;
+    badges = [{ text: 'เด่นเหมือนประภาคาร!', x: 0.5, y: 0.19, color: '#FFE047' }];
+  } else if (S.id === 's26_eye_lock') {
+    focusTarget = [4.0, 2.4, 0.2];
+    badges = [{ text: '👁️ สายตาล็อกเป้า!', x: 0.5, y: 0.19, color: '#FF3B30' }];
+  } else if (S.id === 's28_stump_end') {
+    focusTarget = [4.1, 0.5, 0.0];
+    cinf = 2.6;
+    badges = [{ text: '🎯 ล็อกเป้าแม้เหลือแค่ตอ!', x: 0.5, y: 0.19, color: '#FFE047' }];
+  }
+
+  // Crisp flash accents on crash impacts & reveals
+  const flashes = [145, 495, 795, 1380, 1645, 1995, 2126];
   let flash = 0;
   for (const ff of flashes) {
     if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.45);
@@ -412,8 +441,8 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   return {
     focusTarget,
     cinf,
-    inkStrength: 0.86,
-    inkRadius: 1.4,
+    inkStrength: 0.84,
+    inkRadius: 1.38,
     saturation: L.sat,
     gain: L.gain,
     lift: L.lift,
