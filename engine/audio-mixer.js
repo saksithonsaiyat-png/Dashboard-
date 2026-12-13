@@ -63,7 +63,7 @@ export function computeLipSync(voiceBuffer, totalFrames, fps = 30) {
   return curve;
 }
 
-function createNoiseBuffer(ctx, dur = 0.8, seed = 42) {
+function createNoiseBuffer(ctx, dur = 1.0, seed = 42) {
   const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const d = buf.getChannelData(0);
@@ -86,46 +86,77 @@ export function scheduleSfx(ctx, dest, sfxCue, noiseBuf) {
   out.connect(dest);
 
   if (type === 'whoosh') {
-    const dur = 0.32;
+    const dur = 0.28;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.4;
-    f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(2200, t + dur * 0.5);
-    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.5, t + 0.12); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(2400, t + dur * 0.5);
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.55, t + 0.1); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
     src.connect(f); f.connect(e); e.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  } else if (type === 'crash' || type === 'explode') {
+    const dur = type === 'explode' ? 0.95 : 0.48;
+    // Low sub punch
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(type === 'explode' ? 110 : 160, t);
+    o.frequency.exponentialRampToValueAtTime(28, t + dur * 0.6);
+    const oe = ctx.createGain(); oe.gain.setValueAtTime(0.85, t); oe.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.65);
+    o.connect(oe); oe.connect(out); o.start(t); o.stop(t + dur);
+    // Filtered noise smash
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(type === 'explode' ? 1800 : 3200, t);
+    f.frequency.exponentialRampToValueAtTime(180, t + dur);
+    const ne = ctx.createGain(); ne.gain.setValueAtTime(0.75, t); ne.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(ne); ne.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  } else if (type === 'dig' || type === 'chop') {
+    const dur = 0.18;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+    f.frequency.setValueAtTime(type === 'chop' ? 1200 : 650, t); f.Q.value = 1.6;
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.7, t); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(e); e.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  } else if (type === 'carRev') {
+    const dur = 0.55;
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(65, t); o.frequency.exponentialRampToValueAtTime(195, t + dur * 0.65); o.frequency.exponentialRampToValueAtTime(90, t + dur);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.35, t + 0.08); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(f); f.connect(e); e.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  } else if (type === 'alarm') {
+    for (let i = 0; i < 2; i++) {
+      const nt = t + i * 0.18;
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(880, nt);
+      const e = ctx.createGain(); e.gain.setValueAtTime(0.22, nt); e.gain.exponentialRampToValueAtTime(0.001, nt + 0.14);
+      o.connect(e); e.connect(out); o.start(nt); o.stop(nt + 0.15);
+    }
   } else if (type === 'ding' || type === 'cheer') {
     const notes = type === 'cheer' ? [523.25, 659.25, 783.99, 1046.5] : [1174.66];
     notes.forEach((hz, idx) => {
       const nt = t + idx * 0.06;
       const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(hz, nt);
-      const e = ctx.createGain(); e.gain.setValueAtTime(0.001, nt); e.gain.linearRampToValueAtTime(0.35, nt + 0.01); e.gain.exponentialRampToValueAtTime(0.001, nt + 0.45);
-      o.connect(e); e.connect(out); o.start(nt); o.stop(nt + 0.48);
+      const e = ctx.createGain(); e.gain.setValueAtTime(0.001, nt); e.gain.linearRampToValueAtTime(0.35, nt + 0.01); e.gain.exponentialRampToValueAtTime(0.001, nt + 0.42);
+      o.connect(e); e.connect(out); o.start(nt); o.stop(nt + 0.45);
     });
   } else if (type === 'powerdown' || type === 'sting') {
-    const dur = 0.58;
+    const dur = 0.55;
     const o = ctx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(type === 'sting' ? 220 : 480, t);
     o.frequency.exponentialRampToValueAtTime(type === 'sting' ? 146 : 62, t + dur);
-    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.38, t + 0.02); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.36, t + 0.02); e.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(e); e.connect(out); o.start(t); o.stop(t + dur + 0.02);
   } else {
-    // pop / sweat / clockTick / default
     const o = ctx.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(type === 'clockTick' ? 1900 : 320, t);
-    o.frequency.exponentialRampToValueAtTime(type === 'clockTick' ? 700 : 880, t + 0.04);
-    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.5, t + 0.008); e.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    o.frequency.setValueAtTime(type === 'tick' || type === 'clockTick' ? 1900 : 320, t);
+    o.frequency.exponentialRampToValueAtTime(type === 'tick' || type === 'clockTick' ? 700 : 880, t + 0.04);
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.001, t); e.gain.linearRampToValueAtTime(0.48, t + 0.008); e.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
     o.connect(e); e.connect(out); o.start(t); o.stop(t + 0.11);
   }
 }
 
-/**
- * Fast 4-bar BGM loop generator: renders only ~9 seconds once, then tiles across any length in < 50ms!
- */
 async function renderBgmLoop(bgmConfig) {
-  const bpm = bgmConfig?.bpm ?? 108;
+  const bpm = bgmConfig?.bpm ?? 112;
   const stepSec = 60 / bpm / 2;
-  const loopSteps = 32; // 4 bars
-  const loopDur = loopSteps * stepSec;
-  const loopSamples = Math.ceil(loopDur * SAMPLE_RATE);
+  const loopSteps = 32;
+  const loopSamples = Math.ceil(loopSteps * stepSec * SAMPLE_RATE);
 
   const ctx = new OfflineAudioContext(2, loopSamples, SAMPLE_RATE);
   const chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]];
@@ -164,19 +195,16 @@ export async function mixOfflineAudio(voiceBuffer, duration, cues = {}, enableBg
   const safeDur = Math.max(0.1, duration || 1);
   const totalSamples = Math.ceil(safeDur * SAMPLE_RATE);
   const sfxList = Array.isArray(cues) ? cues : Array.isArray(cues?.sfx) ? cues.sfx : [];
-  const bgmCfg = !Array.isArray(cues) && cues?.bgm ? cues.bgm : { enabled: true, bpm: 108 };
+  const bgmCfg = !Array.isArray(cues) && cues?.bgm ? cues.bgm : { enabled: true, bpm: 112 };
 
-  // 1. Render tiny 4-bar BGM loop once (instant, low RAM)
   const loopBuf = bgmCfg.enabled !== false ? await renderBgmLoop(bgmCfg) : null;
-
-  // 2. Single-pass OfflineAudioContext mixing voice + looped BGM + sparse SFX
   const ctx = new OfflineAudioContext(2, totalSamples, SAMPLE_RATE);
 
   let bedGainVal = 0.22;
   if (voiceBuffer && loopBuf) {
     const { gatedRms: vRms } = measureGatedRmsAndPeak(voiceBuffer, 0.012);
     const { gatedRms: bRms } = measureGatedRmsAndPeak(loopBuf, 0.004);
-    bedGainVal = bRms > 1e-5 ? Math.min(0.45, (vRms * 0.42) / bRms) : 0.18;
+    bedGainVal = bRms > 1e-5 ? Math.min(0.45, (vRms * 0.40) / bRms) : 0.18;
   }
 
   if (voiceBuffer) {
@@ -202,9 +230,9 @@ export async function mixOfflineAudio(voiceBuffer, duration, cues = {}, enableBg
   }
 
   if (sfxList.length > 0) {
-    const noiseBuf = createNoiseBuffer(ctx, 0.8, 2026);
+    const noiseBuf = createNoiseBuffer(ctx, 1.0, 2026);
     const sfxBus = ctx.createGain();
-    sfxBus.gain.value = Math.min(0.65, bedGainVal * 1.4);
+    sfxBus.gain.value = Math.min(0.75, bedGainVal * 1.6);
     sfxBus.connect(ctx.destination);
     for (const cue of sfxList) {
       if ((cue.time ?? 0) < safeDur) scheduleSfx(ctx, sfxBus, cue, noiseBuf);
