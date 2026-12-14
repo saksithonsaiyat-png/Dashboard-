@@ -1,5 +1,5 @@
-// Synced V8 Ricks-Style Short: "Target Fixation — The Lone Tree" (Final Export Ready)
-// Exact Audio Duration: 95.00s (1:35.00) -> 2,850 frames @ 30 fps
+// Synced V8 Ricks-Style Short: "ตัวขาวทำไมปิ๊ดำ" (Peach & Girlfriend)
+// Exact Audio Duration: 87.18s (1:27.18) -> 2,615 frames @ 30 fps | 24 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
@@ -8,232 +8,216 @@ import { buildWorld, updateWorld } from './world.js';
 
 const DEG = Math.PI / 180;
 
-export const title = 'ทำไมรถถึงหักพวงมาลัยพุ่งชน "ต้นไม้ต้นเดียว" ริมถนน?!';
-export const slug = 'target-fixation-lone-tree-v8';
+export const title = 'ตัวขาว ทำไมปิ๊ดำ?! (พีช vs แฟนสาว)';
+export const slug = 'peach-skincare-myth-v8';
 export const fps = 30;
-export const durationSec = 95.00;
-export const totalFrames = 2850;
-export const background = '#1d6ed6';
+export const durationSec = 87.18;
+export const totalFrames = 2615;
+export const background = '#fef3e2';
 
+// 24 Fast-Paced Shots synced cleanly to the 45 exact audio pauses
 export const shots = [
-  { id: 's01_hook_tree',  name: '01: ต้นไม้ต้นเดียวริมถนน',       start: 0,    end: 99,   light: 'brightPlains' },
-  { id: 's02_hook_crash', name: '02: รถหักพวงมาลัยพุ่งชน!',       start: 100,  end: 183,  light: 'brightPlains' },
-  { id: 's03_long_road',  name: '03: ถนนตรงแหน่วสุดลูกหูลูกตา',    start: 184,  end: 291,  light: 'brightPlains' },
-  { id: 's04_empty_only', name: '04: รอบข้างไม่มีอะไรเลย',        start: 292,  end: 402,  light: 'brightPlains' },
-  { id: 's05_weekly_hit', name: '05: ทุกอาทิตย์มีคนขับมาเสย!',     start: 403,  end: 525,  light: 'brightPlains' },
-  { id: 's06_nail_arrow', name: '06: ตอกป้ายลูกศรไฟกะพริบยักษ์',   start: 526,  end: 677,  light: 'brightPlains' },
-  { id: 's07_no_miss',    name: '07: จะได้ไม่มีใครพลาดอีก',       start: 678,  end: 766,  light: 'brightPlains' },
-  { id: 's08_double_hit', name: '08: ยอดรถชนพุ่งขึ้น 2 เท่า!',     start: 767,  end: 850,  light: 'goldenDrama' },
-  { id: 's09_lawn_chair', name: '09: รถลากกางเก้าอี้ผ้าใบเฝ้า',     start: 851,  end: 963,  light: 'brightPlains' },
-  { id: 's10_rich_tow',   name: '10: ทำเงินได้เยอะที่สุดในชีวิต',   start: 964,  end: 1056, light: 'goldenDrama' },
-  { id: 's11_sheriff_go', name: '11: นายอำเภอทนไม่ไหว!',         start: 1057, end: 1173, light: 'brightPlains' },
-  { id: 's12_crawl_20',   name: '12: ค่อยๆ คลานมา 20 กม./ชม.',   start: 1174, end: 1265, light: 'brightPlains' },
-  { id: 's13_pov_grip',   name: '13: POV สองมือจับพวงมาลัยแน่น',  start: 1266, end: 1340, light: 'brightPlains' },
-  { id: 's14_sheriff_hit',name: '14: เสยกลางลำต้นดังโครม!',       start: 1341, end: 1425, light: 'goldenDrama' },
-  { id: 's15_furious',    name: '15: นายอำเภอเดือดจัด!',         start: 1426, end: 1495, light: 'goldenDrama' },
-  { id: 's16_chop_tree',  name: '16: คว้าขวานจามต้นไม้!',         start: 1496, end: 1599, light: 'goldenDrama' },
-  { id: 's17_tree_falls', name: '17: ต้นไม้โค่นล้มทั้งต้น!',       start: 1600, end: 1680, light: 'goldenDrama' },
-  { id: 's18_tow_cry',    name: '18: รถลากมองธุรกิจล้มครืน',      start: 1681, end: 1750, light: 'brightPlains' },
-  { id: 's19_fixed_back', name: '19: ซ่อมรถเสร็จขับชมวิวสบายใจ',  start: 1751, end: 1886, light: 'brightPlains' },
-  { id: 's20_stump_aim',  name: '20: แล้วแกก็พุ่งไปเสย...',        start: 1887, end: 1965, light: 'brightPlains' },
-  { id: 's21_stump_hit',  name: '21: ตอไม้ที่เหลืออยู่เต็มๆ!',      start: 1966, end: 2036, light: 'goldenDrama' },
-  { id: 's22_why_happen', name: '22: ทำไมถึงเกิดซ้ำแล้วซ้ำเล่า?',   start: 2037, end: 2125, light: 'twilightMind' },
-  { id: 's23_target_fix', name: '23: ปรากฏการณ์ Target Fixation', start: 2126, end: 2296, light: 'twilightMind' },
-  { id: 's24_empty_km',   name: '24: ขับผ่านถนนว่างเปล่าเป็นกิโล',  start: 2297, end: 2372, light: 'twilightMind' },
-  { id: 's25_lighthouse', name: '25: เด่นเด้งเหมือนประภาคาร!',     start: 2373, end: 2455, light: 'lighthouseDark' },
-  { id: 's26_eye_lock',   name: '26: สายตาจ้องเขม็งไม่ละสายตา',   start: 2456, end: 2605, light: 'twilightMind' },
-  { id: 's27_pov_steer',  name: '27: มือค่อยๆ หมุนพวงมาลัยเข้าหา', start: 2606, end: 2745, light: 'twilightMind' },
-  { id: 's28_stump_end',  name: '28: ต่อให้เหลือแค่ตอไม้ก็ตาม!',    start: 2746, end: 2849, light: 'twilightMind' },
+  { id: 's01_title_hook',   name: '01: ตัวขาว ทำไมปิ๊ดำ?!',          start: 0,    end: 72,   light: 'cozyRoom' },
+  { id: 's02_peach_intro',  name: '02: พีชผู้ชายผิวเข้ม',             start: 73,   end: 135,  light: 'cozyRoom' },
+  { id: 's03_gf_glow',      name: '03: แฟนสาวขาวแทบสะท้อนแสง!',     start: 136,  end: 258,  light: 'radiantRoom' },
+  { id: 's04_wonder_why',   name: '04: พีชเกิดข้อสงสัยขึ้นมา',        start: 259,  end: 344,  light: 'cozyRoom' },
+  { id: 's05_contrast_q',   name: '05: ทำไมสีเข้มกว่าส่วนอื่น?',      start: 345,  end: 489,  light: 'cozyRoom' },
+  { id: 's06_rush_shop',    name: '06: ด้วยความรักและความหวังดี',     start: 490,  end: 557,  light: 'cozyRoom' },
+  { id: 's07_buy_lotions',  name: '07: บุกร้านเหมาโลชั่นเต็มถุง!',     start: 558,  end: 660,  light: 'brightStore' },
+  { id: 's08_dream_white',  name: '08: หวังให้แฟนขาวทั้งตัว',         start: 661,  end: 725,  light: 'brightStore' },
+  { id: 's09_give_bag',     name: '09: กลับบ้านยื่นถุงครีมให้แฟน',     start: 726,  end: 839,  light: 'cozyRoom' },
+  { id: 's10_peach_line',   name: '10: ที่รัก ผมซื้อครีมมาให้!',       start: 840,  end: 989,  light: 'cozyRoom' },
+  { id: 's11_eye_roll',     name: '11: แฟนสาวมองบน "คุณคะ..."',       start: 990,  end: 1094, light: 'cozyRoom' },
+  { id: 's12_gf_natural',   name: '12: เป็นเรื่องธรรมชาติ!',          start: 1095, end: 1296, light: 'cozyRoom' },
+  { id: 's13_cut_dna',      name: '13: Cutaway 1 พันธุกรรม (DNA)',   start: 1297, end: 1345, light: 'cutawayDark' },
+  { id: 's14_cut_hormone',  name: '14: Cutaway 2 ฮอร์โมน',           start: 1346, end: 1378, light: 'cutawayDark' },
+  { id: 's15_cut_friction', name: '15: Cutaway 3 การเสียดสี',         start: 1379, end: 1483, light: 'cutawayDark' },
+  { id: 's16_care_water',   name: '16: ดูแลถูกวิธี: น้ำสะอาด/อ่อนโยน', start: 1484, end: 1633, light: 'cleanCare' },
+  { id: 's17_dont_scrub',   name: '17: ห้ามขัด! ห้ามสวนล้าง!',        start: 1634, end: 1720, light: 'cleanCare' },
+  { id: 's18_dont_bleach',  name: '18: เลี่ยงครีมฟอกสี/น้ำหอม',       start: 1721, end: 1852, light: 'cleanCare' },
+  { id: 's19_see_doctor',   name: '19: อาการผิดปกติ → ปรึกษาแพทย์',   start: 1853, end: 2092, light: 'cleanCare' },
+  { id: 's20_peach_nod',    name: '20: พีชพยักหน้าอย่างเข้าใจ',       start: 2093, end: 2204, light: 'cozyRoom' },
+  { id: 's21_peach_ask',    name: '21: ไม่ต้องซื้อครีมแล้วใช่ไหม?',    start: 2205, end: 2293, light: 'cozyRoom' },
+  { id: 's22_gf_yes',       name: '22: แฟนสาวตอบ "ใช่ค่ะ"',           start: 2294, end: 2374, light: 'cozyRoom' },
+  { id: 's23_peach_grin',   name: '23: งั้นเอาเงินไปซื้อครีมทาเอง!',   start: 2375, end: 2555, light: 'cozyRoom' },
+  { id: 's24_finale_glow',  name: '24: เผื่อจะขาวทันแฟนซะที!',        start: 2556, end: 2614, light: 'radiantRoom' },
 ];
 
+// Kinetic Word-by-Word Thai Subtitles synced precisely to the 87.18s audio waveform
 export const subtitles = [
-  { start: 0,    end: 99,   words: ['ปลูกต้นไม้ไว้', 'แค่[y]ต้นเดียว[/y]', 'ริมถนนโล่งๆ...'] },
-  { start: 100,  end: 183,  words: ['รถจะหักพวงมาลัย', '[r]พุ่งชนมันเอง![/r]'] },
-  { start: 184,  end: 291,  words: ['ถนนเส้นนี้[y]ตรงแหน่ว[/y]', 'ไกลสุดลูกหูลูกตา'] },
-  { start: 292,  end: 402,  words: ['รอบข้างไม่มีอะไรเลย', 'นอกจาก[y]ต้นไม้นี้ต้นเดียว[/y]'] },
-  { start: 403,  end: 525,  words: ['แต่ไม่รู้ทำไม...', 'ทุกอาทิตย์ต้องมีคน', '[r]ขับมาเสยมันจนได้![/r]'] },
-  { start: 526,  end: 677,  words: ['ทางเมืองเลยแก้ด้วย', 'ตอกป้าย[y]ลูกศรไฟกะพริบ[/y]', 'อันเบ้อเริ่มติดต้นไม้'] },
-  { start: 678,  end: 766,  words: ['จะได้ไม่มีใครพลาดอีก', 'แต่ผลลัพธ์คือ...'] },
-  { start: 767,  end: 850,  words: ['ยอดรถชนดันพุ่ง', 'ขึ้นเป็น [r]2 เท่า![/r]'] },
-  { start: 851,  end: 963,  words: ['คนขับรถลากถึงกับ', 'กาง[y]เก้าอี้ผ้าใบ[/y]', 'มานั่งเฝ้าข้างทาง!'] },
-  { start: 964,  end: 1056, words: ['กลายเป็นช่วงที่เขา', '[g]ทำเงินได้เยอะที่สุดในชีวิต![/g]'] },
-  { start: 1057, end: 1173, words: ['จน[y]นายอำเภอ[/y]ทนไม่ไหว', 'ต้องขับรถออกมาดูเองกับตา'] },
-  { start: 1174, end: 1265, words: ['แกค่อยๆ คลานมา', 'แค่ [y]20 กม./ชม.[/y]'] },
-  { start: 1266, end: 1340, words: ['สองมือจับพวงมาลัย', '[y]แน่นเปรี๊ยะ![/y]'], y: 0.63 },
-  { start: 1341, end: 1425, words: ['แล้วก็เสยเข้า', 'กลางลำต้น[r]ดังโครม![/r]'] },
-  { start: 1426, end: 1495, words: ['นายอำเภอ[r]เดือดจัด![/r]'] },
-  { start: 1496, end: 1599, words: ['ปีนลงจากรถ', 'คว้าขวานท้ายรถลาก', 'มา[r]จามต้นไม้โค่นทั้งต้น![/r]'] },
-  { start: 1600, end: 1750, words: ['ท่ามกลางสายตารถลาก', 'ที่มองธุรกิจตัวเอง', '[r]ล้มครืนไปต่อหน้า![/r]'] },
-  { start: 1751, end: 1886, words: ['ซ่อมรถเสร็จ...', 'นายอำเภอขับกลับมา', 'ชมวิวถนนโล่งๆ สบายใจ'] },
-  { start: 1887, end: 1955, words: ['แล้วแกก็พุ่งไปเสย', 'เข้ากับ...'], y: 0.63 },
-  { start: 1956, end: 2036, words: ['[r]"ตอไม้"[/r]', 'ที่เหลืออยู่เต็มๆ!'] },
-  { start: 2037, end: 2125, words: ['ทำไมเรื่องบ้าๆ แบบนี้', 'ถึงเกิด[y]ซ้ำแล้วซ้ำเล่า?[/y]'] },
-  { start: 2126, end: 2296, words: ['คำตอบคือปรากฏการณ์', '[y]Target Fixation[/y]', 'อาการ[r]สายตาล็อกเป้า![/r]'] },
-  { start: 2297, end: 2372, words: ['หลังขับผ่านถนน', 'ว่างเปล่ามาเป็นกิโล'] },
-  { start: 2373, end: 2455, words: ['เจ้าต้นไม้นี้เด่นเด้ง', 'ออกมาเหมือน[y]ประภาคาร![/y]'] },
-  { start: 2456, end: 2605, words: ['ยิ่งมีลูกศรไฟกะพริบชี้เป้า', 'สายตาคนขับยิ่ง[r]จ้องเขม็ง[/r]', 'ไม่ยอมละสายตา!'] },
-  { start: 2606, end: 2790, words: ['จังหวะที่ตาจ้องนานๆ', 'มือจะค่อยๆ [y]หมุนพวงมาลัย[/y]', 'เลี้ยวเข้าหาโดยไม่รู้ตัว!'], y: 0.63 },
-  { start: 2791, end: 2849, words: ['ต่อให้มันจะเหลือแค่', '[r]"ตอไม้"[/r] ก็ตาม!'] },
+  { start: 0,    end: 72,   words: ['[y]ตัวขาว[/y]', 'ทำไม[r]ปิ๊ดำ?[/r]'] },
+  { start: 73,   end: 135,  words: ['พีชเป็นผู้ชาย', '[y]ผิวเข้ม[/y]'] },
+  { start: 136,  end: 204,  words: ['ที่มีแฟนสาว', 'ผิว[y]ขาวมาก![/y]'] },
+  { start: 205,  end: 258,  words: ['ขาวจนแทบจะ', '[y]สะท้อนแสง![/y]'] },
+  { start: 259,  end: 344,  words: ['แต่วันนึง พีชกลับ', 'เกิดข้อสงสัยว่า...'] },
+  { start: 345,  end: 411,  words: ['ทำไมผิวแฟน', '[y]ขาวทั้งตัว[/y]'] },
+  { start: 412,  end: 489,  words: ['แต่ปิ๊กลับมีสี', '[r]เข้มกว่าส่วนอื่น?[/r]'] },
+  { start: 490,  end: 557,  words: ['ด้วยความรัก', 'และความหวังดี...'] },
+  { start: 558,  end: 660,  words: ['พีชรีบออกไปซื้อ', '[y]โลชั่นและครีมบำรุง[/y]', 'มาเต็มถุง!'] },
+  { start: 661,  end: 725,  words: ['หวังจะทำให้แฟน', '[y]ขาวไปทั้งตัว![/y]'] },
+  { start: 726,  end: 839,  words: ['พอกลับถึงบ้าน', 'เขายื่นถุงครีมให้แฟน', 'แล้วพูดว่า...'] },
+  { start: 840,  end: 908,  words: ['"ที่รัก ผมซื้อครีมมาให้"'] },
+  { start: 909,  end: 989,  words: ['"ใช้แล้วปิ๊จะได้', '[y]ขาวเหมือนผิวเลยนะ!"[/y]'] },
+  { start: 990,  end: 1094, words: ['แฟนสาวถึงกับ[r]มองบน[/r]', 'แล้วตอบว่า "คุณคะ..."'] },
+  { start: 1095, end: 1180, words: ['"ปิ๊ไม่จำเป็นต้องขาว', 'เหมือนผิวส่วนอื่นสักหน่อย"'] },
+  { start: 1181, end: 1296, words: ['"สีผิวบริเวณปิ๊ที่เข้มกว่า', 'เป็น[g]เรื่องธรรมชาติ![/g]"'] },
+  { start: 1297, end: 1345, words: ['เกิดได้จาก', '[y]พันธุกรรม[/y]'] },
+  { start: 1346, end: 1378, words: ['[y]ฮอร์โมน[/y]'] },
+  { start: 1379, end: 1406, words: ['และ[y]การเสียดสี[/y]'] },
+  { start: 1407, end: 1483, words: ['ไม่ได้แปลว่า[r]สกปรก[/r]', 'หรือผิดปกติเสมอไป'] },
+  { start: 1484, end: 1633, words: ['ดูแลให้ถูกวิธี', 'ล้างเฉพาะภายนอก', 'ด้วย[g]น้ำสะอาด / อ่อนโยน[/g]'] },
+  { start: 1634, end: 1666, words: ['[r]ไม่ต้องขัด![/r]'] },
+  { start: 1667, end: 1725, words: ['[r]ไม่ต้องสวนล้าง![/r]'] },
+  { start: 1726, end: 1852, words: ['เลี่ยง[r]ครีมฟอกสี น้ำหอม[/r]', 'หรือโลชั่นทั่วไปบริเวณนั้น'] },
+  { start: 1853, end: 1984, words: ['แต่ถ้ามีอาการ', '[r]คัน แสบ เจ็บ[/r]', 'มีกลิ่นผิดปกติ'] },
+  { start: 1985, end: 2092, words: ['หรือสีเปลี่ยนเร็ว', 'ควร[g]ปรึกษาแพทย์[/g]นะคะ'] },
+  { start: 2093, end: 2204, words: ['พีชฟังจบก็พยักหน้า', 'อย่างเข้าใจ ก่อนถามว่า...'] },
+  { start: 2205, end: 2293, words: ['"อ๋อ... งั้นผมไม่ต้อง', 'ซื้อครีมแล้วใช่ไหม?"'] },
+  { start: 2294, end: 2374, words: ['แฟนสาวตอบทันทีว่า', '[y]"ใช่ค่ะ"[/y]'] },
+  { start: 2375, end: 2468, words: ['พีชยิ้มกว้างแล้วพูดว่า', '[g]"งั้นดีเลย!"[/g]'] },
+  { start: 2469, end: 2555, words: ['"เงินที่เหลือ ผมเอาไปซื้อ', '[y]ครีมทาผิวตัวเอง[/y]ดีกว่า"'] },
+  { start: 2556, end: 2614, words: ['"เผื่อจะได้[y]ขาวทันแฟน[/y]ซะที!"'] },
 ];
 
 export const audioCues = {
-  bgm: { enabled: true, bpm: 116, mood: 'playful', vol: 0.28 },
+  bgm: { enabled: true, bpm: 114, mood: 'playful', vol: 0.26 },
   sfx: [
-    { time: 3.4,  type: 'carRev',  gain: 0.65 },
-    { time: 5.05, type: 'crash',   gain: 0.90 },
-    { time: 16.5, type: 'crash',   gain: 0.85 },
-    { time: 19.5, type: 'chop',    gain: 0.75 },
-    { time: 20.4, type: 'ding',    gain: 0.70 },
-    { time: 26.5, type: 'explode', gain: 0.90 },
-    { time: 32.2, type: 'cheer',   gain: 0.80 },
-    { time: 39.2, type: 'carRev',  gain: 0.60 },
-    { time: 46.0, type: 'crash',   gain: 0.95 },
-    { time: 48.0, type: 'sting',   gain: 0.85 },
-    { time: 50.3, type: 'chop',    gain: 0.85 },
-    { time: 51.5, type: 'chop',    gain: 0.85 },
-    { time: 52.5, type: 'chop',    gain: 0.90 },
-    { time: 54.8, type: 'crash',   gain: 0.85 },
-    { time: 66.5, type: 'crash',   gain: 0.95 },
-    { time: 71.0, type: 'whoosh',  gain: 0.75 },
-    { time: 79.1, type: 'ding',    gain: 0.80 },
-    { time: 82.0, type: 'alarm',   gain: 0.70 },
-    { time: 89.2, type: 'whoosh',  gain: 0.75 },
-    { time: 93.2, type: 'sting',   gain: 0.85 },
+    { time: 0.2,  type: 'pop',    gain: 0.70 },
+    { time: 6.8,  type: 'ding',   gain: 0.85 },
+    { time: 11.5, type: 'pop',    gain: 0.65 },
+    { time: 18.6, type: 'whoosh', gain: 0.75 },
+    { time: 24.3, type: 'whoosh', gain: 0.70 },
+    { time: 28.1, type: 'ding',   gain: 0.70 },
+    { time: 33.1, type: 'sting',  gain: 0.85 },
+    { time: 43.3, type: 'pop',    gain: 0.75 },
+    { time: 44.9, type: 'pop',    gain: 0.75 },
+    { time: 45.7, type: 'pop',    gain: 0.75 },
+    { time: 49.6, type: 'ding',   gain: 0.75 },
+    { time: 54.6, type: 'alarm',  gain: 0.70 },
+    { time: 57.6, type: 'alarm',  gain: 0.70 },
+    { time: 62.0, type: 'ding',   gain: 0.70 },
+    { time: 70.0, type: 'whoosh', gain: 0.65 },
+    { time: 78.2, type: 'pop',    gain: 0.75 },
+    { time: 80.5, type: 'cheer',  gain: 0.85 },
+    { time: 85.3, type: 'ding',   gain: 0.90 },
   ],
 };
 
 const LIGHTS = {
-  brightPlains: {
-    sky: '#5ca4f0', ground: '#24331d', hemi: 0.34, sun: '#ffe3a3', sunI: 3.15, fillI: 0.72,
-    top: '#0a3a9c', mid: '#1f70d8', hor: '#76bcf0', fog: '#72b6eb',
-    cloudTop: '#fffdf5', cloudBot: '#6c9cd4',
-    sat: 1.24, gain: 1.08, lift: 0.001, vig: 0.20,
-    bloom: 0.22, ao: 0.85, contrast: 1.05, warmTint: '#fff4d6', coolTint: '#cde0ff', shadowTint: '#232e4f', sunSize: 1.15,
+  cozyRoom: {
+    sky: '#fff4e0', ground: '#6b5344', hemi: 0.54, sun: '#ffefd1', sunI: 2.35, fillI: 0.72,
+    sat: 1.20, gain: 1.08, lift: 0.002, vig: 0.18,
+    bloom: 0.24, ao: 0.82, contrast: 1.04, warmTint: '#fff5e0', coolTint: '#dce8ff', shadowTint: '#362d47',
   },
-  goldenDrama: {
-    sky: '#ffae5c', ground: '#2b2019', hemi: 0.28, sun: '#ffaa3b', sunI: 3.35, fillI: 0.58,
-    top: '#183078', mid: '#c45e3d', hor: '#ffa64d', fog: '#e39652',
-    cloudTop: '#ffe3b3', cloudBot: '#6b4768',
-    sat: 1.28, gain: 1.10, lift: 0.001, vig: 0.26,
-    bloom: 0.36, ao: 0.90, contrast: 1.07, warmTint: '#ffe1a8', coolTint: '#c8ccff', shadowTint: '#261f42', sunSize: 1.45,
+  radiantRoom: {
+    sky: '#ffffff', ground: '#786254', hemi: 0.62, sun: '#fff8db', sunI: 2.75, fillI: 0.85,
+    sat: 1.24, gain: 1.12, lift: 0.003, vig: 0.16,
+    bloom: 0.56, ao: 0.78, contrast: 1.05, warmTint: '#fff9e6', coolTint: '#e3efff', shadowTint: '#332b45',
   },
-  twilightMind: {
-    sky: '#38bdf8', ground: '#0f172a', hemi: 0.30, sun: '#fde047', sunI: 2.05, fillI: 0.52,
-    top: '#050c24', mid: '#122859', hor: '#274d8a', fog: '#1b3563',
-    cloudTop: '#5b84c4', cloudBot: '#132040',
-    sat: 1.30, gain: 1.12, lift: 0.001, vig: 0.34,
-    bloom: 0.42, ao: 0.90, contrast: 1.07, warmTint: '#ffecb8', coolTint: '#a5ccff', shadowTint: '#111836', sunSize: 0.0,
+  brightStore: {
+    sky: '#f8fafc', ground: '#64748b', hemi: 0.66, sun: '#ffffff', sunI: 2.25, fillI: 0.85,
+    sat: 1.24, gain: 1.08, lift: 0.003, vig: 0.16,
+    bloom: 0.30, ao: 0.80, contrast: 1.04, warmTint: '#fff8f0', coolTint: '#e0eeff', shadowTint: '#303654',
   },
-  lighthouseDark: {
-    sky: '#3b5998', ground: '#0d1426', hemi: 0.36, sun: '#ffe57f', sunI: 1.85, fillI: 0.55,
-    top: '#04091a', mid: '#0e1f47', hor: '#1e3a73', fog: '#14264d',
-    cloudTop: '#4f73b8', cloudBot: '#111e3b',
-    sat: 1.30, gain: 1.14, lift: 0.002, vig: 0.36,
-    bloom: 0.48, ao: 0.88, contrast: 1.07, warmTint: '#ffe8a3', coolTint: '#a3c2ff', shadowTint: '#111936', sunSize: 0.0,
+  cutawayDark: {
+    sky: '#38bdf8', ground: '#0f172a', hemi: 0.42, sun: '#fef08a', sunI: 2.20, fillI: 0.55,
+    sat: 1.32, gain: 1.14, lift: 0.002, vig: 0.34,
+    bloom: 0.52, ao: 0.88, contrast: 1.07, warmTint: '#ffefc4', coolTint: '#a8ccff', shadowTint: '#111836',
+  },
+  cleanCare: {
+    sky: '#e0f2fe', ground: '#64748b', hemi: 0.68, sun: '#ffffff', sunI: 2.15, fillI: 0.85,
+    sat: 1.24, gain: 1.06, lift: 0.002, vig: 0.18,
+    bloom: 0.34, ao: 0.82, contrast: 1.05, warmTint: '#fffdf5', coolTint: '#dceeff', shadowTint: '#2a3754',
   },
 };
 
+// 24 Dynamic Camera Shots (well-framed for 9:16 Safe Area!)
 const CAM_KEYS = [
-  // 01: Hook lone tree
-  { f: 0,    pos: [-1.5, 2.2, 11.5],    look: [3.6, 2.2, 0.0],     fov: 40 },
-  { f: 99,   pos: [0.5, 1.8, 7.8],      look: [3.8, 2.0, 0.0],     fov: 38 },
-  // 02: Hook sedan swerves front-first into tree!
-  { f: 100,  pos: [-2.2, 2.1, 12.2],    look: [2.2, 1.1, 5.2],     fov: 42, cut: true },
-  { f: 183,  pos: [-0.8, 1.7, 8.6],     look: [3.1, 1.1, 1.8],     fov: 38, roll: -2.0 * DEG },
-  // 03: Endless dead-straight road drone view
-  { f: 184,  pos: [0.0, 9.0, 26.0],     look: [0.0, 1.5, -14.0],   fov: 44, cut: true },
-  { f: 291,  pos: [0.0, 6.2, 18.0],     look: [1.5, 1.6, -4.0],    fov: 42 },
-  // 04: Nothing around except this ONE tree
-  { f: 292,  pos: [-4.5, 2.1, 6.8],     look: [4.1, 2.4, 0.0],     fov: 38, cut: true },
-  { f: 402,  pos: [-2.0, 1.9, 6.0],     look: [4.1, 2.3, 0.0],     fov: 36 },
-  // 05: Weekly crash — sedan front-first into tree
-  { f: 403,  pos: [6.8, 2.2, 12.2],     look: [2.2, 1.1, 6.5],     fov: 42, cut: true },
-  { f: 525,  pos: [6.0, 1.7, 7.2],      look: [3.2, 1.1, 1.8],     fov: 38 },
-  // 06: Worker right beside trunk + full Flashing Arrow centered cleanly!
-  { f: 526,  pos: [2.3, 2.0, 9.2],      look: [3.7, 1.95, 0.5],    fov: 38, cut: true },
-  { f: 677,  pos: [2.8, 2.1, 8.2],      look: [3.8, 2.05, 0.5],    fov: 36 },
-  // 07: Full Flashing Arrow sign
-  { f: 678,  pos: [3.9, 2.65, 7.6],     look: [3.9, 2.65, 0.6],    fov: 36, cut: true },
-  { f: 766,  pos: [3.9, 2.65, 6.4],     look: [3.9, 2.65, 0.6],    fov: 34 },
-  // 08: Crashes DOUBLE!
-  { f: 767,  pos: [-1.5, 2.2, 8.4],     look: [3.2, 1.2, 1.0],     fov: 40, cut: true },
-  { f: 850,  pos: [0.2, 1.8, 6.2],      look: [3.2, 1.3, 1.0],     fov: 38, roll: 2.2 * DEG },
-  // 09: Tow truck driver on lawn chair
-  { f: 851,  pos: [-1.0, 1.75, 7.6],    look: [-4.6, 1.15, 2.2],   fov: 38, cut: true },
-  { f: 963,  pos: [-1.6, 1.65, 6.6],    look: [-4.5, 1.15, 2.2],   fov: 36 },
-  // 10: Cash flying around Tow Driver
-  { f: 964,  pos: [-1.6, 1.55, 6.2],    look: [-4.3, 1.25, 2.4],   fov: 36, cut: true },
-  { f: 1056, pos: [-2.0, 1.65, 6.6],    look: [-4.3, 1.25, 2.4],   fov: 38 },
-  // 11: Front-Left 3/4 view of Sheriff Cruiser approaching!
-  { f: 1057, pos: [-2.6, 1.85, 8.8],    look: [1.4, 1.0, 16.5],    fov: 40, cut: true },
-  { f: 1173, pos: [-2.4, 1.70, 5.8],    look: [1.6, 1.0, 12.2],    fov: 38 },
-  // 12: Front-Left 3/4 crawl at 20 km/h
-  { f: 1174, pos: [-2.4, 1.55, 4.6],    look: [1.6, 0.95, 11.0],   fov: 38, cut: true },
-  { f: 1265, pos: [-2.2, 1.45, 0.4],    look: [1.8, 0.95, 6.4],    fov: 38 },
-  // 13: POV Inside Sheriff Car
-  { f: 1266, pos: [1.5, 1.35, 10.5],    look: [2.8, 1.35, 0.0],    fov: 46, cut: true },
-  { f: 1340, pos: [2.1, 1.35, 6.2],     look: [3.8, 1.35, 0.0],    fov: 46 },
-  // 14: Sheriff SLAMS right into trunk!
-  { f: 1341, pos: [-0.4, 1.75, 7.6],    look: [3.2, 1.15, 1.2],    fov: 40, cut: true },
-  { f: 1425, pos: [0.6, 1.55, 5.8],     look: [3.4, 1.15, 1.2],    fov: 38, roll: -2.2 * DEG },
-  // 15: Furious Sheriff close-up
-  { f: 1426, pos: [-0.2, 1.45, 4.9],    look: [1.8, 1.08, 1.4],    fov: 34, cut: true },
-  { f: 1495, pos: [0.3, 1.42, 4.3],     look: [1.8, 1.08, 1.4],    fov: 32 },
-  // 16: Sheriff standing right next to trunk chopping into wood!
-  { f: 1496, pos: [1.2, 1.70, 6.4],     look: [3.65, 1.40, 0.3],   fov: 38, cut: true },
-  { f: 1599, pos: [1.7, 1.62, 5.6],     look: [3.70, 1.35, 0.3],   fov: 36 },
-  // 17: Tree topples down crashing to the grass!
-  { f: 1600, pos: [1.5, 2.2, 9.8],      look: [5.2, 2.2, 0.0],     fov: 42, cut: true },
-  { f: 1680, pos: [2.5, 1.8, 9.0],      look: [6.4, 1.0, 0.0],     fov: 42 },
-  // 18: Tow driver standing cleanly beside chair watching business collapse!
-  { f: 1681, pos: [-0.6, 1.55, 6.6],    look: [-3.35, 1.25, 2.7],  fov: 36, cut: true },
-  { f: 1750, pos: [-1.0, 1.52, 5.9],    look: [-3.35, 1.25, 2.7],  fov: 34 },
-  // 19: Rear-Left 3/4 view showing full Police Cruiser + empty road + fallen tree!
-  { f: 1751, pos: [-3.2, 2.45, 19.8],   look: [1.8, 1.05, 8.8],    fov: 42, cut: true },
-  { f: 1886, pos: [-2.8, 2.10, 13.8],   look: [2.4, 1.00, 3.8],    fov: 40 },
-  // 20: POV drifting straight toward remaining STUMP!
-  { f: 1887, pos: [1.7, 1.32, 9.2],     look: [3.9, 0.90, 0.0],    fov: 46, cut: true },
-  { f: 1965, pos: [2.6, 1.30, 4.8],     look: [4.1, 0.72, 0.0],    fov: 46 },
-  // 21: PLOWS straight into the STUMP!
-  { f: 1966, pos: [-0.2, 1.60, 6.2],    look: [3.5, 0.85, 0.8],    fov: 38, cut: true },
-  { f: 2036, pos: [0.6, 1.45, 5.0],     look: [3.6, 0.80, 0.6],    fov: 36, roll: 2.4 * DEG },
-  // 22: Why does this keep happening? High dramatic angle
-  { f: 2037, pos: [0.0, 6.2, 11.0],     look: [3.5, 1.2, 0.0],     fov: 42, cut: true },
-  { f: 2125, pos: [1.5, 4.8, 9.2],      look: [3.8, 1.4, 0.0],     fov: 40 },
-  // 23: Target Fixation — Natural warm beacon light + crisp red reticle!
-  { f: 2126, pos: [-0.8, 2.3, 8.8],     look: [3.8, 2.2, 0.0],     fov: 38, cut: true },
-  { f: 2296, pos: [0.6, 2.1, 6.6],      look: [4.0, 2.2, 0.0],     fov: 36 },
-  // 24: Miles of empty road lead-in
-  { f: 2297, pos: [0.0, 3.2, 22.0],     look: [1.5, 1.8, 0.0],     fov: 42, cut: true },
-  { f: 2372, pos: [0.0, 2.8, 14.0],     look: [2.8, 2.0, 0.0],     fov: 40 },
-  // 25: Lighthouse metaphor (Zone 3 at x = 180)
-  { f: 2373, pos: [180.0, 3.2, 10.5],   look: [180.0, 4.8, -4.5],  fov: 44, cut: true },
-  { f: 2455, pos: [182.8, 4.5, 9.0],    look: [180.0, 5.2, -4.5],  fov: 42 },
-  // 26: Giant flashing arrow locking driver's eyes
-  { f: 2456, pos: [0.8, 2.2, 8.2],      look: [4.0, 2.6, 0.5],     fov: 36, cut: true },
-  { f: 2605, pos: [1.8, 2.3, 6.6],      look: [4.0, 2.6, 0.5],     fov: 34 },
-  // 27: POV Hands slowly turning wheel into the tree!
-  { f: 2606, pos: [1.5, 1.35, 10.2],    look: [3.8, 1.45, 0.0],    fov: 46, cut: true },
-  { f: 2745, pos: [2.5, 1.35, 5.2],     look: [4.1, 1.25, 0.0],    fov: 46 },
-  // 28: Final punchline — dead-center target reticle locked on STUMP!
-  { f: 2746, pos: [1.8, 1.45, 5.2],     look: [4.1, 0.45, 0.0],    fov: 36, cut: true },
-  { f: 2849, pos: [2.6, 1.25, 3.8],     look: [4.1, 0.40, 0.0],    fov: 32 },
+  // 01: Hook Two-Shot (Peach vs Girlfriend)
+  { f: 0,    pos: [0.0, 1.55, 3.6],     look: [0.0, 1.22, -0.8],   fov: 40 },
+  { f: 72,   pos: [0.0, 1.52, 3.1],     look: [0.0, 1.24, -0.8],   fov: 38 },
+  // 02: Peach Intro
+  { f: 73,   pos: [-0.95, 1.48, 2.35],  look: [-0.72, 1.24, -0.8], fov: 36, cut: true },
+  { f: 135,  pos: [-0.65, 1.46, 2.15],  look: [-0.72, 1.24, -0.8], fov: 35 },
+  // 03: Girlfriend Blinding Glow!
+  { f: 136,  pos: [0.95, 1.48, 2.55],   look: [0.75, 1.24, -0.8],  fov: 36, cut: true },
+  { f: 258,  pos: [0.55, 1.44, 1.95],   look: [0.75, 1.24, -0.8],  fov: 34 },
+  // 04: Peach Thinking Close-Up
+  { f: 259,  pos: [-0.70, 1.52, 2.10],  look: [-0.68, 1.32, -0.8], fov: 34, cut: true },
+  { f: 344,  pos: [-0.55, 1.54, 1.85],  look: [-0.68, 1.35, -0.8], fov: 32 },
+  // 05: Contrast Question Two-Shot
+  { f: 345,  pos: [-0.25, 1.55, 3.55],  look: [0.0, 1.24, -0.8],   fov: 39, cut: true },
+  { f: 489,  pos: [0.25, 1.52, 3.35],   look: [0.0, 1.24, -0.8],   fov: 38 },
+  // 06: Peach Runs Out to Shop!
+  { f: 490,  pos: [0.1, 1.50, 3.1],     look: [-0.2, 1.20, -0.6],  fov: 40, cut: true },
+  { f: 557,  pos: [0.8, 1.48, 2.8],     look: [1.4, 1.20, -0.6],   fov: 40 },
+  // 07: Zone 2 Store — Peach grabbing creams from shelves (x=60)
+  { f: 558,  pos: [59.8, 1.68, 3.4],    look: [60.0, 1.25, -1.2],  fov: 42, cut: true },
+  { f: 660,  pos: [60.6, 1.62, 2.8],    look: [60.2, 1.25, -1.0],  fov: 38 },
+  // 08: Close-up Hero Lotion Bottles Counter (x=60)
+  { f: 661,  pos: [61.2, 1.48, 2.15],   look: [61.15, 1.05, 0.2],  fov: 36, cut: true },
+  { f: 725,  pos: [60.8, 1.38, 1.85],   look: [61.15, 1.05, 0.2],  fov: 34 },
+  // 09: Back Home — Peach puts huge cream bag on coffee table
+  { f: 726,  pos: [0.2, 1.65, 3.85],    look: [0.0, 1.05, -0.6],   fov: 40, cut: true },
+  { f: 839,  pos: [-0.2, 1.52, 3.15],   look: [0.0, 1.00, -0.4],   fov: 38 },
+  // 10: Peach proudly presenting creams
+  { f: 840,  pos: [-1.15, 1.48, 2.65],  look: [-0.55, 1.15, -0.4], fov: 36, cut: true },
+  { f: 989,  pos: [-0.85, 1.44, 2.25],  look: [-0.45, 1.12, -0.3], fov: 35 },
+  // 11: Girlfriend EYE-ROLL Close-Up!
+  { f: 990,  pos: [0.75, 1.36, 1.15],   look: [0.75, 1.28, -1.85], fov: 32, cut: true },
+  { f: 1094, pos: [0.75, 1.36, 0.72],   look: [0.75, 1.30, -1.85], fov: 30, roll: -1.8 * DEG },
+  // 12: Girlfriend explaining calmly on sofa (Two-Shot)
+  { f: 1095, pos: [0.45, 1.55, 3.35],   look: [0.15, 1.15, -1.2],  fov: 38, cut: true },
+  { f: 1296, pos: [-0.15, 1.52, 3.15],  look: [0.25, 1.18, -1.4],  fov: 37 },
+  // 13: Zone 3 Cutaway — DNA (x = 120 - 2.2 = 117.8)
+  { f: 1297, pos: [117.8, 1.85, 3.45],  look: [117.8, 1.75, -0.4], fov: 38, cut: true },
+  { f: 1345, pos: [117.8, 1.80, 2.95],  look: [117.8, 1.75, -0.4], fov: 36 },
+  // 14: Zone 3 Cutaway — Hormones (x = 120.0)
+  { f: 1346, pos: [120.0, 1.82, 3.15],  look: [120.0, 1.75, -0.4], fov: 38, cut: true },
+  { f: 1378, pos: [120.0, 1.78, 2.75],  look: [120.0, 1.75, -0.4], fov: 36 },
+  // 15: Zone 3 Cutaway — Friction -> Pull back to all 3!
+  { f: 1379, pos: [122.2, 1.82, 3.05],  look: [122.2, 1.75, -0.4], fov: 38, cut: true },
+  { f: 1420, pos: [122.2, 1.80, 2.85],  look: [122.2, 1.75, -0.4], fov: 36 },
+  { f: 1483, pos: [120.0, 2.15, 6.20],  look: [120.0, 1.72, -0.4], fov: 44 },
+  // 16: Zone 4 Care — Clean Water Droplet (x = 180 - 3.2 = 176.8)
+  { f: 1484, pos: [176.8, 1.80, 3.35],  look: [176.8, 1.65, -0.4], fov: 38, cut: true },
+  { f: 1633, pos: [176.8, 1.75, 2.75],  look: [176.8, 1.65, -0.4], fov: 36 },
+  // 17: Zone 4 Care — NO Scrubbing! (x = 179.25)
+  { f: 1634, pos: [179.25, 1.68, 2.85], look: [179.25, 1.55, -0.3], fov: 36, cut: true },
+  { f: 1720, pos: [179.25, 1.62, 2.45], look: [179.25, 1.55, -0.3], fov: 34 },
+  // 18: Zone 4 Care — NO Bleach / Perfume / Lotion! (x = 180.75)
+  { f: 1721, pos: [180.75, 1.72, 2.95], look: [180.75, 1.60, -0.3], fov: 36, cut: true },
+  { f: 1852, pos: [180.00, 1.75, 3.65], look: [180.00, 1.58, -0.3], fov: 40 },
+  // 19: Zone 4 Care — Medical Cross Doctor Warning (x = 183.8)
+  { f: 1853, pos: [183.8, 1.85, 3.55],  look: [183.8, 1.75, -0.4], fov: 38, cut: true },
+  { f: 2092, pos: [183.8, 1.78, 2.85],  look: [183.8, 1.75, -0.4], fov: 36 },
+  // 20: Back to Living Room — Peach nods understanding
+  { f: 2093, pos: [-0.85, 1.48, 2.45],  look: [-0.65, 1.24, -0.9], fov: 36, cut: true },
+  { f: 2204, pos: [-0.65, 1.46, 2.25],  look: [-0.65, 1.24, -0.9], fov: 35 },
+  // 21: Peach asks hopefully
+  { f: 2205, pos: [-0.65, 1.46, 2.15],  look: [-0.65, 1.26, -0.9], fov: 34, cut: true },
+  { f: 2293, pos: [-0.55, 1.48, 1.90],  look: [-0.65, 1.28, -0.9], fov: 33 },
+  // 22: Quick cut to Girlfriend "ใช่ค่ะ"
+  { f: 2294, pos: [0.75, 1.38, 1.25],   look: [0.75, 1.26, -1.85], fov: 34, cut: true },
+  { f: 2374, pos: [0.75, 1.38, 1.05],   look: [0.75, 1.26, -1.85], fov: 33 },
+  // 23: Peach Grins Wide + Cash Flying!
+  { f: 2375, pos: [-0.55, 1.52, 2.85],  look: [-0.55, 1.22, -0.7], fov: 38, cut: true },
+  { f: 2555, pos: [-0.25, 1.50, 2.55],  look: [-0.55, 1.24, -0.7], fov: 36 },
+  // 24: Finale Punchline — Glowing Peach vs Deadpan Girlfriend!
+  { f: 2556, pos: [0.0, 1.58, 3.65],    look: [0.0, 1.20, -1.0],   fov: 40, cut: true },
+  { f: 2614, pos: [0.0, 1.54, 3.15],    look: [0.0, 1.22, -1.0],   fov: 38 },
 ];
 
 const KICKS = [
-  { f: 152,  amp: 1.0 },
-  { f: 495,  amp: 0.9 },
-  { f: 795,  amp: 1.0 },
-  { f: 1380, amp: 1.0 },
-  { f: 1510, amp: 0.55 },
-  { f: 1545, amp: 0.55 },
-  { f: 1575, amp: 0.70 },
-  { f: 1645, amp: 0.85 },
-  { f: 1995, amp: 1.0 },
+  { f: 140,  amp: 0.65 },
+  { f: 992,  amp: 0.85 }, // Eye-roll sting!
+  { f: 1640, amp: 0.75 }, // Red X stamp 1
+  { f: 1730, amp: 0.75 }, // Red X stamp 2
+  { f: 2378, amp: 0.80 }, // Punchline grin!
 ];
 
 let worldRefs = null;
-let sheriff = null, towDriver = null, driver1 = null, worker = null;
+let peach = null, gf = null;
 
 function shotAt(f) {
   return shots.find((s) => f >= s.start && f <= s.end) || shots[shots.length - 1];
@@ -241,21 +225,23 @@ function shotAt(f) {
 
 export async function setup({ scene }) {
   worldRefs = await buildWorld(scene);
-  scene.fog = new THREE.Fog('#72b6eb', 38, 128);
+  scene.fog = new THREE.Fog('#fef3e2', 18, 65);
 
-  sheriff = new Card({ outfit: OUTFITS.sheriff, height: 1.80, maxYaw: 0.42 });
-  towDriver = new Card({ outfit: OUTFITS.towDriver, height: 1.76, maxYaw: 0.42 });
-  driver1 = new Card({ outfit: OUTFITS.driver1, height: 1.74, maxYaw: 0.42 });
-  worker = new Card({ outfit: OUTFITS.worker, height: 1.74, maxYaw: 0.42 });
+  peach = new Card({ outfit: OUTFITS.peach, height: 1.76, maxYaw: 0.42 });
+  gf = new Card({ outfit: OUTFITS.girlfriend, height: 1.66, maxYaw: 0.42 });
 
-  [sheriff, towDriver, driver1, worker].forEach((c) => scene.add(c.group));
+  scene.add(peach.group);
+  scene.add(gf.group);
 }
 
-export function update(frame, { scene, camera }) {
+export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const S = shotAt(frame);
-  const L = LIGHTS[S.light] || LIGHTS.brightPlains;
-  const inLighthouse = S.id === 's25_lighthouse';
-  const zoneX = inLighthouse ? 180 : 0;
+  const L = LIGHTS[S.light] || LIGHTS.cozyRoom;
+
+  let zoneX = 0;
+  if (S.id === 's07_buy_lotions' || S.id === 's08_dream_white') zoneX = 60;
+  else if (S.id.startsWith('s13_') || S.id.startsWith('s14_') || S.id.startsWith('s15_')) zoneX = 120;
+  else if (S.id.startsWith('s16_') || S.id.startsWith('s17_') || S.id.startsWith('s18_') || S.id.startsWith('s19_')) zoneX = 180;
 
   if (worldRefs) {
     worldRefs.hemi.color.set(L.sky);
@@ -264,212 +250,191 @@ export function update(frame, { scene, camera }) {
 
     worldRefs.sun.color.set(L.sun);
     worldRefs.sun.intensity = L.sunI;
-    worldRefs.sun.position.set(zoneX + 14, 10.5, -14);
-    worldRefs.sun.target.position.set(zoneX + 1.5, 0.5, 2.0);
+    worldRefs.sun.position.set(zoneX + 7, 10, 9);
+    worldRefs.sun.target.position.set(zoneX, 1.0, -1.0);
     worldRefs.sun.target.updateMatrixWorld();
 
     if (worldRefs.fillLight) {
       worldRefs.fillLight.intensity = L.fillI;
-      worldRefs.fillLight.position.set(zoneX - 10, 6.5, 14);
-    }
-
-    worldRefs.sky.uniforms.uTop.value.set(L.top);
-    worldRefs.sky.uniforms.uMid.value.set(L.mid);
-    worldRefs.sky.uniforms.uHor.value.set(L.hor);
-    worldRefs.sky.uniforms.uSunSize.value = L.sunSize;
-
-    if (worldRefs.clouds?.uniforms) {
-      worldRefs.clouds.uniforms.uTopColor.value.set(L.cloudTop);
-      worldRefs.clouds.uniforms.uBotColor.value.set(L.cloudBot);
+      worldRefs.fillLight.position.set(zoneX - 7, 5, 10);
     }
   }
-  if (scene.fog) scene.fog.color.set(L.fog);
+  if (scene.fog) scene.fog.color.set(zoneX === 120 ? '#0f172a' : zoneX === 180 ? '#e2e8f0' : '#fef3e2');
 
   const camState = camFromKeys(CAM_KEYS, frame, { kicks: KICKS, drift: 0.006 });
   applyCam(camera, camState);
 
   const W = {
-    treeFall: 0,
-    hideTree: false,
-    beaconGlow: S.light === 'twilightMind',
-    showArrow: (frame >= 565 && frame < 1681) || (frame >= 2456 && frame < 2746),
-    sedan: null,
-    sheriff: null,
-    showTow: frame >= 851 && frame <= 1750,
-    showChair: frame >= 851 && frame <= 1750,
-    pov: null,
-    showReticle: false,
-    reticleX: 4.1,
-    reticleY: 2.2,
-    reticleZ: 0.0,
-    reticleScale: 1.0,
-    laserFrom: null,
-    inLighthouse,
+    showBag: frame >= 726 && frame <= 2614,
+    showGfAura: S.id === 's03_gf_glow' || S.id === 's01_title_hook' || S.id === 's24_finale_glow',
+    showPeachAura: S.id === 's24_finale_glow',
+    showQMark: S.id === 's04_wonder_why' || S.id === 's05_contrast_q',
+    inStore: zoneX === 60,
+    inCauses: zoneX === 120,
+    inCare: zoneX === 180,
+    cross1Scale: M.back(ramp(frame, 1636, 1650)),
+    cross2Scale: M.back(ramp(frame, 1726, 1740)),
   };
-
-  if (frame >= 1600 && frame < 1681) {
-    W.treeFall = M.easeIn(ramp(frame, 1605, 1648));
-  } else if (frame >= 1681 && frame <= 2036) {
-    W.treeFall = 1.0;
-  } else if (frame >= 2746) {
-    W.hideTree = true;
-  }
-
-  if (S.id === 's02_hook_crash') {
-    const u = M.smooth(ramp(frame, 100, 152));
-    W.sedan = { x: lerp(1.3, 3.15, u), z: lerp(9.5, 2.1, u), ry: Math.PI - u * 0.42 };
-  } else if (S.id === 's05_weekly_hit') {
-    const u = M.smooth(ramp(frame, 405, 495));
-    W.sedan = { x: lerp(1.3, 3.15, u), z: lerp(10.5, 2.1, u), ry: Math.PI - u * 0.40 };
-  } else if (S.id === 's08_double_hit') {
-    const u = M.smooth(ramp(frame, 767, 795));
-    W.sedan = { x: lerp(1.3, 3.2, u), z: lerp(9.0, 2.2, u), ry: Math.PI - u * 0.45 };
-  } else if (S.id === 's09_lawn_chair' || S.id === 's10_rich_tow') {
-    W.sedan = { x: 3.2, z: 2.2, ry: Math.PI - 0.45 };
-  } else if (S.id === 's11_sheriff_go' || S.id === 's12_crawl_20') {
-    const u = ramp(frame, 1057, 1265);
-    W.sheriff = { x: lerp(1.4, 1.8, u), z: lerp(18.0, 6.2, u), ry: Math.PI };
-  } else if (S.id === 's13_pov_grip') {
-    const u = ramp(frame, 1266, 1340);
-    W.pov = { steer: u * 0.55 };
-  } else if (S.id === 's14_sheriff_hit') {
-    const u = M.smooth(ramp(frame, 1341, 1380));
-    W.sheriff = { x: lerp(2.0, 3.3, u), z: lerp(5.6, 2.2, u), ry: Math.PI - u * 0.42 };
-  } else if (S.id === 's15_furious') {
-    W.sheriff = { x: 3.3, z: 2.4, ry: Math.PI - 0.42 };
-  } else if (S.id === 's16_chop_tree') {
-    W.sheriff = { x: 3.2, z: 3.2, ry: Math.PI - 0.42 };
-  } else if (S.id === 's19_fixed_back') {
-    const u = ramp(frame, 1751, 1886);
-    W.sheriff = { x: lerp(1.4, 1.9, u), z: lerp(14.5, 5.2, u), ry: Math.PI };
-  } else if (S.id === 's20_stump_aim') {
-    const u = ramp(frame, 1887, 1965);
-    W.pov = { steer: u * 0.62 };
-  } else if (S.id === 's21_stump_hit') {
-    const u = M.smooth(ramp(frame, 1966, 1995));
-    W.sheriff = { x: lerp(2.5, 3.5, u), z: lerp(4.6, 1.6, u), ry: Math.PI - u * 0.35, rx: u > 0.9 ? -0.14 : 0 };
-  } else if (S.id === 's23_target_fix') {
-    W.showReticle = true;
-    W.reticleX = 4.1; W.reticleY = 2.4; W.reticleZ = 0.0;
-    W.reticleScale = 0.88;
-    W.laserFrom = [0.6, 1.5, 9.5];
-  } else if (S.id === 's26_eye_lock') {
-    W.showReticle = true;
-    W.reticleX = 3.95; W.reticleY = 2.8; W.reticleZ = 0.72;
-    W.reticleScale = 0.82;
-    W.laserFrom = [1.4, 1.4, 8.8];
-  } else if (S.id === 's27_pov_steer') {
-    const u = M.smooth(ramp(frame, 2606, 2745));
-    W.pov = { steer: u * 0.85 };
-    W.showReticle = true;
-    W.reticleX = 3.95; W.reticleY = 2.8; W.reticleZ = 0.72;
-    W.reticleScale = 0.68;
-    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-    W.laserFrom = [
-      camera.position.x + fwd.x * 2.4,
-      camera.position.y + fwd.y * 2.4 - 0.15,
-      camera.position.z + fwd.z * 2.4,
-    ];
-  } else if (S.id === 's28_stump_end') {
-    W.showReticle = true;
-    W.reticleX = 4.1; W.reticleY = 0.34; W.reticleZ = 0.0;
-    W.reticleScale = 0.42;
-    W.laserFrom = [2.6, 0.95, 5.2];
-  }
-
   updateWorld(worldRefs, W, frame, camera);
 
-  [sheriff, towDriver, driver1, worker].forEach((c) => { c.group.visible = false; });
+  peach.group.visible = false;
+  gf.group.visible = false;
 
-  let focusTarget = [zoneX + 3.5, 1.6, 0.0];
-  let cinf = 2.4;
+  const mouth = hasVoice ? lipOpen : (Math.sin(frame * 0.72) > 0 ? 0.65 : 0.10);
+  // Speaker detection for accurate mouth movement:
+  const peachSpeaking = (frame >= 840 && frame <= 989) || (frame >= 2205 && frame <= 2293) || (frame >= 2432 && frame <= 2614);
+  const gfSpeaking = (frame >= 1061 && frame <= 1296) || (frame >= 2345 && frame <= 2374);
+
+  let focusTarget = [zoneX, 1.3, -0.8];
+  let cinf = 2.6;
   let badges = null;
 
-  if (S.id === 's02_hook_crash' || S.id === 's05_weekly_hit') {
-    focusTarget = [W.sedan.x, 1.0, W.sedan.z];
-  } else if (S.id === 's06_nail_arrow') {
-    worker.group.visible = true;
-    worker.update(camera, {
-      pos: [3.22, 0, 0.72], expr: 'focused', pose: 'holdTool', facing: 1,
-      eyeLook: [0.6, 0.4], blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.35, ...idle(frame, 4),
+  if (zoneX === 0) {
+    // Living room shots
+    peach.group.visible = true;
+    gf.group.visible = true;
+
+    const sittingOnSofa = frame >= 726;
+    const gfPos = sittingOnSofa ? [0.75, 0.22, -1.85] : [0.75, 0, -0.8];
+    const gfClip = sittingOnSofa ? 0.26 : 0;
+
+    let pPos = [-0.72, 0, -0.8];
+    let pExpr = 'normal', pPose = 'hang', pFace = 1, pLook = [0.5, 0], pMode = 'normal';
+    let gExpr = 'normal', gPose = 'hang', gFace = -1, gLook = [-0.4, 0], gMode = 'normal';
+
+    if (S.id === 's01_title_hook') {
+      pExpr = 'shock'; pPose = 'think';
+      gExpr = 'sparkle'; gPose = 'wave';
+    } else if (S.id === 's02_peach_intro') {
+      pExpr = 'laugh'; pPose = 'wave'; pLook = [0, 0];
+      focusTarget = [-0.72, 1.25, -0.8];
+    } else if (S.id === 's03_gf_glow') {
+      pExpr = 'shock'; pPose = 'panic';
+      gExpr = 'sparkle'; gPose = 'cheer'; gLook = [0, 0];
+      focusTarget = [0.75, 1.25, -0.8];
+      badges = [{ text: '✨ ขาวสะท้อนแสง!', x: 0.5, y: 0.16, color: '#FFE047' }];
+    } else if (S.id === 's04_wonder_why' || S.id === 's05_contrast_q') {
+      pExpr = 'focused'; pPose = 'think'; pLook = [0.7, -0.2];
+      gExpr = 'normal'; gPose = 'hang';
+      focusTarget = S.id === 's04_wonder_why' ? [-0.72, 1.32, -0.8] : [0, 1.25, -0.8];
+    } else if (S.id === 's06_rush_shop') {
+      const u = ramp(frame, 490, 557);
+      pPos = [lerp(-0.7, 2.2, u), 0, -0.6];
+      pExpr = 'sparkle'; pPose = 'run'; pFace = 1;
+      focusTarget = [pPos[0], 1.2, -0.6];
+    } else if (S.id === 's09_give_bag' || S.id === 's10_peach_line') {
+      pPos = [-0.65, 0, -0.55];
+      pExpr = 'sparkle'; pPose = 'point'; pLook = [0.4, -0.3];
+      gExpr = 'shock'; gPose = 'hang';
+      focusTarget = S.id === 's10_peach_line' ? [-0.55, 1.2, -0.55] : [0, 1.1, -0.5];
+    } else if (S.id === 's11_eye_roll') {
+      pPos = [-0.75, 0, -0.6];
+      gExpr = 'deadpan'; gPose = 'cross'; gLook = [0, -0.8];
+      focusTarget = [0.75, 1.28, -1.85];
+      badges = [{ text: '🙄 มองบน...', x: 0.5, y: 0.18, color: '#F472B6' }];
+    } else if (S.id === 's12_gf_natural') {
+      pPos = [-0.75, 0, -0.65];
+      pExpr = 'sweat'; pPose = 'think';
+      gExpr = 'normal'; gPose = 'point';
+      focusTarget = [0.2, 1.2, -1.4];
+    } else if (S.id === 's20_peach_nod' || S.id === 's21_peach_ask') {
+      pPos = [-0.65, 0, -0.9];
+      pExpr = S.id === 's21_peach_ask' ? 'sparkle' : 'normal';
+      pPose = S.id === 's21_peach_ask' ? 'point' : 'think';
+      gExpr = 'normal'; gPose = 'hang';
+      focusTarget = [-0.65, 1.26, -0.9];
+    } else if (S.id === 's22_gf_yes') {
+      pPos = [-0.65, 0, -0.9];
+      gExpr = 'smug'; gPose = 'point'; gLook = [-0.2, 0];
+      focusTarget = [0.75, 1.26, -1.85];
+    } else if (S.id === 's23_peach_grin') {
+      pPos = [-0.55, 0, -0.7];
+      pExpr = 'laugh'; pPose = 'cheer'; pMode = 'laugh'; pLook = [0, 0];
+      gExpr = 'shock'; gPose = 'hang';
+      focusTarget = [-0.55, 1.24, -0.7];
+      badges = [{ text: '💸 ประหยัดงบ!', x: 0.5, y: 0.17, color: '#4ADE80' }];
+    } else if (S.id === 's24_finale_glow') {
+      pPos = [-0.65, 0, -0.6];
+      pExpr = 'sparkle'; pPose = 'cheer'; pMode = 'laugh'; pLook = [0, 0];
+      gExpr = 'deadpan'; gPose = 'cross';
+      focusTarget = [0.0, 1.22, -1.0];
+      badges = [{ text: '✨ ขอขาวทันแฟน!', x: 0.5, y: 0.16, color: '#FFE047' }];
+    }
+
+    const pBounce = talkBounce(frame, peachSpeaking ? mouth : 0.2, pMode, 1);
+    const gBounce = talkBounce(frame, gfSpeaking ? mouth : 0.1, gMode, 2);
+
+    peach.update(camera, {
+      pos: pPos, expr: pExpr, pose: pPose, facing: pFace, eyeLook: pLook,
+      blink: blinkAt(frame, 1), mouthOpen: peachSpeaking ? mouth : (pExpr === 'laugh' ? 0.65 : 0),
+      phase: frame * 0.30, ...idle(frame, 1), ...pBounce,
     });
-    focusTarget = [3.6, 2.0, 0.5];
-  } else if (S.id === 's07_no_miss') {
-    focusTarget = [3.9, 2.65, 0.6];
-    badges = [{ text: 'ป้ายไฟกะพริบเตือน!', x: 0.5, y: 0.19, color: '#FFE047' }];
-  } else if (S.id === 's08_double_hit') {
-    focusTarget = [3.2, 1.2, 1.2];
-    badges = [{ text: 'ยอดชนพุ่ง 2 เท่า!!', x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's09_lawn_chair' || S.id === 's10_rich_tow') {
-    towDriver.group.visible = true;
-    const isRich = S.id === 's10_rich_tow';
-    towDriver.update(camera, {
-      pos: [-4.05, 0.08, 2.75], expr: isRich ? 'sparkle' : 'laugh', pose: isRich ? 'cheer' : 'laughHold', facing: 1,
-      clipBottom: 0.28,
-      blink: blinkAt(frame, 2), mouthOpen: 0.55, phase: frame * 0.3, ...idle(frame, 2), ...talkBounce(frame, 0.6, 'laugh', 2),
+    gf.update(camera, {
+      pos: gfPos, clipBottom: gfClip, expr: gExpr, pose: gPose, facing: gFace, eyeLook: gLook,
+      blink: gExpr === 'deadpan' ? 0 : blinkAt(frame, 2), mouthOpen: gfSpeaking ? mouth : 0,
+      phase: frame * 0.28, ...idle(frame, 2), ...gBounce,
     });
-    focusTarget = [-4.2, 1.2, 2.6];
-    if (isRich) badges = [{ text: '💸 รวยเละ!!', x: 0.5, y: 0.19, color: '#4ADE80' }];
-  } else if (S.id === 's11_sheriff_go' || S.id === 's12_crawl_20') {
-    focusTarget = [W.sheriff.x, 1.0, W.sheriff.z];
-    if (S.id === 's12_crawl_20') badges = [{ text: 'ความเร็วแค่ 20 กม./ชม.', x: 0.5, y: 0.19, color: '#38BDF8' }];
-  } else if (S.id === 's13_pov_grip' || S.id === 's20_stump_aim' || S.id === 's27_pov_steer') {
-    focusTarget = [4.1, 1.2, 0.0];
-    cinf = 0.0;
-  } else if (S.id === 's15_furious') {
-    sheriff.group.visible = true;
-    sheriff.update(camera, {
-      pos: [1.8, 0, 1.4], expr: 'furious', pose: 'angry', facing: 1,
-      blink: 0, mouthOpen: 0.7, phase: frame * 0.4, ...idle(frame, 1), ...talkBounce(frame, 0.8, 'angry', 1),
+  } else if (zoneX === 60) {
+    // Cosmetics Store
+    peach.group.visible = true;
+    const grabX = S.id === 's07_buy_lotions' ? lerp(58.8, 60.4, M.smooth(ramp(frame, 558, 650))) : 60.15;
+    peach.update(camera, {
+      pos: [grabX, 0, -0.65],
+      expr: 'sparkle',
+      pose: S.id === 's07_buy_lotions' ? 'grab' : 'cheer',
+      facing: 1,
+      eyeLook: [0.5, -0.1],
+      blink: blinkAt(frame, 1),
+      mouthOpen: 0.35,
+      phase: frame * 0.38,
+      ...idle(frame, 1),
+      ...talkBounce(frame, 0.5, 'laugh', 1),
     });
-    focusTarget = [1.8, 1.35, 1.4];
-  } else if (S.id === 's16_chop_tree') {
-    sheriff.group.visible = true;
-    sheriff.update(camera, {
-      pos: [3.28, 0, 0.35], expr: 'fireEyes', pose: 'chop', facing: 1,
-      blink: 0, mouthOpen: 0.5, phase: frame * 0.45, ...idle(frame, 1), ...talkBounce(frame, 0.6, 'angry', 1),
-    });
-    focusTarget = [3.65, 1.35, 0.3];
-  } else if (S.id === 's18_tow_cry') {
-    towDriver.group.visible = true;
-    towDriver.update(camera, {
-      pos: [-3.05, 0, 2.85], expr: 'sweatBurst', pose: 'panic', facing: 1,
-      blink: 0, mouthOpen: 0.75, phase: frame * 0.4, ...idle(frame, 2), ...talkBounce(frame, 0.8, 'shock', 2),
-    });
-    focusTarget = [-3.35, 1.30, 2.75];
-    badges = [{ text: 'ธุรกิจล่มแล้ว!! 😭', x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's19_fixed_back') {
-    focusTarget = [W.sheriff.x, 1.0, W.sheriff.z];
-  } else if (S.id === 's21_stump_hit') {
-    focusTarget = [3.6, 0.8, 0.6];
-    badges = [{ text: 'ชน "ตอไม้" เต็มๆ!!', x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's23_target_fix') {
-    focusTarget = [4.0, 2.2, 0.0];
-    badges = [{ text: '🎯 TARGET FIXATION', x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's25_lighthouse') {
-    focusTarget = [180.0, 4.8, -4.5];
-    cinf = 1.4;
-    badges = [{ text: 'เด่นเหมือนประภาคาร!', x: 0.5, y: 0.10, color: '#FFE047' }];
-  } else if (S.id === 's26_eye_lock') {
-    focusTarget = [4.0, 2.6, 0.5];
-    badges = [{ text: '👁️ สายตาล็อกเป้า!', x: 0.5, y: 0.19, color: '#FF3B30' }];
-  } else if (S.id === 's28_stump_end') {
-    focusTarget = [4.1, 0.4, 0.0];
-    cinf = 1.8;
-    badges = [{ text: '🎯 ล็อกเป้าแม้เหลือแค่ตอ!', x: 0.5, y: 0.19, color: '#FFE047' }];
+    focusTarget = S.id === 's08_dream_white' ? [61.15, 1.05, 0.2] : [grabX, 1.25, -0.8];
+    badges = [{ text: '🧴 เหมาครีมเต็มถุง!', x: 0.5, y: 0.16, color: '#38BDF8' }];
+  } else if (zoneX === 120) {
+    // Zone 3: Natural Causes Cutaway (DNA / Hormones / Friction)
+    cinf = 1.6;
+    if (S.id === 's13_cut_dna') {
+      focusTarget = [117.8, 1.75, -0.4];
+      badges = [{ text: '🧬 พันธุกรรม', x: 0.5, y: 0.18, color: '#38BDF8' }];
+    } else if (S.id === 's14_cut_hormone') {
+      focusTarget = [120.0, 1.75, -0.4];
+      badges = [{ text: '✨ ฮอร์โมน', x: 0.5, y: 0.18, color: '#C084FC' }];
+    } else {
+      focusTarget = [121.0, 1.75, -0.4];
+      badges = [{ text: frame < 1425 ? '🔥 การเสียดสี' : '✅ เรื่องธรรมชาติ 100%', x: 0.5, y: 0.18, color: frame < 1425 ? '#FB923C' : '#4ADE80' }];
+    }
+  } else if (zoneX === 180) {
+    // Zone 4: Medical Care Cutaway
+    cinf = 1.6;
+    if (S.id === 's16_care_water') {
+      focusTarget = [176.8, 1.65, -0.4];
+      badges = [{ text: '💧 น้ำสะอาด / ผลิตภัณฑ์อ่อนโยน', x: 0.5, y: 0.17, color: '#22C55E', size: 42 }];
+    } else if (S.id === 's17_dont_scrub') {
+      focusTarget = [179.25, 1.55, -0.3];
+      badges = [{ text: '❌ ไม่ต้องขัด ไม่ต้องสวนล้าง', x: 0.5, y: 0.17, color: '#FF3B30', size: 42 }];
+    } else if (S.id === 's18_dont_bleach') {
+      focusTarget = [180.5, 1.60, -0.3];
+      badges = [{ text: '❌ เลี่ยงครีมฟอกสี & น้ำหอม', x: 0.5, y: 0.17, color: '#FF3B30', size: 42 }];
+    } else if (S.id === 's19_see_doctor') {
+      focusTarget = [183.8, 1.75, -0.4];
+      badges = [{ text: '🏥 คัน แสบ เจ็บ กลิ่นผิดปกติ → พบแพทย์', x: 0.5, y: 0.17, color: '#EF4444', size: 38 }];
+    }
   }
 
-  const flashes = [152, 495, 795, 1380, 1645, 1995, 2126];
+  // Crisp transition flashes
+  const flashes = [136, 558, 990, 1297, 1484, 2375, 2556];
   let flash = 0;
   for (const ff of flashes) {
-    if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.42);
+    if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.35);
   }
 
   return {
     focusTarget,
     cinf,
-    inkStrength: 0.82,
-    inkRadius: 1.35,
+    inkStrength: 0.80,
+    inkRadius: 1.32,
     saturation: L.sat,
     gain: L.gain,
     lift: L.lift,
