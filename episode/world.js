@@ -1,4 +1,4 @@
-// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree" (Final Polish Pass)
+// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree" (Final Export Ready)
 import * as THREE from 'three';
 import { stone, grass, radial } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -11,7 +11,7 @@ const MODEL_YAW = {
   lone_tree:   0 * DEG,
   sheriff_car: 0 * DEG,
   tow_truck:   0 * DEG,
-  sedan_car:   180 * DEG, // Fixed: sedan_car.glb faces -Z by default -> flipped to drive front-first!
+  sedan_car:   0 * DEG, // Front-first heading into the tree
   lawn_chair:  0 * DEG,
 };
 
@@ -271,7 +271,6 @@ export async function buildWorld(scene) {
   const stump = createTreeStump(z1, TREE_POS[0], TREE_POS[2]);
   stump.visible = false;
 
-  // Natural warm PointLight beacon illuminating the lone tree during twilight explanation (zero hard UFO cone!)
   const treeBeaconLight = new THREE.PointLight('#ffe07d', 0, 14);
   treeBeaconLight.position.set(TREE_POS[0] - 0.6, 3.0, TREE_POS[2] + 1.8);
   z1.add(treeBeaconLight);
@@ -299,12 +298,14 @@ export async function buildWorld(scene) {
   sedanRig.add(glbSedan);
   z1.add(sedanRig);
 
+  // Police Cruiser (uses built-in roof lightbar from sheriff_car.glb — no extra floating orbs!)
   const sheriffRig = new THREE.Group();
   sheriffRig.add(glbSheriff);
-  const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
-  sRed.position.set(-0.24, 1.48, 0.0); sheriffRig.add(sRed);
-  const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
-  sBlue.position.set(0.24, 1.48, 0.0); sheriffRig.add(sBlue);
+  const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
+  const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
+  sRed.visible = false;
+  sBlue.visible = false;
+  sheriffRig.add(sRed, sBlue);
   z1.add(sheriffRig);
 
   const towRig = new THREE.Group();
@@ -319,7 +320,6 @@ export async function buildWorld(scene) {
   chairRig.add(glbChair);
   z1.add(chairRig);
 
-  // Sleek Target Fixation Laser & Camera-Facing Dead-Center Reticle (zero parallax drift!)
   const laserMat = new THREE.MeshBasicMaterial({
     color: '#ff2a2a', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false,
   });
@@ -351,7 +351,7 @@ export async function buildWorld(scene) {
   const lighthouse = createLighthouse(z3, 0, -4.5);
 
   // =========================================================================
-  // VFX SYSTEM (Crisp Crashes, Wood Chips, Smoke & Flying Cash — NO UFO Cone!)
+  // VFX SYSTEM
   // =========================================================================
   const vfx = new VfxSystem(scene);
   vfx.addBurst('sparks', 152, [3.2, 1.1, 1.2], { duration: 42, count: 28, scale: 1.0 });
@@ -391,7 +391,6 @@ export function updateWorld(refs, W, f, camera) {
   refs.treeShadow.visible = !W.hideTree && fall < 0.85;
   refs.treeShadowMat.opacity = 0.82 * (1 - fall);
 
-  // Soft warm beacon PointLight during twilight explanation shots (natural glow, zero hard cone!)
   refs.treeBeaconLight.intensity = W.beaconGlow ? 5.8 : 0;
 
   refs.arrowSign.group.visible = Boolean(W.showArrow);
@@ -415,9 +414,8 @@ export function updateWorld(refs, W, f, camera) {
   if (W.sheriff) {
     refs.sheriffRig.position.set(W.sheriff.x, W.sheriff.y || 0, W.sheriff.z);
     refs.sheriffRig.rotation.set(W.sheriff.rx || 0, W.sheriff.ry || 0, W.sheriff.rz || 0);
-    const sirenAlt = Math.floor(f / 5) % 2 === 0;
-    refs.sRed.visible = sirenAlt;
-    refs.sBlue.visible = !sirenAlt;
+    refs.sRed.visible = false;
+    refs.sBlue.visible = false;
   }
 
   refs.towRig.visible = Boolean(W.showTow);
@@ -430,7 +428,6 @@ export function updateWorld(refs, W, f, camera) {
     refs.povRig.wheel.rotation.z = -(W.pov.steer || 0);
   }
 
-  // Reticle locked dead-center on tree / arrow / stump facing camera directly (zero parallax offset!)
   refs.reticle.visible = Boolean(W.showReticle);
   if (W.showReticle) {
     const rScale = W.reticleScale ?? 1.0;
