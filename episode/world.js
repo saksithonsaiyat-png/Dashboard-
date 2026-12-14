@@ -1,4 +1,4 @@
-// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree" (Polished Zero-Bug Pass)
+// 3-Zone V8 Hybrid World for "Target Fixation — The Lone Tree" (Final Polish Pass)
 import * as THREE from 'three';
 import { stone, grass, radial } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -11,7 +11,7 @@ const MODEL_YAW = {
   lone_tree:   0 * DEG,
   sheriff_car: 0 * DEG,
   tow_truck:   0 * DEG,
-  sedan_car:   0 * DEG,
+  sedan_car:   180 * DEG, // Fixed: sedan_car.glb faces -Z by default -> flipped to drive front-first!
   lawn_chair:  0 * DEG,
 };
 
@@ -25,9 +25,6 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, 
   return m;
 }
 
-/**
- * Giant Flashing LED Warning Arrow Sign (proportioned cleanly for 9:16 Safe Area)
- */
 function createFlashingArrowSign(parent) {
   const g = new THREE.Group();
   parent.add(g);
@@ -36,19 +33,19 @@ function createFlashingArrowSign(parent) {
   const matYellow = toonMat('#facc15', null, { roughness: 0.35 });
   const matPole = toonMat('#475569', null, { metalness: 0.5 });
 
-  addMesh(g, roundedBoxGeo(1.85, 0.84, 0.12, 0.05), matBoard, 0, 0, 0);
-  addMesh(g, roundedBoxGeo(1.72, 0.72, 0.14, 0.04), matYellow, 0, 0, 0.01);
-  addMesh(g, roundedBoxGeo(1.54, 0.54, 0.15, 0.04), matBoard, 0, 0, 0.015);
+  addMesh(g, roundedBoxGeo(1.75, 0.80, 0.12, 0.05), matBoard, 0, 0, 0);
+  addMesh(g, roundedBoxGeo(1.62, 0.68, 0.14, 0.04), matYellow, 0, 0, 0.01);
+  addMesh(g, roundedBoxGeo(1.44, 0.50, 0.15, 0.04), matBoard, 0, 0, 0.015);
   addMesh(g, new THREE.BoxGeometry(0.15, 0.18, 0.42), matPole, 0, 0, -0.20);
 
   const bulbs = [];
   const bulbPts = [
-    [-0.60, 0], [-0.35, 0], [-0.10, 0], [0.15, 0], [0.40, 0], [0.60, 0],
-    [0.34, 0.17], [0.16, 0.27], [0.34, -0.17], [0.16, -0.27],
+    [-0.56, 0], [-0.32, 0], [-0.08, 0], [0.16, 0], [0.38, 0], [0.56, 0],
+    [0.32, 0.16], [0.15, 0.25], [0.32, -0.16], [0.15, -0.25],
   ];
   for (let i = 0; i < bulbPts.length; i++) {
     const matOn = new THREE.MeshBasicMaterial({ color: '#ffe047' });
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matOn);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.064, 10, 8), matOn);
     m.position.set(bulbPts[i][0], bulbPts[i][1], 0.11);
     g.add(m);
     bulbs.push({ mesh: m, mat: matOn, idx: i });
@@ -69,9 +66,6 @@ function createTreeStump(parent, x, z) {
   return g;
 }
 
-/**
- * Distant Rolling Horizon Hills around Zone 1 (kept well clear of Zone 3 Lighthouse at x = 180!)
- */
 function createHorizonHills(parent) {
   const g = new THREE.Group();
   parent.add(g);
@@ -109,8 +103,8 @@ function createPovCockpit(parent) {
   addMesh(g, new THREE.BoxGeometry(0.055, 0.95, 0.06), matDash,  0.27, 0.05, -0.92, 0, 0,  0.06, false);
   addMesh(g, new THREE.BoxGeometry(0.62, 0.08, 0.08), matDash, 0, 0.43, -0.92, 0, 0, 0, false);
 
-  addMesh(g, roundedBoxGeo(0.82, 0.18, 0.42, 0.03), matDash, 0, -0.39, -1.04, 0, 0, 0, false);
-  addMesh(g, roundedBoxGeo(0.76, 0.05, 0.88, 0.02), toonMat('#1e293b', null, { roughness: 0.35 }), 0, -0.43, -1.62, 0, 0, 0, false);
+  addMesh(g, roundedBoxGeo(0.82, 0.18, 0.42, 0.03), matDash, 0, -0.41, -1.04, 0, 0, 0, false);
+  addMesh(g, roundedBoxGeo(0.76, 0.05, 0.88, 0.02), toonMat('#1e293b', null, { roughness: 0.35 }), 0, -0.45, -1.62, 0, 0, 0, false);
 
   const dialCanvas = document.createElement('canvas');
   dialCanvas.width = 256; dialCanvas.height = 128;
@@ -122,11 +116,11 @@ function createPovCockpit(parent) {
   const dialTex = new THREE.CanvasTexture(dialCanvas);
   dialTex.colorSpace = THREE.SRGBColorSpace;
   const dialMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.10), new THREE.MeshBasicMaterial({ map: dialTex }));
-  dialMesh.position.set(0, -0.255, -0.96);
+  dialMesh.position.set(0, -0.275, -0.96);
   g.add(dialMesh);
 
   const wheel = new THREE.Group();
-  wheel.position.set(0, -0.25, -0.76);
+  wheel.position.set(0, -0.275, -0.76);
   wheel.rotation.x = -0.18;
   g.add(wheel);
 
@@ -164,7 +158,6 @@ function createLighthouse(parent, x, z) {
   addMesh(g, new THREE.CylinderGeometry(0.62, 0.62, 0.95, 16), matGlow, 0, topY + 0.64, 0);
   addMesh(g, new THREE.ConeGeometry(0.88, 0.72, 16), matRed, 0, topY + 1.46, 0);
 
-  // Subtle warm point light illuminating the red & white tower stripes at night
   const lampLight = new THREE.PointLight('#ffe58f', 6.5, 22);
   lampLight.position.set(0, topY + 0.7, 2.2);
   g.add(lampLight);
@@ -172,11 +165,11 @@ function createLighthouse(parent, x, z) {
   const beamPivot = new THREE.Group();
   beamPivot.position.set(0, topY + 0.64, 0);
   g.add(beamPivot);
-  const beamGeo = new THREE.ConeGeometry(1.5, 14, 18, 1, true);
+  const beamGeo = new THREE.ConeGeometry(1.4, 14, 18, 1, true);
   beamGeo.rotateZ(-Math.PI / 2);
   beamGeo.translate(7, 0, 0);
   const beamMat = new THREE.MeshBasicMaterial({
-    color: '#ffe57f', transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+    color: '#ffe57f', transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const b1 = new THREE.Mesh(beamGeo, beamMat); b1.userData.hideInNd = true; beamPivot.add(b1);
   const b2 = new THREE.Mesh(beamGeo, beamMat); b2.rotation.y = Math.PI; b2.userData.hideInNd = true; beamPivot.add(b2);
@@ -278,6 +271,11 @@ export async function buildWorld(scene) {
   const stump = createTreeStump(z1, TREE_POS[0], TREE_POS[2]);
   stump.visible = false;
 
+  // Natural warm PointLight beacon illuminating the lone tree during twilight explanation (zero hard UFO cone!)
+  const treeBeaconLight = new THREE.PointLight('#ffe07d', 0, 14);
+  treeBeaconLight.position.set(TREE_POS[0] - 0.6, 3.0, TREE_POS[2] + 1.8);
+  z1.add(treeBeaconLight);
+
   const treeShadowTex = radial({ size: 256, color: '18, 26, 40', innerAlpha: 0.48, midAlpha: 0.22 });
   const treeShadowMat = new THREE.MeshBasicMaterial({ map: treeShadowTex, transparent: true, depthWrite: false, opacity: 0.85 });
   const treeShadow = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.8), treeShadowMat);
@@ -303,14 +301,12 @@ export async function buildWorld(scene) {
 
   const sheriffRig = new THREE.Group();
   sheriffRig.add(glbSheriff);
-  // Subtle compact police lightbar glow sitting cleanly on roof (no giant floating orb!)
   const sRed = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
   sRed.position.set(-0.24, 1.48, 0.0); sheriffRig.add(sRed);
   const sBlue = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
   sBlue.position.set(0.24, 1.48, 0.0); sheriffRig.add(sBlue);
   z1.add(sheriffRig);
 
-  // Tow Truck parked cleanly behind-left of the Lawn Chair so it frames without blocking!
   const towRig = new THREE.Group();
   towRig.position.set(-7.6, 0, 0.4);
   towRig.rotation.y = 0.78;
@@ -323,20 +319,21 @@ export async function buildWorld(scene) {
   chairRig.add(glbChair);
   z1.add(chairRig);
 
-  // Sleek thin Target Fixation Laser & Scalable Reticle
+  // Sleek Target Fixation Laser & Camera-Facing Dead-Center Reticle (zero parallax drift!)
   const laserMat = new THREE.MeshBasicMaterial({
-    color: '#ff2a2a', transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false,
+    color: '#ff2a2a', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false,
   });
-  const laserLine = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.0, 8), laserMat);
+  const laserLine = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.0, 8), laserMat);
   laserLine.userData.hideInNd = true;
   laserLine.visible = false;
   z1.add(laserLine);
 
   const reticle = new THREE.Group();
-  reticle.position.set(TREE_POS[0], 2.2, TREE_POS[2] + 0.5);
-  const rMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
-  const r1 = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.96, 28), rMat); r1.userData.hideInNd = true; reticle.add(r1);
-  const r2 = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 24), rMat); r2.userData.hideInNd = true; reticle.add(r2);
+  const rMat = new THREE.MeshBasicMaterial({
+    color: '#ff2a2a', side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false,
+  });
+  const r1 = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.95, 32), rMat); r1.userData.hideInNd = true; r1.renderOrder = 25; reticle.add(r1);
+  const r2 = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.34, 24), rMat); r2.userData.hideInNd = true; r2.renderOrder = 25; reticle.add(r2);
   reticle.visible = false;
   z1.add(reticle);
 
@@ -344,7 +341,7 @@ export async function buildWorld(scene) {
   povRig.group.visible = false;
 
   // =========================================================================
-  // ZONE 3 (x = 180): ISOLATED LIGHTHOUSE STAGE (100% clear of Zone 1 Hills!)
+  // ZONE 3 (x = 180): ISOLATED LIGHTHOUSE STAGE
   // =========================================================================
   const z3 = new THREE.Group();
   z3.position.set(180, 0, 0);
@@ -354,7 +351,7 @@ export async function buildWorld(scene) {
   const lighthouse = createLighthouse(z3, 0, -4.5);
 
   // =========================================================================
-  // VFX SYSTEM (No hard daytime cone! Soft twilight spotlight + crisp crashes!)
+  // VFX SYSTEM (Crisp Crashes, Wood Chips, Smoke & Flying Cash — NO UFO Cone!)
   // =========================================================================
   const vfx = new VfxSystem(scene);
   vfx.addBurst('sparks', 152, [3.2, 1.1, 1.2], { duration: 42, count: 28, scale: 1.0 });
@@ -363,7 +360,7 @@ export async function buildWorld(scene) {
   vfx.addBurst('smoke',  498, [3.2, 1.1, 1.2], { duration: 55, count: 18, scale: 1.1 });
   vfx.addBurst('explosion', 795, [3.2, 1.2, 1.2], { duration: 46, count: 26, scale: 0.95 });
   vfx.addLoop('smokeStream', [3.2, 1.1, 1.2], { count: 22, spread: [1.5, 2.6, 1.4], color: '#cbd5e1', activeRange: [796, 940] });
-  vfx.addLoop('cash', [-4.3, 0.8, 2.6], { count: 32, spread: [3.4, 3.2, 2.6], color: '#4ade80', activeRange: [950, 1060] });
+  vfx.addLoop('cash', [-4.1, 0.8, 2.7], { count: 32, spread: [3.4, 3.2, 2.6], color: '#4ade80', activeRange: [950, 1060] });
   vfx.addBurst('sparks', 1380, [3.2, 1.1, 1.2], { duration: 44, count: 30, scale: 1.1 });
   vfx.addBurst('smoke',  1384, [3.2, 1.1, 1.2], { duration: 70, count: 22, scale: 1.15 });
   vfx.addBurst('debris', 1510, [3.9, 1.0, 0.2], { duration: 30, count: 18, scale: 0.85, color: '#a16207' });
@@ -372,13 +369,9 @@ export async function buildWorld(scene) {
   vfx.addBurst('smoke',  1645, [7.2, 0.5, 0.0], { duration: 60, count: 26, scale: 1.35, color: '#d6ccb8' });
   vfx.addBurst('sparks', 1995, [3.3, 0.7, 0.9], { duration: 45, count: 30, scale: 1.0 });
   vfx.addBurst('smoke',  1998, [3.3, 0.7, 0.9], { duration: 65, count: 22, scale: 1.1 });
-  // Soft atmospheric glow on lone tree during twilight explanation (no harsh yellow trapezoid!)
-  vfx.addGodRay([TREE_POS[0], 4.2, TREE_POS[2]], {
-    radiusTop: 1.1, radiusBot: 3.1, height: 8.6, color: '#ffe899', opacity: 0.11, rotZ: 0.06, activeRange: [2126, 2672],
-  });
 
   return {
-    hemi, sun, fillLight, sky, clouds, vfx,
+    hemi, sun, fillLight, sky, clouds, vfx, treeBeaconLight,
     treePivot, stump, treeShadow, treeShadowMat, arrowSign, sedanRig, sheriffRig, sRed, sBlue,
     towRig, chairRig, povRig, laserLine, reticle, lighthouse, TREE_POS,
   };
@@ -397,6 +390,9 @@ export function updateWorld(refs, W, f, camera) {
   refs.stump.visible = fall > 0.02 || Boolean(W.hideTree) || f >= 1496;
   refs.treeShadow.visible = !W.hideTree && fall < 0.85;
   refs.treeShadowMat.opacity = 0.82 * (1 - fall);
+
+  // Soft warm beacon PointLight during twilight explanation shots (natural glow, zero hard cone!)
+  refs.treeBeaconLight.intensity = W.beaconGlow ? 5.8 : 0;
 
   refs.arrowSign.group.visible = Boolean(W.showArrow);
   if (W.showArrow) {
@@ -434,18 +430,23 @@ export function updateWorld(refs, W, f, camera) {
     refs.povRig.wheel.rotation.z = -(W.pov.steer || 0);
   }
 
+  // Reticle locked dead-center on tree / arrow / stump facing camera directly (zero parallax offset!)
   refs.reticle.visible = Boolean(W.showReticle);
   if (W.showReticle) {
     const rScale = W.reticleScale ?? 1.0;
-    refs.reticle.position.set(refs.TREE_POS[0], W.reticleY ?? 2.2, refs.TREE_POS[2] + 0.55);
-    refs.reticle.rotation.z = f * 0.05;
+    const tx = W.reticleX ?? refs.TREE_POS[0];
+    const ty = W.reticleY ?? 2.2;
+    const tz = W.reticleZ ?? refs.TREE_POS[2];
+    refs.reticle.position.set(tx, ty, tz);
+    refs.reticle.lookAt(camera.position);
+    refs.reticle.rotateZ(f * 0.05);
     refs.reticle.scale.setScalar(rScale * (0.94 + Math.sin(f * 0.35) * 0.10));
   }
 
   refs.laserLine.visible = Boolean(W.laserFrom);
   if (W.laserFrom) {
     const a = new THREE.Vector3(...W.laserFrom);
-    const b = new THREE.Vector3(refs.TREE_POS[0], W.reticleY ?? 2.2, refs.TREE_POS[2]);
+    const b = new THREE.Vector3(W.reticleX ?? refs.TREE_POS[0], W.reticleY ?? 2.2, W.reticleZ ?? refs.TREE_POS[2]);
     const len = a.distanceTo(b);
     refs.laserLine.position.copy(a).lerp(b, 0.5);
     refs.laserLine.scale.set(1, len, 1);
