@@ -1,4 +1,4 @@
-// Synced V8 Ricks-Style Short: "Target Fixation — The Lone Tree" (Final Polish Pass)
+// Synced V8 Ricks-Style Short: "Target Fixation — The Lone Tree" (Final Export Ready)
 // Exact Audio Duration: 95.00s (1:35.00) -> 2,850 frames @ 30 fps
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
@@ -149,7 +149,7 @@ const CAM_KEYS = [
   // 05: Weekly crash — sedan front-first into tree
   { f: 403,  pos: [6.8, 2.2, 12.2],     look: [2.2, 1.1, 6.5],     fov: 42, cut: true },
   { f: 525,  pos: [6.0, 1.7, 7.2],      look: [3.2, 1.1, 1.8],     fov: 38 },
-  // 06: FIXED Worker right beside trunk + full Flashing Arrow centered cleanly!
+  // 06: Worker right beside trunk + full Flashing Arrow centered cleanly!
   { f: 526,  pos: [2.3, 2.0, 9.2],      look: [3.7, 1.95, 0.5],    fov: 38, cut: true },
   { f: 677,  pos: [2.8, 2.1, 8.2],      look: [3.8, 2.05, 0.5],    fov: 36 },
   // 07: Full Flashing Arrow sign
@@ -164,10 +164,10 @@ const CAM_KEYS = [
   // 10: Cash flying around Tow Driver
   { f: 964,  pos: [-1.6, 1.55, 6.2],    look: [-4.3, 1.25, 2.4],   fov: 36, cut: true },
   { f: 1056, pos: [-2.0, 1.65, 6.6],    look: [-4.3, 1.25, 2.4],   fov: 38 },
-  // 11: FIXED Front-Left 3/4 view of Sheriff Cruiser approaching! (full car fits cleanly!)
+  // 11: Front-Left 3/4 view of Sheriff Cruiser approaching!
   { f: 1057, pos: [-2.6, 1.85, 8.8],    look: [1.4, 1.0, 16.5],    fov: 40, cut: true },
   { f: 1173, pos: [-2.4, 1.70, 5.8],    look: [1.6, 1.0, 12.2],    fov: 38 },
-  // 12: FIXED Front-Left 3/4 crawl at 20 km/h (full Police Cruiser inside frame!)
+  // 12: Front-Left 3/4 crawl at 20 km/h
   { f: 1174, pos: [-2.4, 1.55, 4.6],    look: [1.6, 0.95, 11.0],   fov: 38, cut: true },
   { f: 1265, pos: [-2.2, 1.45, 0.4],    look: [1.8, 0.95, 6.4],    fov: 38 },
   // 13: POV Inside Sheriff Car
@@ -179,16 +179,16 @@ const CAM_KEYS = [
   // 15: Furious Sheriff close-up
   { f: 1426, pos: [-0.2, 1.45, 4.9],    look: [1.8, 1.08, 1.4],    fov: 34, cut: true },
   { f: 1495, pos: [0.3, 1.42, 4.3],     look: [1.8, 1.08, 1.4],    fov: 32 },
-  // 16: FIXED Sheriff standing right next to trunk chopping into wood!
+  // 16: Sheriff standing right next to trunk chopping into wood!
   { f: 1496, pos: [1.2, 1.70, 6.4],     look: [3.65, 1.40, 0.3],   fov: 38, cut: true },
   { f: 1599, pos: [1.7, 1.62, 5.6],     look: [3.70, 1.35, 0.3],   fov: 36 },
   // 17: Tree topples down crashing to the grass!
   { f: 1600, pos: [1.5, 2.2, 9.8],      look: [5.2, 2.2, 0.0],     fov: 42, cut: true },
   { f: 1680, pos: [2.5, 1.8, 9.0],      look: [6.4, 1.0, 0.0],     fov: 42 },
-  // 18: FIXED Tow driver standing cleanly BESIDE chair watching business collapse!
+  // 18: Tow driver standing cleanly beside chair watching business collapse!
   { f: 1681, pos: [-0.6, 1.55, 6.6],    look: [-3.35, 1.25, 2.7],  fov: 36, cut: true },
   { f: 1750, pos: [-1.0, 1.52, 5.9],    look: [-3.35, 1.25, 2.7],  fov: 34 },
-  // 19: FIXED Rear-Left 3/4 view showing FULL Police Cruiser + empty road + fallen tree!
+  // 19: Rear-Left 3/4 view showing full Police Cruiser + empty road + fallen tree!
   { f: 1751, pos: [-3.2, 2.45, 19.8],   look: [1.8, 1.05, 8.8],    fov: 42, cut: true },
   { f: 1886, pos: [-2.8, 2.10, 13.8],   look: [2.4, 1.00, 3.8],    fov: 40 },
   // 20: POV drifting straight toward remaining STUMP!
@@ -338,7 +338,6 @@ export function update(frame, { scene, camera }) {
   } else if (S.id === 's15_furious') {
     W.sheriff = { x: 3.3, z: 2.4, ry: Math.PI - 0.42 };
   } else if (S.id === 's16_chop_tree') {
-    // Keep crashed cruiser slightly back so Sheriff has clean room right beside trunk!
     W.sheriff = { x: 3.2, z: 3.2, ry: Math.PI - 0.42 };
   } else if (S.id === 's19_fixed_back') {
     const u = ramp(frame, 1751, 1886);
@@ -356,7 +355,7 @@ export function update(frame, { scene, camera }) {
     W.laserFrom = [0.6, 1.5, 9.5];
   } else if (S.id === 's26_eye_lock') {
     W.showReticle = true;
-    W.reticleX = 3.95; W.reticleY = 2.8; W.reticleZ = 0.72; // Dead-center on arrow sign!
+    W.reticleX = 3.95; W.reticleY = 2.8; W.reticleZ = 0.72;
     W.reticleScale = 0.82;
     W.laserFrom = [1.4, 1.4, 8.8];
   } else if (S.id === 's27_pov_steer') {
@@ -365,7 +364,6 @@ export function update(frame, { scene, camera }) {
     W.showReticle = true;
     W.reticleX = 3.95; W.reticleY = 2.8; W.reticleZ = 0.72;
     W.reticleScale = 0.68;
-    // Start laser cleanly ahead of hood center so perspective doesn't distort near lens!
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     W.laserFrom = [
       camera.position.x + fwd.x * 2.4,
@@ -374,7 +372,7 @@ export function update(frame, { scene, camera }) {
     ];
   } else if (S.id === 's28_stump_end') {
     W.showReticle = true;
-    W.reticleX = 4.1; W.reticleY = 0.34; W.reticleZ = 0.0; // Dead-center on stump!
+    W.reticleX = 4.1; W.reticleY = 0.34; W.reticleZ = 0.0;
     W.reticleScale = 0.42;
     W.laserFrom = [2.6, 0.95, 5.2];
   }
@@ -391,7 +389,6 @@ export function update(frame, { scene, camera }) {
     focusTarget = [W.sedan.x, 1.0, W.sedan.z];
   } else if (S.id === 's06_nail_arrow') {
     worker.group.visible = true;
-    // Worker stands right next to tree trunk holding wrench up toward sign!
     worker.update(camera, {
       pos: [3.22, 0, 0.72], expr: 'focused', pose: 'holdTool', facing: 1,
       eyeLook: [0.6, 0.4], blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.35, ...idle(frame, 4),
@@ -428,7 +425,6 @@ export function update(frame, { scene, camera }) {
     focusTarget = [1.8, 1.35, 1.4];
   } else if (S.id === 's16_chop_tree') {
     sheriff.group.visible = true;
-    // Sheriff stands right beside trunk so his axe actually chops into the wood!
     sheriff.update(camera, {
       pos: [3.28, 0, 0.35], expr: 'fireEyes', pose: 'chop', facing: 1,
       blink: 0, mouthOpen: 0.5, phase: frame * 0.45, ...idle(frame, 1), ...talkBounce(frame, 0.6, 'angry', 1),
@@ -436,7 +432,6 @@ export function update(frame, { scene, camera }) {
     focusTarget = [3.65, 1.35, 0.3];
   } else if (S.id === 's18_tow_cry') {
     towDriver.group.visible = true;
-    // Stands cleanly BESIDE the lawn chair (zero clipping!)
     towDriver.update(camera, {
       pos: [-3.05, 0, 2.85], expr: 'sweatBurst', pose: 'panic', facing: 1,
       blink: 0, mouthOpen: 0.75, phase: frame * 0.4, ...idle(frame, 2), ...talkBounce(frame, 0.8, 'shock', 2),
@@ -454,7 +449,7 @@ export function update(frame, { scene, camera }) {
   } else if (S.id === 's25_lighthouse') {
     focusTarget = [180.0, 4.8, -4.5];
     cinf = 1.4;
-    badges = [{ text: 'เด่นเหมือนประภาคาร!', x: 0.5, y: 0.14, color: '#FFE047' }];
+    badges = [{ text: 'เด่นเหมือนประภาคาร!', x: 0.5, y: 0.10, color: '#FFE047' }];
   } else if (S.id === 's26_eye_lock') {
     focusTarget = [4.0, 2.6, 0.5];
     badges = [{ text: '👁️ สายตาล็อกเป้า!', x: 0.5, y: 0.19, color: '#FF3B30' }];
