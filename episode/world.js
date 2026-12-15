@@ -1,4 +1,4 @@
-// 5-Zone V10 Reference-Grade Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
+// 5-Zone V10 Reference-Grade Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน" (Final Export Ready)
 import * as THREE from 'three';
 import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -44,9 +44,6 @@ function createBurlapTex() {
   return tex;
 }
 
-/**
- * Bright Creamy-Sand Cracked Isan Drought Earth Texture (clean & airy like reference video!)
- */
 function createCrackedEarthTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
@@ -87,10 +84,6 @@ function createCrackedEarthTex() {
   return tex;
 }
 
-/**
- * High-Altitude Detailed Micro-Patchwork Isan Rice Fields Map (hundreds of tiny irregular plots,
- * pale straw / sand / muted green-gold variation, scattered tree-cluster dots & winding river!)
- */
 function createAerialRiceMapTex() {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 1024;
@@ -102,7 +95,6 @@ function createAerialRiceMapTex() {
   let seed = 42;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-  // Draw irregular subdivided rice field strips (looks genuinely thousands of feet up!)
   let y = 0;
   while (y < 1024) {
     const rowH = 18 + Math.floor(rnd() * 26);
@@ -111,11 +103,9 @@ function createAerialRiceMapTex() {
       const colW = 20 + Math.floor(rnd() * 34);
       ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
       ctx.fillRect(x, y, colW, rowH);
-      // Thin subtle earthen bund line
       ctx.strokeStyle = 'rgba(138, 114, 68, 0.42)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(x + 0.5, y + 0.5, colW - 1, rowH - 1);
-      // Occasional tiny scattered dark-green tree clusters along field edges
       if (rnd() < 0.22) {
         const tx = x + 3 + rnd() * (colW - 6);
         const ty = y + 3 + rnd() * (rowH - 6);
@@ -129,7 +119,6 @@ function createAerialRiceMapTex() {
     y += rowH;
   }
 
-  // Winding dirt road & meandering Isan river with pale sandy banks
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#d1b980';
   ctx.lineWidth = 16;
@@ -198,9 +187,6 @@ function createSculptedSaltSack(texBurlap, { showLabel = true, labelRotZ = 0 } =
   return g;
 }
 
-/**
- * Zone 1: White Royal Rainmaking Airplane Open Cargo Door with Green/Red Stripes & Micro-Fields Below!
- */
 function createCargoDoorAndSack(parent, texBurlap) {
   const g = new THREE.Group();
   parent.add(g);
@@ -210,11 +196,9 @@ function createCargoDoorAndSack(parent, texBurlap) {
   const matRed = toonMat('#dc2626', null, { roughness: 0.45 });
   const matFloor = toonMat('#64748b', null, { roughness: 0.78 });
 
-  // White cabin floor, left fuselage wall, ceiling & exterior green/red aviation livery stripes!
   addMesh(g, roundedBoxGeo(2.8, 0.14, 2.4, 0.04), matFloor, -0.55, 0, -0.1);
   addMesh(g, roundedBoxGeo(0.26, 2.7, 2.6, 0.04), matHull, -1.85, 1.35, -0.1);
   addMesh(g, roundedBoxGeo(2.8, 0.24, 2.6, 0.04), matHull, -0.55, 2.68, -0.1);
-  // Crisp aviation stripes running along outer edge of cargo doorframe
   addMesh(g, new THREE.BoxGeometry(0.12, 0.14, 2.62), matGreen, -1.72, 0.22, -0.1, 0, 0, 0, false);
   addMesh(g, new THREE.BoxGeometry(0.12, 0.07, 2.62), matRed,   -1.72, 0.34, -0.1, 0, 0, 0, false);
 
@@ -244,9 +228,6 @@ function createCargoDoorAndSack(parent, texBurlap) {
   return { group: g, pourSack, saltStream };
 }
 
-/**
- * Distant Hazy Pale Blue-Green Forest Treeline Ring (Atmospheric Perspective behind Isan palms!)
- */
 function createDistantTreeline(parent) {
   const g = new THREE.Group();
   parent.add(g);
@@ -267,9 +248,6 @@ function createDistantTreeline(parent) {
   return g;
 }
 
-/**
- * Crisp 2-Step Cel-Shaded Dynamic Rainmaking Cloud (clean white top / sharp cel shadow / storm black!)
- */
 function createDynamicCloud(parent, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -295,7 +273,6 @@ function createDynamicCloud(parent, x, y, z) {
       void main() {
         vec3 n = normalize(vNormalW);
         float lit = clamp((n.y * 0.5 + 0.5) * 0.62 + max(0.0, dot(n, normalize(uSunDir))) * 0.45, 0.0, 1.0);
-        // Clean 2-step anime/cel-shaded light break!
         float cel = smoothstep(0.44, 0.56, lit);
         vec3 col = mix(uBotColor, uTopColor, cel);
         gl_FragColor = vec4(col, 1.0);
@@ -353,15 +330,10 @@ function createCockpitStage(parent, x, y, z) {
   return { group: g, prop };
 }
 
-/**
- * Zone 5 Macro Science Scene (0:40–0:44 Reference Look!):
- * Pastel clouds ring + single soft diagonal sunbeam + white salt cube visible INSIDE clear blue droplet!
- */
 function createSaltScienceRig(parent) {
   const g = new THREE.Group();
   parent.add(g);
 
-  // Soft pastel cloud framing around macro background
   const matBgCloud = new THREE.MeshBasicMaterial({ color: '#eef7ff', transparent: true, opacity: 0.92 });
   const bgCoords = [[-2.4, 3.3, -2.5, 1.2], [2.3, 3.1, -2.5, 1.3], [-2.2, 0.4, -2.5, 1.4], [2.5, 0.5, -2.5, 1.25]];
   for (const [cx, cy, cz, r] of bgCoords) {
@@ -372,7 +344,6 @@ function createSaltScienceRig(parent) {
     g.add(m);
   }
 
-  // Single delicate diagonal warm sunbeam shaft
   const rayMat = new THREE.MeshBasicMaterial({
     color: '#fff7d6', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
   });
@@ -382,7 +353,6 @@ function createSaltScienceRig(parent) {
   ray.userData.hideInNd = true;
   g.add(ray);
 
-  // Sparkling crystalline white Salt Cube — stays visible INSIDE the swelling clear raindrop!
   const saltCube = addMesh(g, roundedBoxGeo(0.42, 0.42, 0.42, 0.05), new THREE.MeshStandardMaterial({
     color: '#ffffff', emissive: '#e0f2fe', emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.1,
   }), 0, 2.0, 0, 0.4, 0.5, 0.2, false);
@@ -400,7 +370,6 @@ function createSaltScienceRig(parent) {
     tinyDrops.push({ m, phi, rad, yOff });
   }
 
-  // Translucent glossy Giant Raindrop enveloping the white salt cube!
   const bigDrop = new THREE.Group();
   bigDrop.position.set(0, 2.0, 0);
   g.add(bigDrop);
@@ -411,7 +380,7 @@ function createSaltScienceRig(parent) {
   const bCone = addMesh(bigDrop, new THREE.ConeGeometry(0.60, 1.02, 24), matBig, 0, 0.56, 0, 0, 0, 0, false);
   bSph.userData.hideInNd = true;
   bCone.userData.hideInNd = true;
-  // Crisp white specular glint crescent on droplet surface
+
   const glint = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
   glint.position.set(-0.24, 0.18, 0.48);
   glint.scale.set(0.55, 1.35, 0.4);
@@ -525,7 +494,6 @@ export async function buildWorld(scene) {
   const z1 = new THREE.Group();
   root.add(z1);
 
-  // Massive 600x600 patchwork plain melting seamlessly into creamy horizon fog (zero hard edges!)
   const aerialMap = new THREE.Mesh(
     new THREE.PlaneGeometry(600, 600),
     toonMat('#ffffff', texAerialMap, { roughness: 0.96 })
@@ -573,7 +541,6 @@ export async function buildWorld(scene) {
   dryGround.receiveShadow = true;
   z2.add(dryGround);
 
-  // Hazy pale blue-green treeline behind palms for atmospheric depth!
   createDistantTreeline(z2);
 
   addMesh(z2, roundedBoxGeo(46, 0.24, 0.65, 0.08), toonMat('#c9ab72'), 0, 0.10, -4.5);
@@ -634,7 +601,7 @@ export async function buildWorld(scene) {
   z3.add(cockpitLight);
 
   // =========================================================================
-  // ZONE 4 (x = 840): RUSTIC THAI KITCHEN WITH WALL-MOUNTED SHELF (ZERO CLIPPING!)
+  // ZONE 4 (x = 840): RUSTIC THAI KITCHEN WITH WALL-MOUNTED SHELF
   // =========================================================================
   const z4 = new THREE.Group();
   z4.position.set(840, 0, 0);
@@ -650,17 +617,14 @@ export async function buildWorld(scene) {
   kitchenLight.position.set(0.1, 2.8, 1.4);
   z4.add(kitchenLight);
 
-  // Chest-height Wall-Mounted Rustic Wooden Shelf (z = -1.80 -> ZERO leg/body obstruction!)
   addMesh(z4, roundedBoxGeo(3.2, 0.10, 0.64, 0.03), toonMat('#cc905c', texWood), 0, 1.02, -1.80);
   addMesh(z4, new THREE.BoxGeometry(0.10, 0.42, 0.46), toonMat('#734c2e'), -1.15, 0.78, -1.86);
   addMesh(z4, new THREE.BoxGeometry(0.10, 0.42, 0.46), toonMat('#734c2e'),  1.15, 0.78, -1.86);
 
-  // Retro Red Radio, Fish Sauce Bottle & Warm Lantern sitting neatly on wall shelf
   addMesh(z4, roundedBoxGeo(0.46, 0.28, 0.20, 0.04), toonMat('#dc2626'), -1.02, 1.21, -1.82);
   addMesh(z4, new THREE.CylinderGeometry(0.07, 0.09, 0.36, 12), toonMat('#78350f'), 0.96, 1.25, -1.80);
   addMesh(z4, new THREE.CylinderGeometry(0.11, 0.13, 0.32, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.60, 1.23, -1.88);
 
-  // Hero Clay Salt Jar sitting cleanly on wall shelf at right-center (x = +0.34, y = 1.07, z = -1.72)
   const jarRig = new THREE.Group();
   jarRig.position.set(0.34, 1.07, -1.72);
   z4.add(jarRig);
@@ -743,20 +707,21 @@ export function updateWorld(refs, W, f, camera) {
     }
   }
 
+  // Deep storm-black darkening + planes cleanly separated in front of cloud (zero clipping!)
   const cScale = W.cloudScale ?? 1.0;
   refs.seedCloud.group.scale.setScalar(Math.max(0.01, cScale));
   refs.seedCloud.group.position.y = 2.2 + Math.sin(f * 0.08) * 0.12;
   const darkAmt = W.cloudDark ?? 0;
-  refs.seedCloud.uniforms.uTopColor.value.setRGB(1.0 - darkAmt * 0.72, 1.0 - darkAmt * 0.70, 1.0 - darkAmt * 0.64);
-  refs.seedCloud.uniforms.uBotColor.value.setRGB(0.65 - darkAmt * 0.56, 0.76 - darkAmt * 0.64, 0.89 - darkAmt * 0.72);
+  refs.seedCloud.uniforms.uTopColor.value.setRGB(1.0 - darkAmt * 0.78, 1.0 - darkAmt * 0.75, 1.0 - darkAmt * 0.68);
+  refs.seedCloud.uniforms.uBotColor.value.setRGB(0.65 - darkAmt * 0.58, 0.76 - darkAmt * 0.67, 0.89 - darkAmt * 0.76);
 
   refs.planeTop.visible = Boolean(W.showSandwich);
   refs.planeBot.visible = Boolean(W.showSandwich);
   if (W.showSandwich) {
     const u = W.sandwichU ?? 0.5;
-    refs.planeTop.position.set(-3.4 + u * 6.8, 3.80, -1.4);
+    refs.planeTop.position.set(-3.4 + u * 6.8, 4.15, -0.35);
     refs.planeTop.rotation.set(0, Math.PI * 0.5, 0.08);
-    refs.planeBot.position.set(3.4 - u * 6.8, 0.68, -1.1);
+    refs.planeBot.position.set(3.4 - u * 6.8, 0.25, -0.25);
     refs.planeBot.rotation.set(0, -Math.PI * 0.5, -0.08);
   }
 
@@ -776,7 +741,6 @@ export function updateWorld(refs, W, f, camera) {
     const pull = W.sciencePull ?? 0;
     const drop = W.scienceDrop ?? 0;
     const fallY = 2.0 - drop * drop * 4.8;
-    // Salt cube stays clearly visible INSIDE the translucent raindrop as it swells & falls!
     refs.saltSci.saltCube.visible = true;
     refs.saltSci.saltCube.position.y = fallY;
     refs.saltSci.saltCube.rotation.set(f * 0.04, f * 0.06, 0.2);
