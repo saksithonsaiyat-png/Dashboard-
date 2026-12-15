@@ -1,8 +1,5 @@
 import * as THREE from 'three';
 
-/**
- * V8 Stylized PBR Material — rich light/shadow response on curved surfaces.
- */
 export function toonMat(color, map = null, extra = {}) {
   const cleanExtra = { ...extra };
   delete cleanExtra.gradientMap;
@@ -17,18 +14,19 @@ export function toonMat(color, map = null, extra = {}) {
 }
 
 /**
- * Rich 3-Stop Atmospheric Sky Dome with Visible Glowing Sun Disc & Warm Corona.
- * Designed for ACES Filmic grading so the sky stays deep vivid blue (never washes out white).
+ * Reference-Grade 3-Stop Atmospheric Sky Dome with Creamy-White Horizon Haze Band.
+ * Melts distant patchwork terrain smoothly into the sky (zero hard flat cutoffs!).
  */
 export function createSkyDome(
   scene,
   {
-    top = '#0b3b9e',
-    mid = '#1d6ed6',
-    horizon = '#74bbf0',
-    sunColor = '#ffe28a',
+    top = '#0b5fd6',
+    mid = '#52a8f5',
+    horizon = '#f4f1e4',
+    sunColor = '#fff0b8',
     sunDir = [0.36, 0.28, -0.89],
     sunSize = 1.0,
+    hazeBand = 0.22,
   } = {}
 ) {
   const uniforms = {
@@ -38,10 +36,11 @@ export function createSkyDome(
     uSunCol: { value: new THREE.Color(sunColor) },
     uSunDir: { value: new THREE.Vector3(sunDir[0], sunDir[1], sunDir[2]).normalize() },
     uSunSize: { value: sunSize },
+    uHazeBand: { value: hazeBand },
   };
 
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(130, 32, 20),
+    new THREE.SphereGeometry(260, 32, 24),
     new THREE.ShaderMaterial({
       uniforms,
       side: THREE.BackSide,
@@ -56,49 +55,52 @@ export function createSkyDome(
       `,
       fragmentShader: /* glsl */ `
         uniform vec3 uTop, uMid, uHor, uSunCol, uSunDir;
-        uniform float uSunSize;
+        uniform float uSunSize, uHazeBand;
         varying vec3 vDir;
         void main() {
           vec3 d = normalize(vDir);
-          // Remap vertical elevation so level cameras show rich mid-to-deep sky blue!
-          float h = clamp(d.y * 2.35, 0.0, 1.0);
-          vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.36, h));
-          col = mix(col, uTop, smoothstep(0.28, 0.95, h));
+          float y = d.y;
 
-          // Subtle warm atmospheric scatter around sun direction
+          // Rich cobalt-blue zenith -> crisp pastel mid-sky -> luminous creamy-white horizon band!
+          float h = clamp(y * 1.95, 0.0, 1.0);
+          vec3 col = mix(uHor, uMid, smoothstep(0.02, 0.34, h));
+          col = mix(col, uTop, smoothstep(0.28, 0.92, h));
+
+          // Extra glowing warm atmospheric horizon haze ribbon right along y = 0
+          float band = exp(-abs(y) * 9.5) * uHazeBand;
+          col = mix(col, uHor * 1.06, clamp(band, 0.0, 0.65));
+
+          // Visible glowing sun disc + atmospheric scatter
           float sDot = max(0.0, dot(d, normalize(uSunDir)));
           if (uSunSize > 0.01) {
-            // Wide soft warm halo
-            col += uSunCol * 0.24 * pow(sDot, 6.0) * min(uSunSize, 1.4);
-            // Tight bright corona
-            col += uSunCol * 0.55 * pow(sDot, 36.0) * min(uSunSize, 1.4);
-            // Crisp visible Sun Disc
-            float disc = smoothstep(1.0 - uSunSize * 0.0045, 1.0 - uSunSize * 0.0014, sDot);
-            col = mix(col, uSunCol * 1.45, disc);
+            col += uSunCol * 0.18 * pow(sDot, 6.0) * min(uSunSize, 1.4);
+            col += uSunCol * 0.45 * pow(sDot, 36.0) * min(uSunSize, 1.4);
+            float disc = smoothstep(1.0 - uSunSize * 0.0042, 1.0 - uSunSize * 0.0014, sDot);
+            col = mix(col, uSunCol * 1.38, disc);
           }
 
-          // Darken slightly below horizon
-          col = mix(col * 0.65, col, smoothstep(-0.15, 0.02, d.y));
+          // Smooth ground-side blend to horizon color (prevents dark band under high-altitude terrain!)
+          col = mix(uHor * 0.92, col, smoothstep(-0.18, 0.01, y));
           gl_FragColor = vec4(col, 1.0);
         }
       `,
     })
   );
   mesh.userData.isSky = true;
+  mesh.userData.hideInNd = true;
   scene.add(mesh);
   return { mesh, uniforms };
 }
 
 /**
- * Stylized 3D Volumetric-Look Clouds (fog-immune with warm lit tops & cool shadowed undersides)
- * Positioned cleanly inside 9:16 framing so clouds are always vivid and unmistakable.
+ * Crisp 2-Step Cel-Shaded 3D Clouds (bright sunlit white tops + clean soft blue-gray undersides)
  */
-export function createCloudCluster(parent, count = 14, spreadX = 36, y = 8.5, z = -34) {
+export function createCloudCluster(parent, count = 14, spreadX = 40, y = 11.5, z = -42) {
   const group = new THREE.Group();
   const uniforms = {
-    uSunDir: { value: new THREE.Vector3(0.36, 0.28, -0.89).normalize() },
-    uTopColor: { value: new THREE.Color('#fffdf6') },
-    uBotColor: { value: new THREE.Color('#6f9ed4') },
+    uSunDir: { value: new THREE.Vector3(0.36, 0.65, 0.55).normalize() },
+    uTopColor: { value: new THREE.Color('#ffffff') },
+    uBotColor: { value: new THREE.Color('#b6cce6') },
   };
 
   const mat = new THREE.ShaderMaterial({
@@ -118,10 +120,10 @@ export function createCloudCluster(parent, count = 14, spreadX = 36, y = 8.5, z 
         vec3 n = normalize(vWorldNormal);
         float up = n.y * 0.5 + 0.5;
         float sunLit = max(0.0, dot(n, normalize(uSunDir)));
-        float shade = clamp(up * 0.68 + sunLit * 0.42, 0.0, 1.0);
-        vec3 col = mix(uBotColor, uTopColor, smoothstep(0.18, 0.82, shade));
-        // Subtle sunlit silver lining on edges facing sun
-        col += uTopColor * 0.16 * pow(sunLit, 3.0);
+        float shade = clamp(up * 0.65 + sunLit * 0.40, 0.0, 1.0);
+        // Clean 2-step cel-shaded light/shadow separation!
+        float cel = smoothstep(0.46, 0.58, shade);
+        vec3 col = mix(uBotColor, uTopColor, cel);
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -131,24 +133,25 @@ export function createCloudCluster(parent, count = 14, spreadX = 36, y = 8.5, z 
   for (let i = 0; i < count; i++) {
     const cg = new THREE.Group();
     const parts = [
-      [0, 0.1, 0, 1.65],
-      [-1.45, -0.22, 0.15, 1.18],
-      [1.52, -0.18, -0.12, 1.25],
-      [-0.55, 0.72, 0.12, 1.08],
-      [0.65, 0.62, -0.08, 1.12],
-      [2.35, -0.35, 0.05, 0.85],
+      [0, 0.12, 0, 1.65],
+      [-1.48, -0.22, 0.15, 1.22],
+      [1.55, -0.18, -0.12, 1.28],
+      [-0.55, 0.72, 0.12, 1.12],
+      [0.65, 0.62, -0.08, 1.15],
+      [2.40, -0.35, 0.05, 0.88],
     ];
     for (const [px, py, pz, r] of parts) {
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat);
       m.position.set(px, py, pz);
-      m.scale.set(1.28, 0.72, 0.86);
+      m.scale.set(1.32, 0.70, 0.86);
       m.userData.isCloud = true;
+      m.userData.hideInNd = true;
       cg.add(m);
     }
 
     const baseX = ((i / count) - 0.5) * spreadX * 2;
-    const cy = y + (i % 3) * 2.2 - 1.2;
-    const cz = z - (i % 4) * 5.8;
+    const cy = y + (i % 3) * 2.4 - 1.2;
+    const cz = z - (i % 4) * 6.5;
     cg.position.set(baseX, cy, cz);
     cg.scale.setScalar(1.05 + (i % 3) * 0.35);
     group.add(cg);
@@ -169,9 +172,6 @@ export function createCloudCluster(parent, count = 14, spreadX = 36, y = 8.5, z 
   };
 }
 
-/**
- * Multi-puff stylized 3D tree with rich shadow depth.
- */
 export function createStylizedTree(parent, x, z, { scale = 1, leafColor = '#3f8a3c', trunkColor = '#6b4428' } = {}) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -193,9 +193,6 @@ export function createStylizedTree(parent, x, z, { scale = 1, leafColor = '#3f8a
   return g;
 }
 
-/**
- * Animated Stylized 3D Water Surface.
- */
 export function createWaterSurface(parent, w = 24, d = 24, y = 0.05, { deepColor = '#1e78b8', foamColor = '#b8e8ff' } = {}) {
   const uniforms = {
     uTime: { value: 0 },
