@@ -1,18 +1,20 @@
-// 5-Zone V8 Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
-// Loads all 5 Draco-compressed .glb models from ./assets/ + Procedural Mechanics & VFX
+// 5-Zone V8 Full-3D Animated World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
+// Uses Real Animated 3D Characters (Soldier.glb & farmer.glb) + 5 .glb Props
 import * as THREE from 'three';
-import { stone, grass, wood, planks, radial } from '../engine/paint.js';
+import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
 import { roundedBoxGeo, createOrganicTree } from '../engine/props-kit.js';
-import { loadGlbModel } from '../engine/asset-loader.js';
+import { loadGlbModel, loadAnimatedCharacter } from '../engine/asset-loader.js';
 import { VfxSystem } from '../engine/vfx.js';
 
 // ============================================================================
-// ปรับทิศหันหน้าของโมเดล .GLB ทั้ง 5 ตัวตรงนี้ (หน่วยเป็นองศา: 0, 90, -90, 180)
-// ถ้าเช็กใน Contact Sheet แล้วเครื่องบิน ควาย หรือเถียงนาหันผิดด้าน แก้เลขนี้ได้เลย
+// ปรับทิศหันหน้าของโมเดล .GLB ทั้ง 7 ตัวตรงนี้ (หน่วยเป็นองศา: 0, 90, -90, 180)
+// ถ้ารอบเช็ก Contact Sheet เห็นตัวละครหรือพร็อพตัวไหนหันหลัง/หันข้าง แก้เลขนี้ได้เลย
 // ============================================================================
 const DEG = Math.PI / 180;
 const MODEL_YAW = {
+  Soldier:       180 * DEG, // โมเดล Soldier.glb ส่วนใหญ่หันหน้าไป -Z จึงหมุน 180° ให้หันเข้ากล้อง (+Z)
+  farmer:        0 * DEG,
   prop_plane:    0 * DEG,
   water_buffalo: 0 * DEG,
   thai_hut:      0 * DEG,
@@ -31,22 +33,39 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, 
 }
 
 /**
- * Procedural Cracked Dry Isan Earth Texture (looks vivid & unmistakably parched!)
+ * Woven Burlap Canvas Texture for the 50kg Salt Sack
  */
+function createBurlapTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#d6b98c';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = 'rgba(130, 95, 52, 0.24)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 256; i += 6) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createCrackedEarthTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#c9a66b';
   ctx.fillRect(0, 0, 512, 512);
-  // Warm dry clay patches
   for (let i = 0; i < 65; i++) {
     ctx.fillStyle = i % 2 === 0 ? 'rgba(181,139,79,0.35)' : 'rgba(222,192,135,0.32)';
     ctx.beginPath();
     ctx.arc((i * 83) % 512, (i * 137) % 512, 22 + (i % 4) * 14, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Bold dark drought cracks (Voronoi-style polygonal fissures)
   ctx.strokeStyle = '#5c4123';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
@@ -62,8 +81,7 @@ function createCrackedEarthTex() {
   for (let i = 0; i < pts.length; i++) {
     for (let j = i + 1; j < pts.length; j++) {
       const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
-      const d = Math.hypot(dx, dy);
-      if (d < 106) {
+      if (Math.hypot(dx, dy) < 106) {
         ctx.beginPath();
         ctx.moveTo(pts[i][0], pts[i][1]);
         ctx.lineTo((pts[i][0] + pts[j][0]) * 0.5 + ((i % 3) - 1) * 8, (pts[i][1] + pts[j][1]) * 0.5 + ((j % 3) - 1) * 8);
@@ -79,9 +97,6 @@ function createCrackedEarthTex() {
   return tex;
 }
 
-/**
- * High-Altitude Patchwork Yellow-Dry Rice Fields + Winding River Map (for Aerial Shots)
- */
 function createAerialRiceMapTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
@@ -98,7 +113,6 @@ function createAerialRiceMapTex() {
       ctx.strokeRect(x + 1, y + 1, 62, 46);
     }
   }
-  // Winding dried-down Isan river cutting across patchwork fields
   ctx.strokeStyle = '#5c9ec9';
   ctx.lineWidth = 18;
   ctx.lineCap = 'round';
@@ -111,10 +125,7 @@ function createAerialRiceMapTex() {
   return tex;
 }
 
-/**
- * Canvas Label Helper (for "เกลือ 50 กก.", "เกลือ", "ตำราฝนหลวง")
- */
-function createLabelPlane(text, subText, { w = 0.72, h = 0.42, bg = '#f5e6c8', fg = '#1e293b', border = '#8c6239' } = {}) {
+function createLabelPlane(text, subText, { w = 0.44, h = 0.28, bg = '#f8f0dc', fg = '#1e293b', border = '#8c6239' } = {}) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 160;
   const ctx = c.getContext('2d');
@@ -125,12 +136,12 @@ function createLabelPlane(text, subText, { w = 0.72, h = 0.42, bg = '#f5e6c8', f
   ctx.strokeRect(6, 6, 244, 148);
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
-  ctx.font = '800 44px "Kanit", sans-serif';
-  ctx.fillText(text, 128, subText ? 76 : 96);
+  ctx.font = '800 42px "Kanit", sans-serif';
+  ctx.fillText(text, 128, subText ? 74 : 96);
   if (subText) {
-    ctx.font = '700 30px "Kanit", sans-serif';
+    ctx.font = '700 28px "Kanit", sans-serif';
     ctx.fillStyle = '#b91c1c';
-    ctx.fillText(subText, 128, 122);
+    ctx.fillText(subText, 128, 120);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -138,45 +149,77 @@ function createLabelPlane(text, subText, { w = 0.72, h = 0.42, bg = '#f5e6c8', f
 }
 
 /**
- * Zone 1 Prop: Tilted Salt Sack "เกลือ 50 กก." + Open Airplane Cargo Bay Frame
+ * Sculpted Organic Burlap Salt Sack (bulging belly + cinched neck + rope + crisp label)
  */
-function createCargoDoorAndSack(parent) {
+function createSculptedSaltSack(texBurlap, { showLabel = true } = {}) {
+  const g = new THREE.Group();
+  const matSack = toonMat('#e5cca0', texBurlap, { roughness: 0.94 });
+  const matRope = toonMat('#7c4a21', null, { roughness: 0.9 });
+
+  // Bulging organic lower body (squashed sphere + tapered cylinder)
+  const belly = addMesh(g, new THREE.SphereGeometry(0.24, 16, 12), matSack, 0, -0.06, 0);
+  belly.scale.set(1.05, 1.38, 0.78);
+  const topNeck = addMesh(g, new THREE.CylinderGeometry(0.10, 0.19, 0.24, 14), matSack, 0, 0.24, 0);
+  topNeck.scale.set(1.0, 1.0, 0.78);
+  // Rope tie & flared open pouring cuff
+  addMesh(g, new THREE.TorusGeometry(0.11, 0.022, 8, 16), matRope, 0, 0.28, 0, Math.PI / 2, 0, 0);
+  const cuff = addMesh(g, new THREE.CylinderGeometry(0.14, 0.09, 0.11, 14), matSack, 0, 0.35, 0);
+  cuff.scale.set(1.0, 1.0, 0.78);
+  // White salt mound visible inside open mouth
+  addMesh(g, new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 0, 0.37, 0, 0, 0, 0, false);
+
+  if (showLabel) {
+    const lbl = createLabelPlane('เกลือ', '50 กก.', { w: 0.26, h: 0.18, bg: '#faf1db', fg: '#1e293b', border: '#8c6239' });
+    lbl.position.set(0, -0.04, 0.195);
+    g.add(lbl);
+  }
+  return g;
+}
+
+/**
+ * Zone 1: Realistic Open Airplane Cargo Bay + Sculpted Pouring Burlap Salt Sack
+ */
+function createCargoDoorAndSack(parent, texBurlap) {
   const g = new THREE.Group();
   parent.add(g);
 
-  const matHull = toonMat('#cbd5e1', null, { roughness: 0.45, metalness: 0.25 });
-  const matDark = toonMat('#334155', null, { roughness: 0.55 });
-  const matFloor = toonMat('#475569', null, { roughness: 0.75 });
-  const matSack = toonMat('#e6d2ab', null, { roughness: 0.9 });
+  const matHull = toonMat('#cbd5e1', null, { roughness: 0.45, metalness: 0.28 });
+  const matRib = toonMat('#64748b', null, { roughness: 0.55, metalness: 0.35 });
+  const matFloor = toonMat('#475569', null, { roughness: 0.78 });
 
-  // Open airplane cargo floor + doorframe framing left/top/bottom
-  addMesh(g, roundedBoxGeo(3.6, 0.16, 2.8, 0.04), matFloor, 0, 0, 0);
-  addMesh(g, roundedBoxGeo(0.28, 2.8, 2.8, 0.04), matHull, -1.65, 1.4, 0);
-  addMesh(g, roundedBoxGeo(3.6, 0.28, 2.8, 0.04), matHull, 0, 2.75, 0);
-  addMesh(g, roundedBoxGeo(0.22, 2.8, 0.24, 0.04), matDark, 1.55, 1.4, -1.25);
-
-  // Stacked spare salt sacks inside cabin left
-  for (let i = 0; i < 3; i++) {
-    addMesh(g, roundedBoxGeo(0.68, 0.30, 0.46, 0.10), matSack, -1.05, 0.22 + i * 0.28, -0.45, 0, 0.15 * i, 0);
+  // Cargo floor & cabin ribs framing open right-side drop door cleanly
+  addMesh(g, roundedBoxGeo(3.6, 0.14, 2.8, 0.04), matFloor, -0.2, 0, 0);
+  addMesh(g, roundedBoxGeo(0.24, 2.7, 2.8, 0.04), matHull, -1.85, 1.35, 0);
+  addMesh(g, roundedBoxGeo(3.6, 0.24, 2.8, 0.04), matHull, -0.2, 2.68, 0);
+  addMesh(g, roundedBoxGeo(0.16, 2.6, 0.18, 0.03), matRib, 1.48, 1.35, -1.28);
+  // Subtle interior cabin ribs along back wall
+  for (let i = -1; i <= 0; i++) {
+    addMesh(g, new THREE.BoxGeometry(0.10, 2.6, 0.12), matRib, -1.68, 1.35, i * 0.9);
   }
 
-  // Hero tilted Salt Sack being poured out the open door!
-  const pourSack = new THREE.Group();
-  pourSack.position.set(0.32, 0.92, -0.35);
-  pourSack.rotation.z = -0.68;
-  g.add(pourSack);
-  addMesh(pourSack, roundedBoxGeo(0.56, 0.86, 0.38, 0.14), matSack, 0, 0, 0);
-  const lbl = createLabelPlane('เกลือ', '50 กก.', { w: 0.44, h: 0.32, bg: '#f8edd6', fg: '#1e293b', border: '#9a7b4f' });
-  lbl.position.set(0, 0.02, 0.195);
-  pourSack.add(lbl);
+  // Stacked spare burlap salt sacks neatly inside left cabin
+  for (let i = 0; i < 3; i++) {
+    const sp = createSculptedSaltSack(texBurlap, { showLabel: false });
+    sp.position.set(-1.18, 0.24 + i * 0.28, -0.55);
+    sp.rotation.set(Math.PI * 0.48, 0.25 * i, 0.15);
+    sp.scale.setScalar(0.85);
+    g.add(sp);
+  }
 
-  // White pouring stream of salt grains out the mouth of sack
+  // Hero Sculpted Burlap Sack held at waist height & tilted out the door!
+  const pourSack = createSculptedSaltSack(texBurlap, { showLabel: true });
+  pourSack.position.set(0.30, 0.92, -0.28);
+  pourSack.rotation.set(0.08, 0.15, -1.05);
+  pourSack.scale.setScalar(1.08);
+  g.add(pourSack);
+
+  // Soft tapering pouring salt stream cascading downward into the sky
   const saltStream = new THREE.Mesh(
-    new THREE.ConeGeometry(0.18, 2.2, 12),
-    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78 })
+    new THREE.ConeGeometry(0.14, 2.1, 12),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.72 })
   );
-  saltStream.position.set(0.62, -0.25, -0.35);
-  saltStream.rotation.z = 0.28;
+  saltStream.position.set(0.76, -0.22, -0.28);
+  saltStream.rotation.z = 0.22;
   saltStream.userData.hideInNd = true;
   g.add(saltStream);
 
@@ -184,85 +227,111 @@ function createCargoDoorAndSack(parent) {
 }
 
 /**
- * Zone 3 Prop: Multi-Puff Dynamic Rainmaking Cloud (scales tiny -> massive -> storm black!)
+ * Zone 3: Soft Volumetric-Look Dynamic Rainmaking Cloud (NO hard black plastic outlines!)
  */
 function createDynamicCloud(parent, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   parent.add(g);
 
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0.0 });
+  const uniforms = {
+    uTopColor: { value: new THREE.Color('#ffffff') },
+    uBotColor: { value: new THREE.Color('#8cb5e3') },
+    uSunDir: { value: new THREE.Vector3(0.4, 0.75, 0.5).normalize() },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: /* glsl */ `
+      varying vec3 vNormalW;
+      void main() {
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTopColor, uBotColor, uSunDir;
+      varying vec3 vNormalW;
+      void main() {
+        vec3 n = normalize(vNormalW);
+        float lit = clamp((n.y * 0.5 + 0.5) * 0.65 + max(0.0, dot(n, normalize(uSunDir))) * 0.45, 0.0, 1.0);
+        vec3 col = mix(uBotColor, uTopColor, smoothstep(0.16, 0.86, lit));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+
   const puffs = [
-    [0.0, 0.25, 0.0, 1.45],
-    [-1.35, -0.10, 0.18, 1.05],
-    [1.40, -0.05, -0.15, 1.12],
-    [-0.65, 0.88, 0.12, 0.98],
-    [0.72, 0.78, -0.08, 1.02],
-    [2.15, -0.28, 0.08, 0.82],
-    [-2.10, -0.30, -0.08, 0.78],
+    [0.0, 0.22, 0.0, 1.42],
+    [-1.30, -0.10, 0.16, 1.04],
+    [1.35, -0.06, -0.14, 1.10],
+    [-0.62, 0.85, 0.12, 0.96],
+    [0.70, 0.76, -0.08, 1.00],
+    [2.05, -0.26, 0.08, 0.80],
+    [-2.02, -0.28, -0.08, 0.76],
+    [0.05, -0.32, 0.48, 0.92],
   ];
   for (const [px, py, pz, r] of puffs) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 14), mat);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
     m.position.set(px, py, pz);
     m.scale.set(1.22, 0.82, 0.92);
-    m.castShadow = true;
-    m.receiveShadow = true;
+    // Mark as cloud so ink outline shader NEVER draws ugly black rings on puff seams!
+    m.userData.isCloud = true;
+    m.userData.hideInNd = true;
     g.add(m);
   }
-  return { group: g, mat };
+  return { group: g, uniforms };
 }
 
 /**
- * Zone 3 Prop: Pilot Cockpit Instrument Panel + Spinning Propeller + "ตำราฝนหลวง" Document
+ * Zone 3: Sleek Aviation Pilot Cockpit (clean compact gauges + handheld "ตำราฝนหลวง")
  */
 function createCockpitStage(parent, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   parent.add(g);
 
-  const matDash = toonMat('#1e293b', null, { roughness: 0.5 });
-  const matFrame = toonMat('#334155', null, { roughness: 0.45 });
-  // Cockpit windshield mullions & dashboard
-  addMesh(g, roundedBoxGeo(2.6, 0.75, 0.75, 0.06), matDash, 0, 0.38, -0.55);
-  addMesh(g, new THREE.BoxGeometry(0.12, 2.2, 0.12), matFrame, -1.25, 1.45, -0.55);
-  addMesh(g, new THREE.BoxGeometry(0.12, 2.2, 0.12), matFrame,  1.25, 1.45, -0.55);
-  addMesh(g, new THREE.BoxGeometry(2.65, 0.16, 0.16), matFrame, 0, 2.48, -0.55);
+  const matDash = toonMat('#18181b', null, { roughness: 0.55 });
+  const matBezel = toonMat('#3f3f46', null, { roughness: 0.4, metalness: 0.4 });
+  const matFrame = toonMat('#27272a', null, { roughness: 0.45 });
 
-  // Glowing instrument dials
+  // Glare-shield & instrument panel sitting cleanly below pilot chest (y <= 0.88)
+  addMesh(g, roundedBoxGeo(2.5, 0.72, 0.65, 0.06), matDash, 0, 0.42, 0.55);
+  addMesh(g, new THREE.BoxGeometry(0.10, 2.1, 0.10), matFrame, -1.18, 1.55, 0.45);
+  addMesh(g, new THREE.BoxGeometry(0.10, 2.1, 0.10), matFrame,  1.18, 1.55, 0.45);
+  addMesh(g, new THREE.BoxGeometry(2.46, 0.14, 0.14), matFrame, 0, 2.55, 0.45);
+
+  // Subtle realistic aviation gauges facing pilot/camera
   for (let i = -2; i <= 2; i++) {
-    addMesh(g, new THREE.CylinderGeometry(0.14, 0.14, 0.05, 14), new THREE.MeshBasicMaterial({ color: i === 0 ? '#38bdf8' : '#22c55e' }), i * 0.36, 0.65, -0.16, Math.PI / 2, 0, 0, false);
+    addMesh(g, new THREE.CylinderGeometry(0.085, 0.085, 0.03, 14), matBezel, i * 0.24, 0.66, 0.88, Math.PI / 2, 0, 0, false);
+    addMesh(g, new THREE.CylinderGeometry(0.068, 0.068, 0.035, 14), new THREE.MeshBasicMaterial({ color: i === 0 ? '#0ea5e9' : '#1e293b' }), i * 0.24, 0.66, 0.885, Math.PI / 2, 0, 0, false);
   }
 
-  // Spinning nose propeller visible out the windshield behind pilot
+  // Spinning blurred nose propeller outside rear/front window
   const prop = new THREE.Group();
-  prop.position.set(0, 1.25, -1.85);
+  prop.position.set(0, 1.38, -1.95);
   g.add(prop);
-  const matProp = new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.45 });
-  addMesh(prop, new THREE.BoxGeometry(1.7, 0.10, 0.04), matProp, 0, 0, 0, 0, 0, 0, false);
-  addMesh(prop, new THREE.BoxGeometry(0.10, 1.7, 0.04), matProp, 0, 0, 0, 0, 0, 0, false);
+  const matProp = new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.35 });
+  addMesh(prop, new THREE.BoxGeometry(1.65, 0.09, 0.03), matProp, 0, 0, 0, 0, 0, 0, false);
+  addMesh(prop, new THREE.BoxGeometry(0.09, 1.65, 0.03), matProp, 0, 0, 0, 0, 0, 0, false);
 
-  // "ตำราฝนหลวง" Paper Scroll held up in Shot 17!
-  const manual = createLabelPlane('ตำราฝนหลวง', 'ในหลวง ร.9', { w: 0.86, h: 0.56, bg: '#fef9e7', fg: '#1e3a8a', border: '#d97706' });
-  manual.position.set(0.32, 1.05, 0.18);
+  // Compact handheld "ตำราฝนหลวง" booklet — held neatly at lower-right (NEVER blocks face!)
+  const manual = createLabelPlane('ตำราฝนหลวง', 'ในหลวง ร.9', { w: 0.48, h: 0.32, bg: '#fef9e7', fg: '#1e3a8a', border: '#d97706' });
+  manual.position.set(0.32, 1.08, 0.42);
+  manual.rotation.y = -0.18;
   manual.visible = false;
   g.add(manual);
 
   return { group: g, prop, manual };
 }
 
-/**
- * Zone 5 Prop: Macro Science Scene — Salt Crystal Cube Pulling Water Droplets -> Giant Falling Raindrop!
- */
 function createSaltScienceRig(parent) {
   const g = new THREE.Group();
   parent.add(g);
 
-  // Sparkling crystalline white Salt Cube at center
   const saltCube = addMesh(g, roundedBoxGeo(0.56, 0.56, 0.56, 0.06), new THREE.MeshStandardMaterial({
     color: '#ffffff', roughness: 0.12, metalness: 0.15,
   }), 0, 2.0, 0, 0.4, 0.5, 0.2, false);
 
-  // 14 orbiting tiny moisture droplets pulled radially into the salt cube
   const matDrop = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.08, transparent: true, opacity: 0.88 });
   const tinyDrops = [];
   for (let i = 0; i < 14; i++) {
@@ -275,21 +344,17 @@ function createSaltScienceRig(parent) {
     tinyDrops.push({ m, phi, rad, yOff });
   }
 
-  // Swelling Giant Raindrop enveloping the salt cube and plummeting downward!
   const bigDrop = new THREE.Group();
   bigDrop.position.set(0, 2.0, 0);
   g.add(bigDrop);
   const matBig = new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.82 });
-  addMesh(bigDrop, new THREE.SphereGeometry(0.65, 22, 18), matBig, 0, -0.10, 0, 0, 0, 0, false);
-  addMesh(bigDrop, new THREE.ConeGeometry(0.61, 1.05, 22), matBig, 0, 0.56, 0, 0, 0, 0, false);
+  addMesh(bigDrop, new THREE.SphereGeometry(0.62, 22, 18), matBig, 0, -0.08, 0, 0, 0, 0, false);
+  addMesh(bigDrop, new THREE.ConeGeometry(0.58, 0.98, 22), matBig, 0, 0.54, 0, 0, 0, 0, false);
   bigDrop.scale.setScalar(0.01);
 
   return { group: g, saltCube, tinyDrops, bigDrop };
 }
 
-/**
- * Heavy 3D Rain Curtain (for Shots 19–21!)
- */
 function createRainCurtain(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -297,7 +362,7 @@ function createRainCurtain(parent, x, z) {
   const matRain = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.65 });
   const streaks = [];
   for (let i = 0; i < 56; i++) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 5), matRain);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.85, 5), matRain);
     const rx = ((i * 37) % 100) / 10 - 5.0;
     const ry = ((i * 53) % 70) / 10;
     const rz = ((i * 29) % 80) / 10 - 4.0;
@@ -315,8 +380,7 @@ export async function buildWorld(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  // Calibrated Rich Lighting (no white sky washout!)
-  const hemi = new THREE.HemisphereLight('#5ca4f0', '#3d3326', 0.36);
+  const hemi = new THREE.HemisphereLight('#5ca4f0', '#3d3326', 0.42);
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight('#ffe4a3', 3.05);
@@ -333,7 +397,7 @@ export async function buildWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fillLight = new THREE.DirectionalLight('#d8eaff', 0.72);
+  const fillLight = new THREE.DirectionalLight('#d8eaff', 0.78);
   fillLight.position.set(-10, 6.5, 14);
   scene.add(fillLight);
 
@@ -344,11 +408,14 @@ export async function buildWorld(scene) {
 
   const texCracked = createCrackedEarthTex();
   const texAerialMap = createAerialRiceMapTex();
-  const texPlank = planks({ seed: 44, base: '#9e6b43', rx: 5, ry: 5 });
-  const texWood = wood({ seed: 55, base: '#6e472b', rx: 2, ry: 2 });
+  const texBurlap = createBurlapTex();
+  const texPlank = planks({ seed: 44, base: '#a6744c', rx: 5, ry: 5 });
+  const texWood = wood({ seed: 55, base: '#7d5333', rx: 2, ry: 2 });
 
-  // Load all 5 Draco-compressed .glb models in parallel from ./assets/
-  const [glbPlane, glbBuffalo, glbHut, glbPalm, glbJar] = await Promise.all([
+  // Load 2 Animated 3D Characters + 5 Static 3D Props in parallel!
+  const [soldierChar, farmerChar, glbPlane, glbBuffalo, glbHut, glbPalm, glbJar] = await Promise.all([
+    loadAnimatedCharacter('./assets/Soldier.glb', { targetHeight: 1.78, rotY: MODEL_YAW.Soldier }),
+    loadAnimatedCharacter('./assets/farmer.glb',  { targetHeight: 1.72, rotY: MODEL_YAW.farmer }),
     loadGlbModel('./assets/prop_plane.glb', {
       targetLength: 4.8, rotY: MODEL_YAW.prop_plane,
       fallback: () => {
@@ -359,7 +426,7 @@ export async function buildWorld(scene) {
       },
     }),
     loadGlbModel('./assets/water_buffalo.glb', {
-      targetLength: 2.7, rotY: MODEL_YAW.water_buffalo,
+      targetLength: 2.95, rotY: MODEL_YAW.water_buffalo,
       fallback: () => {
         const g = new THREE.Group();
         addMesh(g, roundedBoxGeo(1.1, 1.0, 2.2, 0.25), toonMat('#3f3f46'), 0, 1.05, 0);
@@ -379,37 +446,40 @@ export async function buildWorld(scene) {
       fallback: () => createOrganicTree(new THREE.Group(), 0, 0, { scale: 2.0 }),
     }),
     loadGlbModel('./assets/clay_jar.glb', {
-      targetHeight: 0.72, rotY: MODEL_YAW.clay_jar,
+      targetHeight: 0.42, rotY: MODEL_YAW.clay_jar, // Fixed: realistic tabletop salt jar size!
       fallback: () => {
         const g = new THREE.Group();
-        addMesh(g, new THREE.CylinderGeometry(0.24, 0.20, 0.65, 16), toonMat('#9a5230'), 0, 0.33, 0);
+        addMesh(g, new THREE.CylinderGeometry(0.16, 0.14, 0.40, 16), toonMat('#9a5230'), 0, 0.20, 0);
         return g;
       },
     }),
   ]);
 
+  scene.add(soldierChar.group);
+  scene.add(farmerChar.group);
+
   // =========================================================================
-  // ZONE 1 (x = 0): HIGH-ALTITUDE AIRPLANE DOOR & AERIAL PATCHWORK MAP
+  // ZONE 1 (x = 0): HIGH-ALTITUDE CARGO DOOR & AERIAL PATCHWORK MAP
   // =========================================================================
   const z1 = new THREE.Group();
   root.add(z1);
 
-  // Far-below yellow patchwork Isan fields + winding river map
   const aerialMap = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), toonMat('#ffffff', texAerialMap, { roughness: 0.95 }));
   aerialMap.rotation.x = -Math.PI / 2;
   aerialMap.position.set(0, -14, -8);
   z1.add(aerialMap);
 
-  // Open Cargo Door + Salt Sack stage hovering high at y = 0
-  const cargoStage = createCargoDoorAndSack(z1);
+  const cargoStage = createCargoDoorAndSack(z1, texBurlap);
+  // Warm interior cabin bounce light so 3D Soldier is crisply lit!
+  const cabinLight = new THREE.PointLight('#fff3d6', 4.5, 9);
+  cabinLight.position.set(0.4, 2.1, 1.0);
+  z1.add(cabinLight);
 
-  // Exterior Flying Plane #1 (for wide aerial shots 02, 07, 08)
   const aerialPlane = new THREE.Group();
   aerialPlane.add(glbPlane.clone(true));
   aerialPlane.position.set(0, 1.2, -7.5);
   z1.add(aerialPlane);
 
-  // Sparkling floating salt crystals filling the clear blue sky (Shot 07)
   const skySaltGroup = new THREE.Group();
   z1.add(skySaltGroup);
   const saltMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -433,13 +503,11 @@ export async function buildWorld(scene) {
   z2.position.set(80, 0, 0);
   root.add(z2);
 
-  // Vast cracked drought earth floor
   const dryGround = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), toonMat('#e6c993', texCracked, { roughness: 0.95 }));
   dryGround.rotation.x = -Math.PI / 2;
   dryGround.receiveShadow = true;
   z2.add(dryGround);
 
-  // Earthen rice-field bund ridges (คันนา) + tufts of dry yellow grass
   addMesh(z2, roundedBoxGeo(46, 0.24, 0.65, 0.08), toonMat('#a88751'), 0, 0.10, -4.5);
   addMesh(z2, roundedBoxGeo(0.65, 0.24, 34, 0.08), toonMat('#a88751'), -5.5, 0.10, -4.0);
   for (let i = 0; i < 18; i++) {
@@ -447,14 +515,12 @@ export async function buildWorld(scene) {
     addMesh(z2, new THREE.ConeGeometry(0.16, 0.55, 6), toonMat('#c2a54f'), gx, 0.28, gz, 0, i, (i % 2 ? 0.18 : -0.18));
   }
 
-  // Thai Stilted Field Hut (thai_hut.glb) at back-left
   const hutRig = new THREE.Group();
   hutRig.position.set(-4.2, 0, -7.2);
   hutRig.rotation.y = 0.42;
   hutRig.add(glbHut);
   z2.add(hutRig);
 
-  // Row of tall Isan Sugar Palms (sugar_palm.glb) along horizon!
   const palmCoords = [[-9.5, -13], [-5.2, -15], [0.8, -14.5], [5.8, -13.5], [10.2, -12], [-12.5, -10]];
   for (let i = 0; i < palmCoords.length; i++) {
     const p = glbPalm.clone(true);
@@ -464,24 +530,22 @@ export async function buildWorld(scene) {
     z2.add(p);
   }
 
-  // Hero Water Buffalo (water_buffalo.glb) standing beside farmer
+  // Hero Water Buffalo positioned clearly in Shots 05 & 13!
   const buffaloRig = new THREE.Group();
-  buffaloRig.position.set(1.35, 0, -1.35);
-  buffaloRig.rotation.y = -0.55;
+  buffaloRig.position.set(0.85, 0, -1.65);
+  buffaloRig.rotation.y = -1.15; // Side-angle profile so buffalo silhouette is unmistakable!
   buffaloRig.add(glbBuffalo);
   z2.add(buffaloRig);
 
-  // High passing white clouds over the dry Isan field (Shots 04, 18)
   const passingCloud = createDynamicCloud(z2, 0, 9.2, -16);
   passingCloud.group.scale.setScalar(1.35);
 
-  // "ตำราฝนหลวง" held in field during tribute shot (Shot 18)
-  const fieldManual = createLabelPlane('ตำราฝนหลวง', 'ในหลวง ร.9', { w: 0.72, h: 0.46, bg: '#fef9e7', fg: '#1e3a8a', border: '#d97706' });
-  fieldManual.position.set(0.32, 1.38, -0.55);
+  // Compact handheld "ตำราฝนหลวง" held neatly at Soldier's side during Tribute Shot 18
+  const fieldManual = createLabelPlane('ตำราฝนหลวง', 'ในหลวง ร.9', { w: 0.42, h: 0.28, bg: '#fef9e7', fg: '#1e3a8a', border: '#d97706' });
+  fieldManual.position.set(0.42, 1.08, -0.65);
   fieldManual.visible = false;
   z2.add(fieldManual);
 
-  // Heavy Rain Curtain for Isan Field (Shot 19)
   const rainField = createRainCurtain(z2, 0, 0);
 
   // =========================================================================
@@ -491,72 +555,77 @@ export async function buildWorld(scene) {
   z3.position.set(160, 0, 0);
   root.add(z3);
 
-  // Hero Growable/Darkening Cloud (Shots 09, 10, 12)
   const seedCloud = createDynamicCloud(z3, 0, 2.2, -2.5);
 
-  // Two Planes for the "Sandwich Attack" (Upper Plane & Lower Plane!)
+  // Scaled-up Sandwich Attack Planes so BOTH planes are huge & unmistakable!
   const planeTop = new THREE.Group();
   planeTop.add(glbPlane.clone(true));
-  planeTop.scale.setScalar(0.75);
+  planeTop.scale.setScalar(1.12);
   z3.add(planeTop);
 
   const planeBot = new THREE.Group();
   planeBot.add(glbPlane.clone(true));
-  planeBot.scale.setScalar(0.75);
+  planeBot.scale.setScalar(1.12);
   z3.add(planeBot);
 
-  // Pilot Cockpit Sub-Stage tucked neatly at (x = 160 + 22 = 182) so it never overlaps cloud arena!
   const cockpit = createCockpitStage(z3, 22, 0, 0);
+  const cockpitLight = new THREE.PointLight('#fff5db', 4.8, 8);
+  cockpitLight.position.set(22, 2.1, 1.4);
+  z3.add(cockpitLight);
 
   // =========================================================================
-  // ZONE 4 (x = 240): RUSTIC THAI HUT KITCHEN & SALT JAR (clay_jar.glb)
+  // ZONE 4 (x = 240): BRIGHT WARM THAI HUT KITCHEN & REALISTIC SALT JAR
   // =========================================================================
   const z4 = new THREE.Group();
   z4.position.set(240, 0, 0);
   root.add(z4);
 
-  // Warm wooden hut floor & bamboo/plank walls
   const kFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), toonMat('#ffffff', texPlank));
   kFloor.rotation.x = -Math.PI / 2; kFloor.receiveShadow = true; z4.add(kFloor);
-  addMesh(z4, new THREE.BoxGeometry(12, 5.5, 0.22), toonMat('#7a5230', texWood), 0, 2.75, -3.2);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#694527', texWood), -4.2, 2.75, 0);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#694527', texWood),  4.2, 2.75, 0);
+  addMesh(z4, new THREE.BoxGeometry(12, 5.5, 0.22), toonMat('#9c6e44', texWood), 0, 2.75, -3.2);
+  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#8c613a', texWood), -4.2, 2.75, 0);
+  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#8c613a', texWood),  4.2, 2.75, 0);
 
-  // Wooden kitchen table/counter (z = -1.2)
-  addMesh(z4, roundedBoxGeo(3.6, 0.14, 1.35, 0.04), toonMat('#a16a3e', texWood), 0, 0.92, -1.2);
-  addMesh(z4, new THREE.BoxGeometry(0.16, 0.90, 0.16), toonMat('#5e3b20'), -1.5, 0.45, -1.6);
-  addMesh(z4, new THREE.BoxGeometry(0.16, 0.90, 0.16), toonMat('#5e3b20'),  1.5, 0.45, -1.6);
+  // Dedicated Warm Kitchen Ceiling Lantern Light so Farmer & Jar are BRIGHT & CLEAR!
+  const kitchenLight = new THREE.PointLight('#ffe2a8', 7.5, 14);
+  kitchenLight.position.set(0.2, 2.85, 0.85);
+  z4.add(kitchenLight);
 
-  // Kitchen ambiance props (Retro Radio, Fish Sauce Bottle, Lantern) matching reference video!
-  addMesh(z4, roundedBoxGeo(0.58, 0.36, 0.24, 0.04), toonMat('#dc2626'), -1.15, 1.18, -1.35); // Retro Red Radio
-  addMesh(z4, new THREE.CylinderGeometry(0.09, 0.11, 0.44, 12), toonMat('#78350f'), 1.05, 1.22, -1.30); // Fish sauce bottle
-  addMesh(z4, new THREE.CylinderGeometry(0.14, 0.16, 0.38, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.78, 1.18, -1.55); // Warm lantern
+  // Wooden kitchen counter (height = 0.90m)
+  addMesh(z4, roundedBoxGeo(3.4, 0.12, 1.25, 0.04), toonMat('#b87c4b', texWood), 0, 0.88, -1.25);
+  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#6e472b'), -1.4, 0.43, -1.6);
+  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#6e472b'),  1.4, 0.43, -1.6);
 
-  // Hero Salt Clay Jar (clay_jar.glb) on table center + "เกลือ" Label + Clumped Salt + Animated Lid!
+  // Retro Red Radio, Fish Sauce Bottle & Glowing Lantern
+  addMesh(z4, roundedBoxGeo(0.52, 0.32, 0.22, 0.04), toonMat('#dc2626'), -1.10, 1.10, -1.35);
+  addMesh(z4, new THREE.CylinderGeometry(0.08, 0.10, 0.40, 12), toonMat('#78350f'), 0.95, 1.14, -1.32);
+  addMesh(z4, new THREE.CylinderGeometry(0.12, 0.14, 0.34, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.72, 1.11, -1.52);
+
+  // Realistic tabletop Clay Salt Jar sitting cleanly on counter at y = 0.94!
   const jarRig = new THREE.Group();
-  jarRig.position.set(0.0, 0.99, -1.05);
+  jarRig.position.set(0.15, 0.94, -1.10);
   z4.add(jarRig);
   jarRig.add(glbJar);
 
-  const jarLabel = createLabelPlane('เกลือ', '', { w: 0.36, h: 0.22, bg: '#fef3c7', fg: '#1e293b', border: '#92400e' });
-  jarLabel.position.set(0, 0.34, 0.34);
+  const jarLabel = createLabelPlane('เกลือ', '', { w: 0.22, h: 0.14, bg: '#fef3c7', fg: '#1e293b', border: '#92400e' });
+  jarLabel.position.set(0, 0.20, 0.22);
   jarRig.add(jarLabel);
 
-  // Hard clumped white salt mound visible inside mouth when lid opens!
+  // Clumped white salt mound inside jar mouth
   const saltClump = new THREE.Group();
-  saltClump.position.set(0, 0.66, 0);
+  saltClump.position.set(0, 0.39, 0);
   jarRig.add(saltClump);
   const matClump = toonMat('#f8fafc', null, { roughness: 0.85 });
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.16, 0), matClump, -0.05, 0.04, 0.02);
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.14, 0), matClump,  0.07, 0.06, -0.02);
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.12, 0), matClump,  0.00, 0.11, 0.04);
+  addMesh(saltClump, new THREE.DodecahedronGeometry(0.095, 0), matClump, -0.03, 0.02, 0.01);
+  addMesh(saltClump, new THREE.DodecahedronGeometry(0.085, 0), matClump,  0.04, 0.03, -0.01);
+  addMesh(saltClump, new THREE.DodecahedronGeometry(0.075, 0), matClump,  0.00, 0.06, 0.02);
 
-  // Animated Clay Jar Lid (floats open in Shot 14, slams shut in Shot 21!)
+  // Compact animated Clay Lid matched to 0.42m jar height!
   const jarLid = new THREE.Group();
-  jarLid.position.set(0, 0.74, 0);
+  jarLid.position.set(0, 0.44, 0);
   jarRig.add(jarLid);
-  addMesh(jarLid, new THREE.CylinderGeometry(0.24, 0.27, 0.07, 16), toonMat('#7c3a1d'), 0, 0, 0);
-  addMesh(jarLid, new THREE.SphereGeometry(0.07, 10, 8), toonMat('#7c3a1d'), 0, 0.07, 0);
+  addMesh(jarLid, new THREE.CylinderGeometry(0.15, 0.17, 0.045, 16), toonMat('#7c3a1d'), 0, 0, 0);
+  addMesh(jarLid, new THREE.SphereGeometry(0.045, 10, 8), toonMat('#7c3a1d'), 0, 0.045, 0);
 
   const rainKitchen = createRainCurtain(z4, 0, 0.8);
 
@@ -569,21 +638,18 @@ export async function buildWorld(scene) {
   const saltSci = createSaltScienceRig(z5);
 
   // =========================================================================
-  // VFX SYSTEM (Salt Particles, Seeding Trails, Rain Splashes & Pop Bursts!)
+  // VFX SYSTEM
   // =========================================================================
   const vfx = new VfxSystem(scene);
-  // Pouring salt grains out of airplane cargo door (Shots 01 & 06)
-  vfx.addLoop('dust', [0.65, 0.35, -0.45], { count: 40, spread: [1.2, 2.2, 1.0], color: '#ffffff', activeRange: [0, 105] });
-  vfx.addLoop('dust', [0.65, 0.35, -0.45], { count: 40, spread: [1.2, 2.2, 1.0], color: '#ffffff', activeRange: [560, 635] });
-  // Cloud-seeding white chemical trail behind sandwich planes (Shots 11–12)
-  vfx.addLoop('smokeStream', [160, 2.2, -2.5], { count: 28, spread: [4.8, 2.8, 1.8], color: '#e2e8f0', activeRange: [964, 1132] });
-  // Pop sparkle burst when tiny cloud first appears!
+  vfx.addLoop('dust', [0.76, 0.35, -0.28], { count: 42, spread: [1.1, 2.2, 0.9], color: '#ffffff', activeRange: [0, 105] });
+  vfx.addLoop('dust', [0.76, 0.35, -0.28], { count: 42, spread: [1.1, 2.2, 0.9], color: '#ffffff', activeRange: [560, 635] });
+  vfx.addLoop('smokeStream', [160, 2.2, -2.5], { count: 28, spread: [5.2, 2.8, 1.8], color: '#e2e8f0', activeRange: [964, 1132] });
   vfx.addBurst('sparks', 750, [160, 2.2, -2.5], { duration: 30, count: 20, scale: 0.9, color: '#ffffff' });
-  // Dramatic slam burst when farmer slams the salt jar lid shut!
-  vfx.addBurst('sparks', 1930, [240, 1.75, -1.05], { duration: 28, count: 20, scale: 0.75, color: '#fde047' });
+  vfx.addBurst('sparks', 1930, [240.15, 1.40, -1.10], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
 
   return {
     hemi, sun, fillLight, sky, clouds, vfx,
+    soldierChar, farmerChar,
     cargoStage, aerialPlane, skySaltGroup, skySaltFlakes,
     buffaloRig, passingCloud, fieldManual, rainField,
     seedCloud, planeTop, planeBot, cockpit,
@@ -597,10 +663,9 @@ export function updateWorld(refs, W, f, camera) {
   refs.clouds.update(f, W.zoneX || 0);
   refs.vfx.update(f);
 
-  // Zone 1: Cargo Door & Aerial Plane
   refs.cargoStage.group.visible = Boolean(W.showCargo);
   if (W.showCargo) {
-    refs.cargoStage.pourSack.rotation.z = -0.68 + Math.sin(f * 0.25) * 0.08;
+    refs.cargoStage.pourSack.rotation.z = -1.05 + Math.sin(f * 0.25) * 0.08;
     refs.cargoStage.saltStream.scale.set(1 + Math.sin(f * 0.6) * 0.12, 1, 1);
   }
   refs.aerialPlane.visible = Boolean(W.showAerialPlane);
@@ -616,7 +681,6 @@ export function updateWorld(refs, W, f, camera) {
     }
   }
 
-  // Zone 2: Passing Cloud over Dry Isan Field + Rain + Tribute Manual
   refs.passingCloud.group.position.x = -6 + ((f * 0.03) % 14);
   refs.fieldManual.visible = Boolean(W.showFieldManual);
 
@@ -627,35 +691,39 @@ export function updateWorld(refs, W, f, camera) {
     }
   }
 
-  // Zone 3: Cloud-Seeding Arena + Cockpit
+  // Soft Volumetric Cloud Scale & Storm Darkening
   const cScale = W.cloudScale ?? 1.0;
   refs.seedCloud.group.scale.setScalar(Math.max(0.01, cScale));
   refs.seedCloud.group.position.y = 2.2 + Math.sin(f * 0.08) * 0.12;
   const darkAmt = W.cloudDark ?? 0;
-  refs.seedCloud.mat.color.setRGB(
-    1.0 - darkAmt * 0.78,
-    1.0 - darkAmt * 0.75,
-    1.0 - darkAmt * 0.68
+  refs.seedCloud.uniforms.uTopColor.value.setRGB(
+    1.0 - darkAmt * 0.68,
+    1.0 - darkAmt * 0.66,
+    1.0 - darkAmt * 0.60
+  );
+  refs.seedCloud.uniforms.uBotColor.value.setRGB(
+    0.55 - darkAmt * 0.44,
+    0.71 - darkAmt * 0.56,
+    0.89 - darkAmt * 0.68
   );
 
   refs.planeTop.visible = Boolean(W.showSandwich);
   refs.planeBot.visible = Boolean(W.showSandwich);
   if (W.showSandwich) {
     const u = W.sandwichU ?? 0.5;
-    // Top plane flies Left -> Right above cloud; Bottom plane flies Right -> Left beneath cloud!
-    refs.planeTop.position.set(-7.5 + u * 15.0, 4.35, -2.2);
+    // Upper plane flies Left -> Right above cloud; Lower plane flies Right -> Left beneath cloud!
+    refs.planeTop.position.set(-5.8 + u * 11.6, 4.15, -2.0);
     refs.planeTop.rotation.set(0, Math.PI * 0.5, 0.08);
-    refs.planeBot.position.set(7.5 - u * 15.0, 0.35, -2.0);
+    refs.planeBot.position.set(5.8 - u * 11.6, 0.42, -1.8);
     refs.planeBot.rotation.set(0, -Math.PI * 0.5, -0.08);
   }
 
   refs.cockpit.prop.rotation.z = f * 0.95;
   refs.cockpit.manual.visible = Boolean(W.showCockpitManual);
 
-  // Zone 4: Kitchen Salt Jar Lid (open in Shot 14, slams shut in Shot 21!)
   const lidOpen = W.lidOpen ?? 0;
-  refs.jarLid.position.set(lidOpen * 0.36, 0.74 + lidOpen * 0.28, -lidOpen * 0.12);
-  refs.jarLid.rotation.z = -lidOpen * 0.55;
+  refs.jarLid.position.set(lidOpen * 0.24, 0.44 + lidOpen * 0.20, -lidOpen * 0.08);
+  refs.jarLid.rotation.z = -lidOpen * 0.52;
   refs.rainKitchen.group.visible = Boolean(W.showKitchenRain);
   if (W.showKitchenRain) {
     for (const r of refs.rainKitchen.streaks) {
@@ -663,10 +731,9 @@ export function updateWorld(refs, W, f, camera) {
     }
   }
 
-  // Zone 5: Macro Salt Science Rig
   if (W.inScience) {
-    const pull = W.sciencePull ?? 0; // 0 -> 1 moisture pulled inward
-    const drop = W.scienceDrop ?? 0; // 0 -> 1 giant raindrop falls!
+    const pull = W.sciencePull ?? 0;
+    const drop = W.scienceDrop ?? 0;
     refs.saltSci.saltCube.rotation.set(f * 0.04, f * 0.06, 0.2);
     refs.saltSci.saltCube.visible = drop < 0.35;
 
@@ -677,7 +744,7 @@ export function updateWorld(refs, W, f, camera) {
       td.m.visible = pull < 0.92;
     }
 
-    const swell = Math.max(0.01, Math.min(1.25, pull * 1.25));
+    const swell = Math.max(0.01, Math.min(1.22, pull * 1.22));
     refs.saltSci.bigDrop.scale.setScalar(swell);
     refs.saltSci.bigDrop.position.y = 2.0 - drop * drop * 5.2;
   }
