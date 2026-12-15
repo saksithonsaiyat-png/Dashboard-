@@ -1,5 +1,4 @@
-// 5-Zone V8 Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
-// Segment-Zero 2D Characters + 5 Draco-Compressed 3D .glb Props + Procedural Effects
+// 5-Zone V8.5 Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน" (Final Export Ready)
 import * as THREE from 'three';
 import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -136,7 +135,7 @@ function createLabelPlane(text, subText, { w = 0.26, h = 0.18, bg = '#f8f0dc', f
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
 }
 
-function createSculptedSaltSack(texBurlap, { showLabel = true } = {}) {
+function createSculptedSaltSack(texBurlap, { showLabel = true, labelRotZ = 0 } = {}) {
   const g = new THREE.Group();
   const matSack = toonMat('#e5cca0', texBurlap, { roughness: 0.94 });
   const matRope = toonMat('#7c4a21', null, { roughness: 0.9 });
@@ -153,6 +152,7 @@ function createSculptedSaltSack(texBurlap, { showLabel = true } = {}) {
   if (showLabel) {
     const lbl = createLabelPlane('เกลือ', '50 กก.', { w: 0.26, h: 0.18, bg: '#faf1db', fg: '#1e293b', border: '#8c6239' });
     lbl.position.set(0, -0.04, 0.195);
+    lbl.rotation.z = labelRotZ; // Keep text upright & readable while sack tips downward!
     g.add(lbl);
   }
   return g;
@@ -179,19 +179,20 @@ function createCargoDoorAndSack(parent, texBurlap) {
     g.add(sp);
   }
 
-  // Sculpted Burlap Sack positioned right where Officer's 2D hands grip it!
-  const pourSack = createSculptedSaltSack(texBurlap, { showLabel: true });
-  pourSack.position.set(0.30, 0.88, -0.22);
-  pourSack.rotation.set(0.08, 0.15, -1.05);
+  // FIXED: Sack mouth tipped DOWN-RIGHT (-2.12 rad = -121°) pouring directly into the white salt stream!
+  const pourSack = createSculptedSaltSack(texBurlap, { showLabel: true, labelRotZ: 2.12 });
+  pourSack.position.set(0.32, 0.96, -0.22);
+  pourSack.rotation.set(0.06, 0.12, -2.12);
   pourSack.scale.setScalar(1.06);
   g.add(pourSack);
 
+  // White cascading salt stream aligned cleanly to the downward-pointing open sack mouth!
   const saltStream = new THREE.Mesh(
-    new THREE.ConeGeometry(0.14, 2.1, 12),
-    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.72 })
+    new THREE.ConeGeometry(0.15, 2.0, 12),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78 })
   );
-  saltStream.position.set(0.76, -0.22, -0.22);
-  saltStream.rotation.z = 0.22;
+  saltStream.position.set(0.76, -0.18, -0.22);
+  saltStream.rotation.z = 0.18;
   saltStream.userData.hideInNd = true;
   g.add(saltStream);
 
@@ -259,7 +260,6 @@ function createCockpitStage(parent, x, y, z) {
   const matBezel = toonMat('#3f3f46', null, { roughness: 0.4, metalness: 0.4 });
   const matFrame = toonMat('#27272a', null, { roughness: 0.45 });
 
-  // Clean aviation dashboard sitting below pilot chest
   addMesh(g, roundedBoxGeo(2.5, 0.74, 0.65, 0.06), matDash, 0, 0.42, 0.55);
   addMesh(g, new THREE.BoxGeometry(0.10, 2.2, 0.10), matFrame, -1.18, 1.55, 0.45);
   addMesh(g, new THREE.BoxGeometry(0.10, 2.2, 0.10), matFrame,  1.18, 1.55, 0.45);
@@ -365,8 +365,8 @@ export async function buildWorld(scene) {
   const texCracked = createCrackedEarthTex();
   const texAerialMap = createAerialRiceMapTex();
   const texBurlap = createBurlapTex();
-  const texPlank = planks({ seed: 44, base: '#a6744c', rx: 5, ry: 5 });
-  const texWood = wood({ seed: 55, base: '#875c3a', rx: 2, ry: 2 });
+  const texPlank = planks({ seed: 44, base: '#b07e54', rx: 5, ry: 5 });
+  const texWood = wood({ seed: 55, base: '#946742', rx: 2, ry: 2 });
 
   const [glbPlane, glbBuffalo, glbHut, glbPalm, glbJar] = await Promise.all([
     loadGlbModel('./assets/prop_plane.glb', {
@@ -379,7 +379,7 @@ export async function buildWorld(scene) {
       },
     }),
     loadGlbModel('./assets/water_buffalo.glb', {
-      targetLength: 2.95, rotY: MODEL_YAW.water_buffalo,
+      targetLength: 3.15, rotY: MODEL_YAW.water_buffalo,
       fallback: () => {
         const g = new THREE.Group();
         addMesh(g, roundedBoxGeo(1.1, 1.0, 2.2, 0.25), toonMat('#3f3f46'), 0, 1.05, 0);
@@ -479,10 +479,10 @@ export async function buildWorld(scene) {
     z2.add(p);
   }
 
-  // Water Buffalo positioned in clear side profile right beside/behind farmer!
+  // FIXED: Water Buffalo standing prominently right behind the napping/teasing farmer!
   const buffaloRig = new THREE.Group();
-  buffaloRig.position.set(0.85, 0, -2.05);
-  buffaloRig.rotation.y = -1.25;
+  buffaloRig.position.set(0.65, 0, -1.95);
+  buffaloRig.rotation.y = -Math.PI * 0.45;
   buffaloRig.add(glbBuffalo);
   z2.add(buffaloRig);
 
@@ -503,12 +503,12 @@ export async function buildWorld(scene) {
   // Big clear Sandwich Attack Planes flying right above & below the cloud!
   const planeTop = new THREE.Group();
   planeTop.add(glbPlane.clone(true));
-  planeTop.scale.setScalar(1.18);
+  planeTop.scale.setScalar(1.32);
   z3.add(planeTop);
 
   const planeBot = new THREE.Group();
   planeBot.add(glbPlane.clone(true));
-  planeBot.scale.setScalar(1.18);
+  planeBot.scale.setScalar(1.32);
   z3.add(planeBot);
 
   const cockpit = createCockpitStage(z3, 22, 0, 0);
@@ -525,15 +525,15 @@ export async function buildWorld(scene) {
 
   const kFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), toonMat('#ffffff', texPlank));
   kFloor.rotation.x = -Math.PI / 2; kFloor.receiveShadow = true; z4.add(kFloor);
-  addMesh(z4, new THREE.BoxGeometry(12, 5.5, 0.22), toonMat('#a6794f', texWood), 0, 2.75, -3.2);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#966a42', texWood), -4.2, 2.75, 0);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#966a42', texWood),  4.2, 2.75, 0);
+  addMesh(z4, new THREE.BoxGeometry(12, 5.5, 0.22), toonMat('#b08358', texWood), 0, 2.75, -3.2);
+  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#9e7249', texWood), -4.2, 2.75, 0);
+  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#9e7249', texWood),  4.2, 2.75, 0);
 
-  const kitchenLight = new THREE.PointLight('#ffe5b4', 9.5, 16);
-  kitchenLight.position.set(0.1, 2.8, 1.1);
+  const kitchenLight = new THREE.PointLight('#ffebd0', 11.5, 18);
+  kitchenLight.position.set(0.1, 2.8, 1.4);
   z4.add(kitchenLight);
 
-  addMesh(z4, roundedBoxGeo(3.4, 0.12, 1.25, 0.04), toonMat('#c48854', texWood), 0, 0.88, -1.25);
+  addMesh(z4, roundedBoxGeo(3.4, 0.12, 1.25, 0.04), toonMat('#cc905c', texWood), 0, 0.88, -1.25);
   addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'), -1.4, 0.43, -1.6);
   addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'),  1.4, 0.43, -1.6);
 
@@ -542,7 +542,7 @@ export async function buildWorld(scene) {
   addMesh(z4, new THREE.CylinderGeometry(0.12, 0.14, 0.34, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.72, 1.11, -1.52);
 
   const jarRig = new THREE.Group();
-  jarRig.position.set(0.25, 0.94, -1.10);
+  jarRig.position.set(0.32, 0.94, -1.05);
   z4.add(jarRig);
   jarRig.add(glbJar);
 
@@ -575,11 +575,11 @@ export async function buildWorld(scene) {
   const saltSci = createSaltScienceRig(z5);
 
   const vfx = new VfxSystem(scene);
-  vfx.addLoop('dust', [0.76, 0.35, -0.22], { count: 42, spread: [1.1, 2.2, 0.9], color: '#ffffff', activeRange: [0, 105] });
-  vfx.addLoop('dust', [0.76, 0.35, -0.22], { count: 42, spread: [1.1, 2.2, 0.9], color: '#ffffff', activeRange: [560, 635] });
+  vfx.addLoop('dust', [0.76, 0.30, -0.22], { count: 42, spread: [1.0, 2.2, 0.9], color: '#ffffff', activeRange: [0, 105] });
+  vfx.addLoop('dust', [0.76, 0.30, -0.22], { count: 42, spread: [1.0, 2.2, 0.9], color: '#ffffff', activeRange: [560, 635] });
   vfx.addLoop('smokeStream', [160, 2.2, -2.5], { count: 28, spread: [5.2, 2.8, 1.8], color: '#e2e8f0', activeRange: [964, 1132] });
   vfx.addBurst('sparks', 750, [160, 2.2, -2.5], { duration: 30, count: 20, scale: 0.9, color: '#ffffff' });
-  vfx.addBurst('sparks', 1930, [240.25, 1.40, -1.10], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
+  vfx.addBurst('sparks', 1930, [240.32, 1.40, -1.05], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
 
   return {
     hemi, sun, fillLight, sky, clouds, vfx,
@@ -598,7 +598,7 @@ export function updateWorld(refs, W, f, camera) {
 
   refs.cargoStage.group.visible = Boolean(W.showCargo);
   if (W.showCargo) {
-    refs.cargoStage.pourSack.rotation.z = -1.05 + Math.sin(f * 0.25) * 0.08;
+    refs.cargoStage.pourSack.rotation.z = -2.12 + Math.sin(f * 0.25) * 0.08;
     refs.cargoStage.saltStream.scale.set(1 + Math.sin(f * 0.6) * 0.12, 1, 1);
   }
   refs.aerialPlane.visible = Boolean(W.showAerialPlane);
@@ -626,16 +626,16 @@ export function updateWorld(refs, W, f, camera) {
   refs.seedCloud.group.scale.setScalar(Math.max(0.01, cScale));
   refs.seedCloud.group.position.y = 2.2 + Math.sin(f * 0.08) * 0.12;
   const darkAmt = W.cloudDark ?? 0;
-  refs.seedCloud.uniforms.uTopColor.value.setRGB(1.0 - darkAmt * 0.68, 1.0 - darkAmt * 0.66, 1.0 - darkAmt * 0.60);
-  refs.seedCloud.uniforms.uBotColor.value.setRGB(0.55 - darkAmt * 0.44, 0.71 - darkAmt * 0.56, 0.89 - darkAmt * 0.68);
+  refs.seedCloud.uniforms.uTopColor.value.setRGB(1.0 - darkAmt * 0.72, 1.0 - darkAmt * 0.70, 1.0 - darkAmt * 0.64);
+  refs.seedCloud.uniforms.uBotColor.value.setRGB(0.55 - darkAmt * 0.46, 0.71 - darkAmt * 0.58, 0.89 - darkAmt * 0.70);
 
   refs.planeTop.visible = Boolean(W.showSandwich);
   refs.planeBot.visible = Boolean(W.showSandwich);
   if (W.showSandwich) {
     const u = W.sandwichU ?? 0.5;
-    refs.planeTop.position.set(-4.6 + u * 9.2, 3.85, -1.5);
+    refs.planeTop.position.set(-3.4 + u * 6.8, 3.80, -1.4);
     refs.planeTop.rotation.set(0, Math.PI * 0.5, 0.08);
-    refs.planeBot.position.set(4.6 - u * 9.2, 0.65, -1.2);
+    refs.planeBot.position.set(3.4 - u * 6.8, 0.68, -1.1);
     refs.planeBot.rotation.set(0, -Math.PI * 0.5, -0.08);
   }
 
@@ -666,6 +666,6 @@ export function updateWorld(refs, W, f, camera) {
 
     const swell = Math.max(0.01, Math.min(1.22, pull * 1.22));
     refs.saltSci.bigDrop.scale.setScalar(swell);
-    refs.saltSci.bigDrop.position.y = 2.0 - drop * drop * 5.2;
+    refs.saltSci.bigDrop.position.y = 2.0 - drop * drop * 4.8;
   }
 }
