@@ -21,7 +21,6 @@ function configureMaterials(root, { castShadow = true, receiveShadow = true, isS
     o.castShadow = castShadow;
     o.receiveShadow = receiveShadow;
     if (isSkinned || o.isSkinnedMesh) {
-      // Prevent SkinnedMesh body parts from disappearing near camera edges
       o.frustumCulled = false;
     }
 
@@ -48,7 +47,8 @@ function configureMaterials(root, { castShadow = true, receiveShadow = true, isS
 }
 
 /**
- * Load static Draco/Meshopt-compressed .glb prop with auto scaling & floor grounding (y=0).
+ * Load static OR rigged/skinned .glb prop safely (uses SkeletonUtils.clone so rigged animals
+ * like water_buffalo.glb NEVER vanish!).
  */
 export async function loadGlbModel(
   url,
@@ -62,15 +62,15 @@ export async function loadGlbModel(
     fallback = null,
   } = {}
 ) {
-  let baseScene = null;
+  let entry = null;
 
   try {
     if (cache.has(url)) {
-      baseScene = cache.get(url).clone(true);
+      entry = cache.get(url);
     } else {
       const gltf = await gltfLoader.loadAsync(url);
-      cache.set(url, gltf.scene);
-      baseScene = gltf.scene.clone(true);
+      entry = { scene: gltf.scene, animations: gltf.animations || [] };
+      cache.set(url, entry);
     }
   } catch (err) {
     console.warn(`[V8 AssetLoader] โหลดไฟล์ไม่ได้ (${url}) -> ใช้โมเดลสำรอง:`, err?.message || err);
@@ -81,6 +81,19 @@ export async function loadGlbModel(
       return fb;
     }
     return new THREE.Group();
+  }
+
+  let hasSkinned = false;
+  entry.scene.traverse((o) => { if (o.isSkinnedMesh) hasSkinned = true; });
+
+  const baseScene = hasSkinned ? SkeletonUtils.clone(entry.scene) : entry.scene.clone(true);
+
+  // If rigged prop has an idle/default animation clip, pose it cleanly at t=0 before measuring!
+  if (hasSkinned && entry.animations.length > 0) {
+    const mixer = new THREE.AnimationMixer(baseScene);
+    const clip = entry.animations.find((c) => /idle|stand/i.test(c.name)) || entry.animations[0];
+    mixer.clipAction(clip).play();
+    mixer.setTime(0);
   }
 
   const wrapper = new THREE.Group();
@@ -104,17 +117,13 @@ export async function loadGlbModel(
   baseScene.scale.setScalar(scale);
   baseScene.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 
-  configureMaterials(baseScene, { castShadow, receiveShadow, isSkinned: false });
+  configureMaterials(baseScene, { castShadow, receiveShadow, isSkinned: hasSkinned });
 
   wrapper.position.set(pos[0], pos[1], pos[2]);
   wrapper.rotation.y = rotY;
   return wrapper;
 }
 
-/**
- * Load a Rigged & Animated 3D Character (.glb) with SkeletonUtils cloning
- * and deterministic frame-exact AnimationMixer scrubbing (perfect for 30fps MP4 Export!).
- */
 export async function loadAnimatedCharacter(
   url,
   {
@@ -137,33 +146,22 @@ export async function loadAnimatedCharacter(
       const gltf = await gltfLoader.loadAsync(url);
       entry = { scene: gltf.scene, animations: gltf.animations || [] };
       animCache.set(url, entry);
-      console.log(`[V8 Character] Loaded ${url} | Clips:`, entry.animations.map((a) => a.name));
     }
   } catch (err) {
     console.warn(`[V8 Character] โหลดตัวละครไม่ได้ (${url}):`, err?.message || err);
-    return {
-      group: rig,
-      inner,
-      clips: [],
-      clipNames: [],
-      setAnim() {},
-    };
+    return { group: rig, inner, clips: [], clipNames: [], setAnim() {} };
   }
 
   const model = SkeletonUtils.clone(entry.scene);
   const clips = entry.animations;
   const mixer = new THREE.AnimationMixer(model);
 
-  // Pick a clean default non-TPose clip before measuring bounding box
   const nonTPose = clips.filter((c) => !/t[\s_-]?pose|bind/i.test(c.name));
   const defaultClip = nonTPose.find((c) => /idle|stand|breath/i.test(c.name)) || nonTPose[0] || clips[0] || null;
 
   let currentClip = null;
-  let currentAction = null;
-
   if (defaultClip) {
-    currentAction = mixer.clipAction(defaultClip);
-    currentAction.play();
+    mixer.clipAction(defaultClip).play();
     mixer.setTime(0);
     currentClip = defaultClip;
   }
@@ -198,11 +196,11 @@ export async function loadAnimatedCharacter(
     if (!chosen) return;
     if (chosen !== currentClip) {
       mixer.stopAllAction();
-      currentAction = mixer.clipAction(chosen);
-      currentAction.reset();
-      currentAction.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
-      currentAction.clampWhenFinished = !loop;
-      currentAction.play();
+      const action = mixer.clipAction(chosen);
+      action.reset();
+      action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+      action.clampWhenFinished = !loop;
+      action.play();
       currentClip = chosen;
     }
     const dur = Math.max(chosen.duration, 0.01);
@@ -212,13 +210,5 @@ export async function loadAnimatedCharacter(
     mixer.setTime(t);
   }
 
-  return {
-    group: rig,
-    inner,
-    model,
-    mixer,
-    clips,
-    clipNames: clips.map((c) => c.name),
-    setAnim,
-  };
+  return { group: rig, inner, model, mixer, clips, clipNames: clips.map((c) => c.name), setAnim };
 }
