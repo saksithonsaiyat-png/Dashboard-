@@ -1,4 +1,4 @@
-// Synced V8.5 Segment-Zero-Style Short: "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
+// Synced V8.5 Segment-Zero-Style Short: "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน" (Final Export Ready)
 // Exact Audio Duration: 65.86s (1:05.86) -> 1,976 frames @ 30 fps | 21 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
@@ -129,23 +129,23 @@ const LIGHTS = {
     bloom: 0.34, ao: 0.84, contrast: 1.05, warmTint: '#ffe8b3', coolTint: '#d0deff', shadowTint: '#2e2740', sunSize: 1.4,
   },
   heavyRain: {
-    sky: '#7c93b0', ground: '#2a3a52', hemi: 0.58, sun: '#dbeafe', sunI: 2.15, fillI: 0.85,
-    top: '#0f172a', mid: '#1e293b', hor: '#475569', fog: '#334155',
-    cloudTop: '#475569', cloudBot: '#1e293b',
-    sat: 1.14, gain: 1.10, lift: 0.002, vig: 0.28,
-    bloom: 0.22, ao: 0.84, contrast: 1.06, warmTint: '#cbd5e1', coolTint: '#94a3b8', shadowTint: '#0f172a', sunSize: 0.0,
+    sky: '#94a3b8', ground: '#334155', hemi: 0.72, sun: '#e2e8f0', sunI: 2.35, fillI: 1.05,
+    top: '#1e293b', mid: '#334155', hor: '#64748b', fog: '#475569',
+    cloudTop: '#64748b', cloudBot: '#1e293b',
+    sat: 1.18, gain: 1.14, lift: 0.003, vig: 0.24,
+    bloom: 0.22, ao: 0.80, contrast: 1.05, warmTint: '#e2e8f0', coolTint: '#bae6fd', shadowTint: '#1e293b', sunSize: 0.0,
   },
   rainKitchen: {
-    sky: '#dbeafe', ground: '#5c4129', hemi: 0.78, sun: '#ffe8b5', sunI: 2.75, fillI: 0.95,
-    top: '#1c2433', mid: '#2d3748', hor: '#4a5568', fog: '#4a3727',
+    sky: '#e2e8f0', ground: '#63472e', hemi: 0.84, sun: '#ffedd0', sunI: 2.85, fillI: 1.05,
+    top: '#1f2937', mid: '#374151', hor: '#4b5563', fog: '#523d2c',
     cloudTop: '#64748b', cloudBot: '#1e293b',
-    sat: 1.20, gain: 1.14, lift: 0.003, vig: 0.18,
-    bloom: 0.24, ao: 0.82, contrast: 1.04, warmTint: '#ffedd5', coolTint: '#cbd5e1', shadowTint: '#1f1814', sunSize: 0.0,
+    sat: 1.20, gain: 1.16, lift: 0.003, vig: 0.16,
+    bloom: 0.24, ao: 0.80, contrast: 1.04, warmTint: '#fff0db', coolTint: '#cbd5e1', shadowTint: '#1f1814', sunSize: 0.0,
   },
 };
 
 const CAM_KEYS = [
-  // 01: Full 2D Officer gripping & pouring sculpted burlap salt sack out open door!
+  // 01: Officer pouring downward-tipped burlap salt sack out open door!
   { f: 0,    pos: [0.02, 1.44, 3.40],   look: [0.02, 1.02, -0.28],  fov: 42 },
   { f: 100,  pos: [0.16, 1.40, 3.05],   look: [0.06, 1.00, -0.28],  fov: 40 },
   // 02: Wide aerial shot — Prop plane flying over empty yellow patchwork fields
@@ -157,9 +157,9 @@ const CAM_KEYS = [
   // 04: Pan over rice bunds up to passing white clouds in dry sky
   { f: 308,  pos: [80.0, 1.10, 3.6],    look: [80.0, 4.5, -12.0],   fov: 44, cut: true },
   { f: 408,  pos: [80.8, 1.35, 2.8],    look: [80.5, 7.2, -14.0],   fov: 44 },
-  // 05: Segment-Zero Farmer beside Water Buffalo pointing up & laughing!
-  { f: 409,  pos: [79.85, 1.40, 3.85],  look: [80.05, 1.14, -1.4],  fov: 40, cut: true },
-  { f: 560,  pos: [79.60, 1.36, 3.10],  look: [79.85, 1.20, -1.4],  fov: 38 },
+  // 05: Farmer beside Water Buffalo pointing up & teasing sky!
+  { f: 409,  pos: [80.0, 1.40, 4.05],   look: [80.1, 1.12, -1.4],   fov: 40, cut: true },
+  { f: 560,  pos: [79.8, 1.36, 3.35],   look: [80.0, 1.18, -1.4],   fov: 38 },
   // 06: Back at cargo door — still pouring burlap sack!
   { f: 561,  pos: [0.02, 1.42, 3.30],   look: [0.02, 1.02, -0.28],  fov: 41, cut: true },
   { f: 629,  pos: [0.14, 1.38, 2.95],   look: [0.06, 1.00, -0.28],  fov: 39 },
@@ -172,42 +172,43 @@ const CAM_KEYS = [
   // 09: Cloud grows fatter & fluffier
   { f: 821,  pos: [160.0, 2.3, 6.2],    look: [160.0, 2.2, -2.5],   fov: 42, cut: true },
   { f: 901,  pos: [160.6, 2.4, 7.6],    look: [160.0, 2.2, -2.5],   fov: 44 },
-  // 10: Pilot Cockpit Close-Up — Aviator Goggles + Determined Eyes!
+  // 10: Pilot Cockpit Close-Up — Aviator Goggles + Determined Eyes
   { f: 902,  pos: [182.0, 1.38, 2.45],  look: [182.0, 1.24, 0.0],   fov: 36, cut: true },
   { f: 963,  pos: [182.0, 1.38, 2.08],  look: [182.0, 1.24, 0.0],   fov: 34 },
   // 11: Side-View Sandwich Attack — TWO BIG PLANES above & below cloud!
-  { f: 964,  pos: [160.0, 2.30, 10.2],  look: [160.0, 2.25, -1.6],  fov: 44, cut: true },
-  { f: 1047, pos: [160.0, 2.30, 9.5],   look: [160.0, 2.25, -1.6],  fov: 44 },
+  { f: 964,  pos: [160.0, 2.30, 10.2],  look: [160.0, 2.25, -1.4],  fov: 44, cut: true },
+  { f: 1047, pos: [160.0, 2.30, 9.5],   look: [160.0, 2.25, -1.4],  fov: 44 },
   // 12: Cloud turns storm-black between sandwiching planes!
-  { f: 1048, pos: [160.0, 2.30, 9.5],   look: [160.0, 2.25, -1.6],  fov: 44, cut: true },
-  { f: 1132, pos: [160.0, 2.15, 8.2],   look: [160.0, 2.20, -1.6],  fov: 42, roll: -1.8 * DEG },
-  // 13: Farmer napping peacefully horizontally RIGHT UNDER the Water Buffalo!
-  { f: 1133, pos: [80.75, 1.18, 2.95],  look: [80.75, 0.85, -1.55], fov: 42, cut: true },
-  { f: 1231, pos: [80.60, 1.10, 2.45],  look: [80.75, 0.80, -1.55], fov: 40 },
+  { f: 1048, pos: [160.0, 2.30, 9.5],   look: [160.0, 2.25, -1.4],  fov: 44, cut: true },
+  { f: 1132, pos: [160.0, 2.15, 8.2],   look: [160.0, 2.20, -1.4],  fov: 42, roll: -1.8 * DEG },
+  // 13: FIXED Farmer napping centered right underneath the Water Buffalo (zero left cutoff!)
+  { f: 1133, pos: [80.65, 1.25, 3.65],  look: [80.65, 0.88, -1.55], fov: 42, cut: true },
+  { f: 1231, pos: [80.65, 1.18, 3.20],  look: [80.65, 0.85, -1.55], fov: 40 },
   // 14: Bright Warm Kitchen Zoom into Clay Salt Jar
-  { f: 1232, pos: [240.25, 1.55, 1.45], look: [240.25, 1.20, -1.10], fov: 36, cut: true },
-  { f: 1381, pos: [240.25, 1.58, 0.35], look: [240.25, 1.28, -1.10], fov: 34 },
+  { f: 1232, pos: [240.32, 1.55, 1.45], look: [240.32, 1.20, -1.05], fov: 36, cut: true },
+  { f: 1381, pos: [240.32, 1.58, 0.35], look: [240.32, 1.28, -1.05], fov: 34 },
   // 15: Macro Science — Salt cube pulling moisture droplets inward
   { f: 1382, pos: [320.0, 2.05, 5.2],   look: [320.0, 2.0, 0.0],    fov: 38, cut: true },
   { f: 1480, pos: [320.0, 2.02, 4.2],   look: [320.0, 2.0, 0.0],    fov: 36 },
-  // 16: Swells into giant raindrop & falls downward
-  { f: 1481, pos: [320.0, 2.00, 4.4],   look: [320.0, 1.9, 0.0],    fov: 38, cut: true },
-  { f: 1605, pos: [320.0, 1.25, 4.8],   look: [320.0, -0.8, 0.0],   fov: 40 },
-  // 17: Pilot holding crisp "ตำราฝนหลวง" cleanly beside chest!
-  { f: 1606, pos: [182.05, 1.38, 2.55], look: [182.05, 1.22, 0.0],  fov: 38, cut: true },
-  { f: 1701, pos: [182.05, 1.36, 2.20], look: [182.05, 1.22, 0.0],  fov: 36 },
-  // 18: Royal Tribute — Back-View Officer gazing up at Isan clouds & sugar palms!
-  { f: 1702, pos: [80.0, 1.58, 2.85],   look: [80.0, 1.48, -5.0],   fov: 40, cut: true },
-  { f: 1815, pos: [80.0, 1.48, 2.45],   look: [80.0, 5.2, -12.0],   fov: 44 },
-  // 19: Sudden Downpour! Farmer wakes up soaked in heavy rain!
-  { f: 1816, pos: [80.0, 1.40, 3.15],   look: [80.0, 1.10, -1.2],   fov: 38, cut: true },
-  { f: 1905, pos: [80.0, 1.36, 2.55],   look: [80.0, 1.14, -1.2],   fov: 36, roll: 1.8 * DEG },
-  // 20: Bright Kitchen — Farmer sprinting toward open tabletop salt jar!
-  { f: 1906, pos: [239.95, 1.52, 2.85], look: [239.95, 1.12, -1.05], fov: 42, cut: true },
-  { f: 1945, pos: [239.95, 1.48, 2.45], look: [239.95, 1.15, -1.05], fov: 40 },
-  // 21: Bright Kitchen — Slams salt jar lid shut with nervous clenched-teeth grin!
-  { f: 1946, pos: [239.90, 1.48, 2.40], look: [239.90, 1.18, -1.05], fov: 38, cut: true },
-  { f: 1975, pos: [239.90, 1.46, 2.15], look: [239.90, 1.20, -1.05], fov: 36 },
+  // 16: FIXED Giant raindrop stays dead-center as it swells, then camera follows it down!
+  { f: 1481, pos: [320.0, 2.02, 4.4],   look: [320.0, 2.02, 0.0],   fov: 38, cut: true },
+  { f: 1545, pos: [320.0, 1.85, 4.4],   look: [320.0, 1.80, 0.0],   fov: 38 },
+  { f: 1605, pos: [320.0, 0.60, 4.8],   look: [320.0, -1.6, 0.0],   fov: 40 },
+  // 17: FIXED Pilot + raised "ตำราฝนหลวง" sit cleanly ABOVE subtitles!
+  { f: 1606, pos: [182.12, 1.38, 2.85], look: [182.12, 1.20, 0.0],  fov: 38, cut: true },
+  { f: 1701, pos: [182.12, 1.36, 2.55], look: [182.12, 1.20, 0.0],  fov: 37 },
+  // 18: FIXED Back-View Officer + manual cleanly inside frame looking up at palms & clouds!
+  { f: 1702, pos: [80.05, 1.55, 3.45],  look: [80.05, 1.30, -3.5],  fov: 42, cut: true },
+  { f: 1815, pos: [80.05, 1.48, 3.05],  look: [80.05, 4.40, -11.0], fov: 44 },
+  // 19: Sudden Downpour! Bright crisp soaked farmer in heavy rain!
+  { f: 1816, pos: [80.0, 1.40, 3.15],   look: [80.0, 1.12, -1.2],   fov: 38, cut: true },
+  { f: 1905, pos: [80.0, 1.36, 2.65],   look: [80.0, 1.15, -1.2],   fov: 36, roll: 1.8 * DEG },
+  // 20: FIXED Farmer sprinting FULLY inside 9:16 frame toward open salt jar!
+  { f: 1906, pos: [239.95, 1.48, 3.35], look: [239.95, 1.08, -1.00], fov: 42, cut: true },
+  { f: 1945, pos: [240.00, 1.46, 3.05], look: [240.00, 1.10, -1.00], fov: 40 },
+  // 21: FIXED Farmer's FULL face & hand slamming right onto jar lid!
+  { f: 1946, pos: [240.02, 1.46, 2.95], look: [240.02, 1.14, -1.00], fov: 40, cut: true },
+  { f: 1975, pos: [240.02, 1.44, 2.68], look: [240.02, 1.16, -1.00], fov: 38 },
 ];
 
 const KICKS = [
@@ -311,7 +312,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     showKitchenRain: S.id === 's20_run_jar' || S.id === 's21_jar_slam',
     inScience: zoneX === 320,
     sciencePull: S.id === 's15_macro_pull' ? M.smooth(ramp(frame, 1385, 1480)) : 1.0,
-    scienceDrop: S.id === 's16_macro_drop' ? M.easeIn(ramp(frame, 1525, 1605)) : 0.0,
+    scienceDrop: S.id === 's16_macro_drop' ? M.easeIn(ramp(frame, 1540, 1605)) : 0.0,
   };
   updateWorld(worldRefs, W, frame, camera);
 
@@ -338,11 +339,11 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     farmer.group.visible = true;
     const isTeasing = frame >= 458;
     farmer.update(camera, {
-      pos: [79.45, 0, -1.15], expr: isTeasing ? 'laugh' : 'smug', pose: 'laughTease', facing: 1,
+      pos: [79.55, 0, -1.15], expr: isTeasing ? 'laugh' : 'smug', pose: 'laughTease', facing: 1,
       eyeLook: [0.4, -0.7], blink: blinkAt(frame, 2), mouthOpen: isTeasing ? mouth : 0.2,
       phase: frame * 0.32, ...idle(frame, 2), ...talkBounce(frame, isTeasing ? mouth : 0.25, 'laugh', 2),
     });
-    focusTarget = [79.85, 1.18, -1.35];
+    focusTarget = [79.9, 1.18, -1.35];
   } else if (S.id === 's08_tiny_cloud' || S.id === 's09_cloud_fat') {
     focusTarget = [160.0, 2.2, -2.5];
     cinf = 1.0;
@@ -357,45 +358,42 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     cinf = 0.0;
     badges = [{ text: '✈️ โจมตีเมฆ!', x: 0.5, y: 0.14, color: '#FF3B30' }];
   } else if (S.id === 's11_sandwich_fly' || S.id === 's12_cloud_black') {
-    focusTarget = [160.0, 2.25, -1.6];
+    focusTarget = [160.0, 2.25, -1.4];
     cinf = 0.8;
     badges = [{ text: S.id === 's11_sandwich_fly' ? '🥪 ประกบแบบแซนด์วิช!' : '⛈️ เมฆดำปี๋!', x: 0.5, y: 0.14, color: S.id === 's11_sandwich_fly' ? '#FFE047' : '#38BDF8' }];
   } else if (S.id === 's13_farmer_nap') {
     farmer.group.visible = true;
-    // Horizontal peaceful nap directly underneath the Water Buffalo!
     farmer.update(camera, {
-      pos: [80.65, 0.02, -1.10], expr: 'sleep', pose: 'nap', facing: 1,
+      pos: [80.72, 0.02, -1.10], expr: 'sleep', pose: 'nap', facing: 1,
       phase: frame * 0.30,
     });
-    focusTarget = [80.75, 0.85, -1.45];
+    focusTarget = [80.65, 0.88, -1.55];
     cinf = 1.2;
   } else if (S.id === 's14_salt_jar') {
-    focusTarget = [240.25, 1.24, -1.10];
+    focusTarget = [240.32, 1.24, -1.05];
     cinf = 1.0;
     badges = [{ text: '🧂 เกลือดูดน้ำจับเป็นก้อน!', x: 0.5, y: 0.14, color: '#FFE047' }];
   } else if (S.id === 's15_macro_pull' || S.id === 's16_macro_drop') {
-    focusTarget = [320.0, 2.0, 0.0];
+    focusTarget = [320.0, 1.8, 0.0];
     cinf = 0.0;
     badges = [{ text: S.id === 's15_macro_pull' ? '💧 ดูดละอองน้ำมารวมกัน' : '🌧️ หนักจนร่วงเป็นฝน!', x: 0.5, y: 0.14, color: '#38BDF8' }];
   } else if (S.id === 's17_manual_show') {
     pilot.group.visible = true;
-    // Crisp 2D "ตำราฝนหลวง" held cleanly in Pilot's hand beside chest!
     pilot.update(camera, {
-      pos: [181.82, -0.10, -0.05], clipBottom: 0.38, expr: 'sparkle', pose: 'holdManual', facing: 1,
+      pos: [181.82, -0.06, -0.05], clipBottom: 0.36, expr: 'sparkle', pose: 'holdManual', facing: 1,
       eyeLook: [0.2, 0], blink: blinkAt(frame, 3), mouthOpen: 0, phase: frame * 0.28, ...idle(frame, 3),
     });
-    focusTarget = [182.05, 1.22, 0.0];
+    focusTarget = [182.12, 1.22, 0.0];
     cinf = 0.0;
     badges = [{ text: '📖 ตำราฝนหลวง ร.9', x: 0.5, y: 0.13, color: '#FFE047' }];
   } else if (S.id === 's18_isan_tribute') {
     officer.group.visible = true;
-    // Authentic Back-View standing in Isan field holding manual & gazing up at drifting clouds!
     officer.update(camera, {
       pos: [79.92, 0, -0.75], backView: true, expr: 'normal',
       pose: frame < 1765 ? 'holdManual' : 'idle', facing: 1,
       phase: frame * 0.22, ...idle(frame, 1),
     });
-    focusTarget = [80.0, 2.2, -5.0];
+    focusTarget = [80.05, 2.0, -4.5];
     cinf = 1.2;
   } else if (S.id === 's19_farmer_wet') {
     farmer.group.visible = true;
@@ -404,14 +402,15 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
       wet: true, sweat: true, eyeLook: [0, -0.5], blink: 0, mouthOpen: 0.85,
       phase: frame * 0.45, ...idle(frame, 2), ...talkBounce(frame, 0.85, 'shock', 2),
     });
-    focusTarget = [80.0, 1.12, -1.25];
+    focusTarget = [80.0, 1.15, -1.25];
     badges = [{ text: '🌧️ ตื่นมาเปียกโชก!!', x: 0.5, y: 0.14, color: '#38BDF8' }];
   } else if (S.id === 's20_run_jar' || S.id === 's21_jar_slam') {
     farmer.group.visible = true;
     const isSlam = S.id === 's21_jar_slam';
-    const fx = isSlam ? 239.48 : lerp(238.45, 239.48, M.easeOut(ramp(frame, 1906, 1938)));
+    // Positioned cleanly inside 9:16 frame right beside the salt jar so hand slams the lid!
+    const fx = isSlam ? 239.74 : lerp(239.15, 239.74, M.easeOut(ramp(frame, 1906, 1938)));
     farmer.update(camera, {
-      pos: [fx, 0, -0.88],
+      pos: [fx, 0, -0.92],
       expr: isSlam ? 'grit' : 'shock',
       pose: isSlam ? 'slam' : 'panicRun',
       facing: 1,
@@ -422,9 +421,9 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
       mouthOpen: isSlam ? 0.1 : 0.65,
       phase: frame * 0.48,
       ...idle(frame, 2),
-      ...talkBounce(frame, isSlam ? 0.4 : 0.7, 'shock', 2),
+      ...talkBounce(frame, isSlam ? 0.35 : 0.7, 'shock', 2),
     });
-    focusTarget = [239.90, 1.18, -1.05];
+    focusTarget = [240.02, 1.15, -1.00];
     cinf = 1.2;
     if (isSlam) badges = [{ text: '🧂 รีบปิดฝาโถเกลือ!! 😅', x: 0.5, y: 0.14, color: '#FFE047' }];
   }
