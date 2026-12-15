@@ -15,22 +15,35 @@ gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const animCache = new Map();
 
+const TRANSLUCENT_NAME_RE = /(prop|blade|rotor|disc|blur|glass|window|windshield|canopy|lens)/i;
+
 function configureMaterials(root, { castShadow = true, receiveShadow = true, isSkinned = false } = {}) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = castShadow;
-    o.receiveShadow = receiveShadow;
     if (isSkinned || o.isSkinnedMesh) {
       o.frustumCulled = false;
     }
 
     const mats = Array.isArray(o.material) ? o.material : [o.material];
+    let skipOutline = TRANSLUCENT_NAME_RE.test(o.name || '');
+
     for (const m of mats) {
       if (!m) continue;
+      const matName = m.name || '';
+      const isGlassOrProp = skipOutline || TRANSLUCENT_NAME_RE.test(matName) || (m.transparent && m.opacity < 0.92);
+
       if (m.isMeshStandardMaterial) {
         m.envMapIntensity = 0.65;
       }
-      if ((m.transparent || m.alphaTest > 0) && m.map) {
+
+      if (isGlassOrProp) {
+        // Keep translucent propeller blur discs & cockpit glass smooth and 100% outline-free!
+        skipOutline = true;
+        o.castShadow = false;
+        o.receiveShadow = false;
+        m.depthWrite = false;
+      } else if ((m.transparent || m.alphaTest > 0) && m.map) {
+        // Foliage / palm fronds: crisp alpha-tested cutout shadows
         m.alphaTest = Math.max(m.alphaTest || 0, 0.35);
         m.transparent = false;
         m.side = THREE.DoubleSide;
@@ -43,13 +56,17 @@ function configureMaterials(root, { castShadow = true, receiveShadow = true, isS
         }
       }
     }
+
+    if (skipOutline) {
+      o.userData.hideInNd = true;
+      o.userData.noInk = true;
+    } else {
+      o.castShadow = castShadow;
+      o.receiveShadow = receiveShadow;
+    }
   });
 }
 
-/**
- * Load static OR rigged/skinned .glb prop safely (uses SkeletonUtils.clone so rigged animals
- * like water_buffalo.glb NEVER vanish!).
- */
 export async function loadGlbModel(
   url,
   {
@@ -88,7 +105,6 @@ export async function loadGlbModel(
 
   const baseScene = hasSkinned ? SkeletonUtils.clone(entry.scene) : entry.scene.clone(true);
 
-  // If rigged prop has an idle/default animation clip, pose it cleanly at t=0 before measuring!
   if (hasSkinned && entry.animations.length > 0) {
     const mixer = new THREE.AnimationMixer(baseScene);
     const clip = entry.animations.find((c) => /idle|stand/i.test(c.name)) || entry.animations[0];
