@@ -1,4 +1,4 @@
-// 5-Zone V8.5 Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน" (Final Export Ready)
+// 5-Zone V9 Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
 import * as THREE from 'three';
 import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -152,7 +152,7 @@ function createSculptedSaltSack(texBurlap, { showLabel = true, labelRotZ = 0 } =
   if (showLabel) {
     const lbl = createLabelPlane('เกลือ', '50 กก.', { w: 0.26, h: 0.18, bg: '#faf1db', fg: '#1e293b', border: '#8c6239' });
     lbl.position.set(0, -0.04, 0.195);
-    lbl.rotation.z = labelRotZ; // Keep text upright & readable while sack tips downward!
+    lbl.rotation.z = labelRotZ;
     g.add(lbl);
   }
   return g;
@@ -179,14 +179,12 @@ function createCargoDoorAndSack(parent, texBurlap) {
     g.add(sp);
   }
 
-  // FIXED: Sack mouth tipped DOWN-RIGHT (-2.12 rad = -121°) pouring directly into the white salt stream!
   const pourSack = createSculptedSaltSack(texBurlap, { showLabel: true, labelRotZ: 2.12 });
   pourSack.position.set(0.32, 0.96, -0.22);
   pourSack.rotation.set(0.06, 0.12, -2.12);
   pourSack.scale.setScalar(1.06);
   g.add(pourSack);
 
-  // White cascading salt stream aligned cleanly to the downward-pointing open sack mouth!
   const saltStream = new THREE.Mesh(
     new THREE.ConeGeometry(0.15, 2.0, 12),
     new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78 })
@@ -479,7 +477,6 @@ export async function buildWorld(scene) {
     z2.add(p);
   }
 
-  // FIXED: Water Buffalo standing prominently right behind the napping/teasing farmer!
   const buffaloRig = new THREE.Group();
   buffaloRig.position.set(0.65, 0, -1.95);
   buffaloRig.rotation.y = -Math.PI * 0.45;
@@ -500,7 +497,6 @@ export async function buildWorld(scene) {
 
   const seedCloud = createDynamicCloud(z3, 0, 2.2, -2.5);
 
-  // Big clear Sandwich Attack Planes flying right above & below the cloud!
   const planeTop = new THREE.Group();
   planeTop.add(glbPlane.clone(true));
   planeTop.scale.setScalar(1.32);
@@ -517,7 +513,7 @@ export async function buildWorld(scene) {
   z3.add(cockpitLight);
 
   // =========================================================================
-  // ZONE 4 (x = 240): BRIGHT WARM THAI HUT KITCHEN & REALISTIC SALT JAR
+  // ZONE 4 (x = 240): BRIGHT WARM THAI HUT KITCHEN (Counter cleared behind runner!)
   // =========================================================================
   const z4 = new THREE.Group();
   z4.position.set(240, 0, 0);
@@ -533,16 +529,17 @@ export async function buildWorld(scene) {
   kitchenLight.position.set(0.1, 2.8, 1.4);
   z4.add(kitchenLight);
 
-  addMesh(z4, roundedBoxGeo(3.4, 0.12, 1.25, 0.04), toonMat('#cc905c', texWood), 0, 0.88, -1.25);
-  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'), -1.4, 0.43, -1.6);
-  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'),  1.4, 0.43, -1.6);
+  // Counter shifted cleanly back (front edge at z = -1.10) so farmer running at z = -0.82 NEVER clips!
+  addMesh(z4, roundedBoxGeo(3.4, 0.12, 0.90, 0.04), toonMat('#cc905c', texWood), 0, 0.88, -1.55);
+  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'), -1.4, 0.43, -1.75);
+  addMesh(z4, new THREE.BoxGeometry(0.14, 0.86, 0.14), toonMat('#734c2e'),  1.4, 0.43, -1.75);
 
-  addMesh(z4, roundedBoxGeo(0.52, 0.32, 0.22, 0.04), toonMat('#dc2626'), -1.10, 1.10, -1.35);
-  addMesh(z4, new THREE.CylinderGeometry(0.08, 0.10, 0.40, 12), toonMat('#78350f'), 0.95, 1.14, -1.32);
-  addMesh(z4, new THREE.CylinderGeometry(0.12, 0.14, 0.34, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.72, 1.11, -1.52);
+  addMesh(z4, roundedBoxGeo(0.52, 0.32, 0.22, 0.04), toonMat('#dc2626'), -1.10, 1.10, -1.55);
+  addMesh(z4, new THREE.CylinderGeometry(0.08, 0.10, 0.40, 12), toonMat('#78350f'), 0.95, 1.14, -1.52);
+  addMesh(z4, new THREE.CylinderGeometry(0.12, 0.14, 0.34, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.72, 1.11, -1.68);
 
   const jarRig = new THREE.Group();
-  jarRig.position.set(0.32, 0.94, -1.05);
+  jarRig.position.set(0.32, 0.94, -1.25);
   z4.add(jarRig);
   jarRig.add(glbJar);
 
@@ -579,7 +576,7 @@ export async function buildWorld(scene) {
   vfx.addLoop('dust', [0.76, 0.30, -0.22], { count: 42, spread: [1.0, 2.2, 0.9], color: '#ffffff', activeRange: [560, 635] });
   vfx.addLoop('smokeStream', [160, 2.2, -2.5], { count: 28, spread: [5.2, 2.8, 1.8], color: '#e2e8f0', activeRange: [964, 1132] });
   vfx.addBurst('sparks', 750, [160, 2.2, -2.5], { duration: 30, count: 20, scale: 0.9, color: '#ffffff' });
-  vfx.addBurst('sparks', 1930, [240.32, 1.40, -1.05], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
+  vfx.addBurst('sparks', 1930, [240.32, 1.40, -1.25], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
 
   return {
     hemi, sun, fillLight, sky, clouds, vfx,
@@ -615,6 +612,7 @@ export function updateWorld(refs, W, f, camera) {
   }
 
   refs.passingCloud.group.position.x = -6 + ((f * 0.03) % 14);
+  refs.buffaloRig.visible = W.showBuffalo !== false;
   refs.rainField.group.visible = Boolean(W.showFieldRain);
   if (W.showFieldRain) {
     for (const r of refs.rainField.streaks) {
