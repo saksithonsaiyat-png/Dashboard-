@@ -1,111 +1,78 @@
-// Full-Body Reference-Standard Cast for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)"
+// Cast Outfits for "เผลอกดส่งเมลด่าเจ้านาย 500 คน — ภารกิจ 45 วิ ดึงปลั๊กเซิร์ฟเวอร์!"
 
 export const OUTFITS = {
-  golf: {
-    skin: '#c48a54',
-    skinShade: '#a46c3b',
-    shirt: '#facc15',         // ชุดนอนลายทางสีเหลืองของกอล์ฟ
-    shirtShade: '#ca8a04',
-    stripeColor: 'rgba(180, 118, 12, 0.36)',
-    pants: '#c79c52',
-    pantsShade: '#9e7838',
-    shoes: '#dc2626',
-    hair: '#2b1b12',
-    hairStyle: 'spiky',       // ผมตั้งหนาม
-    accessory: 'sleepMask',   // ผ้าปิดตานอนคาดหน้าผาก!
-    pattern: 'pajama',
-    heartPocket: true,
+  hero: {
+    skin: '#e0b088',
+    skinShade: '#bf8e67',
+    shirt: '#f8fafc',         // เชิ้ตพนักงานออฟฟิศสีขาว + เนกไทน้ำเงิน + บัตรพนักงาน
+    shirtShade: '#cbd5e1',
+    pants: '#1e293b',
+    pantsShade: '#0f172a',
+    shoes: '#1e293b',
+    hair: '#241914',
+    hairStyle: 'spiky',
+    pattern: 'office',
+    tieColor: '#2563eb',
+    lanyard: true,
     scaleX: 1.0,
     scaleY: 1.0,
   },
-  koiCasual: {
-    skin: '#e6b48a',
-    skinShade: '#c9946b',
-    shirt: '#be185d',         // เสื้อเชิ้ตโบว์สีบานเย็น/แดงก่ำ
-    shirtShade: '#831843',
+  boss: {
+    skin: '#d49d72',
+    skinShade: '#b07b52',
+    shirt: '#18181b',         // สูทเจ้านายสีดำ + เนกไทแดง + หนวดเข้ม!
+    shirtShade: '#09090b',
+    pants: '#18181b',
+    pantsShade: '#09090b',
+    shoes: '#09090b',
+    hair: '#475569',
+    hairStyle: 'bossBald',
+    pattern: 'bossSuit',
+    mustache: true,
+    scaleX: 1.10,
+    scaleY: 1.08,
+  },
+  accountant: {
+    skin: '#f0c4a0',
+    skinShade: '#cfa07a',
+    shirt: '#16a34a',         // เสื้อเชิ้ตเขียวพี่บัญชี + แว่นสายตา + มวยผม
+    shirtShade: '#15803d',
     pants: '#334155',
     pantsShade: '#1e293b',
-    shoes: '#1e1b18',
-    hair: '#1a1412',
-    hairStyle: 'lowBun',      // ผมรวบมวยต่ำ + กิ๊บโบว์แดง
-    accessory: 'none',
-    pattern: 'blouse',
-    mole: true,               // ไฝข้างแก้ม
-    earrings: true,           // ต่างหูมุก
+    shoes: '#1e293b',
+    hair: '#1e1b18',
+    hairStyle: 'bun',
+    pattern: 'none',
+    glasses: true,
     scaleX: 0.96,
-    scaleY: 0.96,
+    scaleY: 0.98,
   },
-  koiConductor: {
-    skin: '#e6b48a',
-    skinShade: '#c9946b',
-    shirt: '#1e3a5f',         // เครื่องแบบพนักงานรถไฟสีกรมท่า + เนกไทแดง
-    shirtShade: '#11223a',
-    pants: '#172554',
-    pantsShade: '#0f172a',
-    shoes: '#0f172a',
-    hair: '#1a1412',
-    hairStyle: 'lowBun',
-    accessory: 'conductorCap',// หมวกตรวจตั๋วรถไฟแถบแดงตราครุฑ!
-    pattern: 'conductor',
-    mole: true,
-    earrings: true,
+  salesA: {
+    skin: '#d9a477',
+    skinShade: '#b88256',
+    shirt: '#f97316',
+    shirtShade: '#c2410c',
+    pants: '#334155',
+    pantsShade: '#1e293b',
+    shoes: '#1e293b',
+    hair: '#241914',
+    hairStyle: 'spiky',
+    pattern: 'office',
+    tieColor: '#dc2626',
     scaleX: 0.98,
     scaleY: 0.98,
   },
-  grandma: {
-    skin: '#b88356',
-    skinShade: '#94623a',
-    shirt: '#7e22ce',         // เสื้อแขนยาวสีม่วงลายดอก + ผ้าพันคอส้ม
-    shirtShade: '#581c87',
-    pants: '#3b0764',
-    pantsShade: '#2e1065',
-    shoes: '#3f2e21',
-    hair: '#cbd5e1',
-    hairStyle: 'grannyCurly', // ผมหยิกสีเทา
-    accessory: 'curlers',     // โรลม้วนผมชมพู 5 อัน!
-    pattern: 'floral',
-    scaleX: 0.98,
-    scaleY: 0.94,
-  },
-  paxA: {
-    skin: '#d9a477',
-    skinShade: '#b88256',
-    shirt: '#4d7c4a',         // ผู้โดยสารเสื้อเขียวหมวกแก๊ป (ช็อตยืนเบียด 11 ชม.)
-    shirtShade: '#365834',
-    pants: '#44403c',
-    pantsShade: '#292524',
-    shoes: '#292524',
-    hair: '#2b1b12',
-    hairStyle: 'spiky',
-    accessory: 'cap',
-    scaleX: 0.98,
-    scaleY: 1.0,
-  },
-  paxB: {
+  salesB: {
     skin: '#f0c4a0',
     skinShade: '#cfa07a',
-    shirt: '#f472b6',
+    shirt: '#ec4899',
     shirtShade: '#be185d',
     pants: '#334155',
     pantsShade: '#1e293b',
-    shoes: '#1e1b18',
-    hair: '#3b2416',
+    shoes: '#1e293b',
+    hair: '#2b1b12',
     hairStyle: 'bob',
-    accessory: 'none',
-    scaleX: 0.94,
-    scaleY: 0.94,
-  },
-  paxC: {
-    skin: '#c48a54',
-    skinShade: '#9c6738',
-    shirt: '#38bdf8',
-    shirtShade: '#0284c7',
-    pants: '#334155',
-    pantsShade: '#1e293b',
-    shoes: '#1e1b18',
-    hair: '#eab308',
-    hairStyle: 'grannyCurly',
-    accessory: 'none',
+    pattern: 'none',
     scaleX: 0.95,
     scaleY: 0.95,
   },
