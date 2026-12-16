@@ -14,8 +14,7 @@ export function toonMat(color, map = null, extra = {}) {
 }
 
 /**
- * Reference-Grade 3-Stop Atmospheric Sky Dome with Creamy-White Horizon Haze Band.
- * Melts distant patchwork terrain smoothly into the sky (zero hard flat cutoffs!).
+ * 3-Stop Atmospheric Sky Dome (Radius 90 -> NEVER clipped by camera.far, ZERO black sky!)
  */
 export function createSkyDome(
   scene,
@@ -40,7 +39,7 @@ export function createSkyDome(
   };
 
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(260, 32, 24),
+    new THREE.SphereGeometry(90, 32, 24),
     new THREE.ShaderMaterial({
       uniforms,
       side: THREE.BackSide,
@@ -61,16 +60,13 @@ export function createSkyDome(
           vec3 d = normalize(vDir);
           float y = d.y;
 
-          // Rich cobalt-blue zenith -> crisp pastel mid-sky -> luminous creamy-white horizon band!
           float h = clamp(y * 1.95, 0.0, 1.0);
           vec3 col = mix(uHor, uMid, smoothstep(0.02, 0.34, h));
           col = mix(col, uTop, smoothstep(0.28, 0.92, h));
 
-          // Extra glowing warm atmospheric horizon haze ribbon right along y = 0
           float band = exp(-abs(y) * 9.5) * uHazeBand;
           col = mix(col, uHor * 1.06, clamp(band, 0.0, 0.65));
 
-          // Visible glowing sun disc + atmospheric scatter
           float sDot = max(0.0, dot(d, normalize(uSunDir)));
           if (uSunSize > 0.01) {
             col += uSunCol * 0.18 * pow(sDot, 6.0) * min(uSunSize, 1.4);
@@ -79,23 +75,20 @@ export function createSkyDome(
             col = mix(col, uSunCol * 1.38, disc);
           }
 
-          // Smooth ground-side blend to horizon color (prevents dark band under high-altitude terrain!)
           col = mix(uHor * 0.92, col, smoothstep(-0.18, 0.01, y));
           gl_FragColor = vec4(col, 1.0);
         }
       `,
     })
   );
+  mesh.renderOrder = -100;
   mesh.userData.isSky = true;
   mesh.userData.hideInNd = true;
   scene.add(mesh);
   return { mesh, uniforms };
 }
 
-/**
- * Crisp 2-Step Cel-Shaded 3D Clouds (bright sunlit white tops + clean soft blue-gray undersides)
- */
-export function createCloudCluster(parent, count = 14, spreadX = 40, y = 11.5, z = -42) {
+export function createCloudCluster(parent, count = 12, spreadX = 40, y = 11.5, z = -42) {
   const group = new THREE.Group();
   const uniforms = {
     uSunDir: { value: new THREE.Vector3(0.36, 0.65, 0.55).normalize() },
@@ -121,7 +114,6 @@ export function createCloudCluster(parent, count = 14, spreadX = 40, y = 11.5, z
         float up = n.y * 0.5 + 0.5;
         float sunLit = max(0.0, dot(n, normalize(uSunDir)));
         float shade = clamp(up * 0.65 + sunLit * 0.40, 0.0, 1.0);
-        // Clean 2-step cel-shaded light/shadow separation!
         float cel = smoothstep(0.46, 0.58, shade);
         vec3 col = mix(uBotColor, uTopColor, cel);
         gl_FragColor = vec4(col, 1.0);
