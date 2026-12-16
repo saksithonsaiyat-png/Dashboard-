@@ -1,219 +1,212 @@
-// Synced V11.6 Reference-Standard Short: "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Final Export Ready)
-// Exact Audio Duration: 68.23s (1:08.23) -> 2,047 frames @ 30 fps | 21 Fast-Paced Shots
+// Synced V12 Spy Action Short: "เผลอกดส่งเมลด่าเจ้านาย 500 คน — ภารกิจ 45 วิ ดึงปลั๊กเซิร์ฟเวอร์!"
+// Exact Audio Duration: 73.36s (1:13.36) -> 2,201 frames @ 30 fps | 17 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
 import { OUTFITS } from './cast.js';
 import { buildWorld, updateWorld } from './world.js';
 
-export const title = 'ขอ "ปี้" แฟนบนรถไฟ! 3 รอบไม่ให้ จนยายเตียงข้างๆ เปิดม่านด่า!! (กอล์ฟ vs ก้อย)';
-export const slug = 'golf-koi-train-pee-v11';
+export const title = 'เผลอกดส่งเมลด่าเจ้านายทั้งบริษัท 500 คน! ภารกิจสายลับ 45 วิ ดึงปลั๊กเน็ตทั้งตึก!';
+export const slug = 'office-spy-server-blackout-v12';
 export const fps = 30;
-export const durationSec = 68.23;
-export const totalFrames = 2047;
-export const background = '#241610';
+export const durationSec = 73.36;
+export const totalFrames = 2201;
+export const background = '#0f172a';
 
 export const shots = [
-  { id: 's01_hook_beg',       name: '01: ถ้าแฟนไม่ให้ปี้ จะขอกี่รอบ?',     start: 0,    end: 112,  light: 'dimWarm' },
-  { id: 's02_rule_shush',     name: '02: กฎข้อ 1 อย่าขอเสียงดัง!',          start: 113,  end: 214,  light: 'dimWarm' },
-  { id: 's03_checklist_3yr',  name: '03: คบกับก้อย 3 ปี ยอมหมดเว้นเรื่องนี้', start: 215,  end: 400,  light: 'flatCard' },
-  { id: 's04_train_exterior', name: '04: คืนนั้น บนรถไฟตู้นอน...',          start: 401,  end: 472,  light: 'nightExt' },
-  { id: 's05_bed_shake',      name: '05: ม่านปิด เตียงก็สั่น (Top-Down!)',  start: 473,  end: 618,  light: 'dimWarm' },
-  { id: 's06_round1_ask',     name: '06: รอบ 1 — ที่รัก ขอปี้หน่อย...',     start: 619,  end: 680,  light: 'dimWarm' },
-  { id: 's07_round1_no',      name: '07: ก้อยสวน "บ่ให้!"',                start: 681,  end: 710,  light: 'dimWarm' },
-  { id: 's08_round2_chicken', name: '08: รอบ 2 — ไก่ย่างบนใบตอง เกลี้ยง!',  start: 711,  end: 842,  light: 'flatCard' },
-  { id: 's09_round2_no',      name: '09: ก้อยขำเปื้อนแก้ม "แซ่บหลาย แต่บ่ให้!"', start: 843, end: 912, light: 'dimWarm' },
-  { id: 's10_round3_plead',   name: '10: รอบ 3 — กอล์ฟร้องไห้อ้อนสุดชีวิต!', start: 913,  end: 1076, light: 'dimWarm' },
-  { id: 's11_round3_pay',     name: '11: ก้อยสวน "แป๊บเดียว กะต้องจ่าย!"',  start: 1077, end: 1122, light: 'dimWarm' },
-  { id: 's12_golf_yell',      name: '12: กอล์ฟเถียง "จ่าย?! เราแฟนกันนะ!"', start: 1123, end: 1255, light: 'dimWarm' },
-  { id: 's13_grandma_burst',  name: '13: ม่านเปิดพรึบ! ยายด่า "นอนบ่หลับ!"', start: 1256, end: 1418, light: 'dimWarm' },
-  { id: 's14_ten_curtains',   name: '14: เปิดอีก 10 ม่าน ชะโงกฟังทั้งตู้!', start: 1419, end: 1525, light: 'dimWarm' },
-  { id: 's15_light_switch',   name: '15: ก้อยเปิดไฟสว่าง ชูคีมตอกตั๋ว!',    start: 1526, end: 1626, light: 'brightCool' },
-  { id: 's16_koi_reveal',     name: '16: "ปี้ คือตั๋วรถไฟ! บ่มีเงินบ่ให้!"', start: 1627, end: 1726, light: 'brightCool' },
-  { id: 's17_dictionary',     name: '17: พจนานุกรมคนคิดลึก "ปี้ = ตั๋ว"',   start: 1727, end: 1834, light: 'flatCard' },
-  { id: 's18_fourth_wall',    name: '18: แล้วคุณคิดอะไรอยู่?!',             start: 1835, end: 1884, light: 'brightCool' },
-  { id: 's19_ticket_punch',   name: '19: สุดท้ายใจอ่อน ตอกตั๋วรูปหัวใจ!',   start: 1885, end: 1972, light: 'flatCard' },
-  { id: 's20_stand_rooster',  name: '20: ปี้ยืน! หน้าห้องน้ำ + เข่งไก่!',   start: 1973, end: 2018, light: 'brightCool' },
-  { id: 's21_train_finale',   name: '21: สิบเอ็ดชั่วโมง! ปี้ = ตั๋วรถไฟ',   start: 2019, end: 2046, light: 'morningExt' },
+  { id: 's01_hero_intro',      name: '01: นี่คือคุณ... พนักงานธรรมดา',          start: 0,    end: 94,   light: 'officeBright' },
+  { id: 's02_email_click',     name: '02: กดส่งอีเมลด่าเจ้านาย (500 คน)',       start: 95,   end: 158,  light: 'flatUi' },
+  { id: 's03_panic_500',       name: '03: ส่งถึงทุกคนทั้งบริษัท 500 คน!',       start: 159,  end: 238,  light: 'officeBright' },
+  { id: 's04_boss_45sec',      name: '04: เหลือ 45 วิ ก่อนเจ้านายเปิดคอม!',     start: 239,  end: 378,  light: 'officeBright' },
+  { id: 's05_undo_gone',       name: '05: ปุ่มยกเลิกหายไปแล้ว!',                start: 379,  end: 458,  light: 'flatUi' },
+  { id: 's06_spy_plan',        name: '06: ทางรอดเดียว บุกห้องเซิร์ฟเวอร์!',     start: 459,  end: 556,  light: 'officeBright' },
+  { id: 's07_40s_accountant',  name: '07: วิที่ 40! หมุนตัวหลบพี่บัญชี Matrix', start: 557,  end: 690,  light: 'officeBright' },
+  { id: 's08_30s_sales_slide', name: '08: วิที่ 30! สไลด์ตัวลอดใต้โต๊ะแผนกขาย', start: 691,  end: 868,  light: 'officeBright' },
+  { id: 's09_20s_cctv_cling',  name: '09: วิที่ 20! เกาะผนังหลบกล้อง หน้าเขียว', start: 869,  end: 1048, light: 'officeBright' },
+  { id: 's10_10s_door_boss',   name: '10: วิที่ 10! ประตูเซิร์ฟเวอร์ / เจ้านายออก!', start: 1049, end: 1188, light: 'officeBright' },
+  { id: 's11_countdown_543',   name: '11: 5... 4... 3... หน้าปลั๊กเซิร์ฟเวอร์', start: 1189, end: 1255, light: 'serverBlue' },
+  { id: 's12_slowmo_yank',     name: '12: พุ่งสโลว์โมชันกระชากปลั๊กสุดแรง!',    start: 1256, end: 1392, light: 'serverBlue' },
+  { id: 's13_blackout',        name: '13: พรึ่บ! ไฟดับมืดทั้งชั้น คอมดับสนิท!', start: 1393, end: 1498, light: 'blackoutRed' },
+  { id: 's14_floor_victory',   name: '14: นอนหอบยิ้มผู้ชนะ "รอดแล้วโว้ย!"',     start: 1499, end: 1632, light: 'blackoutRed' },
+  { id: 's15_phone_look',      name: '15: ก้มมองจอมือถือ แจ้งเตือนแดงเด้ง!',    start: 1633, end: 1756, light: 'phoneDark' },
+  { id: 's16_wifi_error',      name: '16: "ส่งไม่สำเร็จ: ไม่ได้เชื่อมต่อ Wi-Fi"', start: 1757, end: 1868, light: 'flatUi' },
+  { id: 's17_shock_crashed',   name: '17: เมลยังไม่ออก แต่ทำเซิร์ฟเวอร์ล่ม!',   start: 1869, end: 2095, light: 'blackoutRed' },
+  { id: 's18_boss_flashlight', name: '18: เจ้านายถือไฟฉายจ้องหน้าข้างหลัง!!',   start: 2096, end: 2200, light: 'bossFinale' },
 ];
 
+// Kinetic Thai Subtitles synced frame-by-frame to all 44 verified speech segments!
 export const subtitles = [
-  { start: 0,    end: 50,   words: ['ถ้าแฟนคุณ', 'ไม่ให้[y]ปี้[/y]...'] },
-  { start: 51,   end: 112,  words: ['คุณจะกล้าขอ', 'อีกกี่รอบ?'] },
-  { start: 113,  end: 158,  words: ['[y]กฎข้อ 1[/y]'] },
-  { start: 159,  end: 214,  words: ['[r]อย่าขอเสียงดัง![/r]'] },
-  { start: 215,  end: 254,  words: ['ผมชื่อ[y]กอล์ฟ[/y]'] },
-  { start: 255,  end: 310,  words: ['คบกับ[y]ก้อย[/y]มา 3 ปี'] },
-  { start: 311,  end: 356,  words: ['ทุกเรื่อง[g]ยอมหมด[/g]'] },
-  { start: 357,  end: 400,  words: ['ยกเว้น[r]เรื่องนี้![/r]'] },
-  { start: 401,  end: 436,  words: ['คืนนั้น...'] },
-  { start: 437,  end: 472,  words: ['[y]ไฟสลัว[/y]'] },
-  { start: 473,  end: 505,  words: ['[y]ม่านปิด[/y]'] },
-  { start: 506,  end: 542,  words: ['[r]เตียงก็สั่น![/r]'] },
-  { start: 543,  end: 618,  words: ['บรรยากาศมัน', '[y]ได้เลยครับ...[/y]'] },
-  { start: 619,  end: 650,  words: ['"ที่รัก..."'] },
-  { start: 651,  end: 680,  words: ['"[y]ขอปี้หน่อย[/y]"'] },
-  { start: 681,  end: 710,  words: ['[r]"บ่ให้!"[/r]'] },
-  { start: 711,  end: 740,  words: ['[y]รอบสอง[/y]'] },
-  { start: 741,  end: 790,  words: ['ผมเอา[y]ไก่ย่าง[/y]มาล่อ'] },
-  { start: 791,  end: 842,  words: ['เธอกินหมด[r]ทั้งตัว![/r]'] },
-  { start: 843,  end: 880,  words: ['"แซ่บหลาย..."'] },
-  { start: 881,  end: 912,  words: ['[r]"แต่บ่ให้!"[/r]'] },
-  { start: 913,  end: 948,  words: ['[y]รอบสาม[/y]'] },
-  { start: 949,  end: 995,  words: ['ผมอ้อนสุดชีวิต!'] },
-  { start: 996,  end: 1026, words: ['"ครั้งเดียว"'] },
-  { start: 1027, end: 1052, words: ['"แป๊บเดียว"'] },
-  { start: 1053, end: 1076, words: ['"ก็ยอม!"'] },
-  { start: 1077, end: 1122, words: ['[r]"แป๊บเดียว กะต้องจ่าย!"[/r]'] },
-  { start: 1123, end: 1150, words: ['[r]"จ่าย?!"[/r]'] },
-  { start: 1151, end: 1176, words: ['[r]"จ่าย?!"[/r]'] },
-  { start: 1177, end: 1218, words: ['"เราแฟนกันนะ!"'] },
-  { start: 1219, end: 1292, words: ['ทันใดนั้น ม่านเตียงข้างๆ', 'ก็[y]เปิดพรึบ![/y]'] },
-  { start: 1293, end: 1330, words: ['[r]"อีหล่า!"[/r]'] },
-  { start: 1331, end: 1375, words: ['"ให้มันไปเถาะ"'] },
-  { start: 1376, end: 1418, words: ['[y]"ยายนอนบ่หลับ!"[/y]'] },
-  { start: 1419, end: 1468, words: ['แล้วก็เปิดอีก[r]สิบม่าน![/r]'] },
-  { start: 1469, end: 1525, words: ['[y]ทั้งตู้นอน[/y]ฟังอยู่!!'] },
-  { start: 1526, end: 1562, words: ['ก้อยเลย[y]เปิดไฟ[/y]'] },
-  { start: 1563, end: 1586, words: ['[y]ใส่หมวก[/y]'] },
-  { start: 1587, end: 1626, words: ['แล้วหยิบ[y]ที่ตอก[/y]ออกมา'] },
-  { start: 1627, end: 1680, words: ['"[y]ปี้[/y] คือ[g]ตั๋วรถไฟ![/g]"'] },
-  { start: 1681, end: 1726, words: ['[r]"บ่มีเงิน กะบ่ให้!"[/r]'] },
-  { start: 1727, end: 1786, words: ['ใช่ครับ ภาษาอีสาน'] },
-  { start: 1787, end: 1834, words: ['[y]"ปี้"[/y] แปลว่า [g]"ตั๋ว"[/g]'] },
-  { start: 1835, end: 1884, words: ['แล้วคุณ[y]คิดอะไรอยู่?[/y] 😏'] },
-  { start: 1885, end: 1924, words: ['สุดท้ายเธอใจอ่อน'] },
-  { start: 1925, end: 1972, words: ['คืนนั้นผมได้[g]ปี้[/g]แล้วครับ'] },
-  { start: 1973, end: 2010, words: ['[r]ปี้ยืน!![/r]'] },
-  { start: 2011, end: 2046, words: ['[y]สิบเอ็ดชั่วโมง!![/y]'] },
+  { start: 0,    end: 30,   words: ['นี่คือ[y]คุณ...[/y]'] },
+  { start: 31,   end: 68,   words: ['พนักงานธรรมดา'] },
+  { start: 69,   end: 96,   words: ['ที่เพิ่งเผลอ...'] },
+  { start: 97,   end: 152,  words: ['กดส่ง[r]อีเมลด่าเจ้านาย[/r]'] },
+  { start: 153,  end: 232,  words: ['แบบส่งถึงทุกคน', 'ทั้งบริษัท [y]500 คน![/y]'] },
+  { start: 233,  end: 300,  words: ['คุณมีเวลาแค่', '[r]45 วินาที![/r]'] },
+  { start: 301,  end: 372,  words: ['ก่อนเจ้านายจะเดิน', 'ออกจากห้องประชุมมาเปิดคอม'] },
+  { start: 373,  end: 425,  words: ['[r]ปุ่มยกเลิกหายไปแล้ว![/r]'] },
+  { start: 426,  end: 460,  words: ['ทางรอดเดียว...'] },
+  { start: 461,  end: 496,  words: ['คือบุก[y]ห้องเซิร์ฟเวอร์[/y]'] },
+  { start: 497,  end: 550,  words: ['แล้วดึง[r]ปลั๊กเน็ตทั้งตึก![/r]'] },
+  { start: 551,  end: 588,  words: ['[y]วินาทีที่ 40![/y]'] },
+  { start: 589,  end: 642,  words: ['พี่บัญชีเดินถือแฟ้มมาขวาง'] },
+  { start: 643,  end: 686,  words: ['คุณหมุนตัวหลบแบบ[y]สายลับ![/y]'] },
+  { start: 687,  end: 722,  words: ['[y]วินาทีที่ 30![/y]'] },
+  { start: 723,  end: 760,  words: ['ข้างหน้าคือแผนกขาย'] },
+  { start: 761,  end: 818,  words: ['คุณพุ่ง[y]สไลด์ตัว[/y]', 'ลอดใต้โต๊ะ!'] },
+  { start: 819,  end: 864,  words: ['หลบสายตาได้[g]ฉิวเฉียด![/g]'] },
+  { start: 865,  end: 902,  words: ['[y]วินาทีที่ 20![/y]'] },
+  { start: 903,  end: 950,  words: ['[r]กล้องวงจรปิด[/r]กำลังหันมา!'] },
+  { start: 951,  end: 996,  words: ['คุณกระโดด[y]เกาะขอบผนัง[/y]'] },
+  { start: 997,  end: 1044, words: ['กลั้นหายใจจน[g]หน้าเขียว![/g]'] },
+  { start: 1045, end: 1082, words: ['[r]วินาทีที่ 10![/r]'] },
+  { start: 1083, end: 1124, words: ['ประตูห้องเซิร์ฟเวอร์อยู่ตรงหน้า'] },
+  { start: 1125, end: 1184, words: ['แต่[r]เจ้านาย[/r]เดินออก', 'จากห้องประชุมมาแล้ว!'] },
+  { start: 1185, end: 1208, words: ['[r]5...[/r]'] },
+  { start: 1209, end: 1230, words: ['[r]4...[/r]'] },
+  { start: 1231, end: 1254, words: ['[r]3...[/r]'] },
+  { start: 1255, end: 1302, words: ['คุณพุ่งตัว[y]สโลว์โมชัน![/y]'] },
+  { start: 1303, end: 1388, words: ['คว้าสายไฟหลัก แล้ว', '[r]กระชากปลั๊กออกสุดแรง![/r]'] },
+  { start: 1389, end: 1412, words: ['[y]พรึ่บ!![/y]'] },
+  { start: 1413, end: 1448, words: ['[r]ไฟดับมืดทั้งชั้น![/r]'] },
+  { start: 1449, end: 1492, words: ['คอมทุกเครื่องดับสนิท!'] },
+  { start: 1493, end: 1546, words: ['คุณนอนหอบแฮ่กอยู่บนพื้น'] },
+  { start: 1547, end: 1580, words: ['ยิ้มอย่าง[g]ผู้ชนะ...[/g]'] },
+  { start: 1581, end: 1626, words: ['[g]"รอดแล้วโว้ย!"[/g]'] },
+  { start: 1627, end: 1690, words: ['แต่พอก้มลงมอง', 'หน้าจอมือถือตัวเอง...'] },
+  { start: 1691, end: 1756, words: ['[r]แจ้งเตือนสีแดง[/r]ก็เด้งขึ้นมา'] },
+  { start: 1757, end: 1802, words: ['[r]"ส่งไม่สำเร็จ..."[/r]'] },
+  { start: 1803, end: 1864, words: ['[y]"ไม่ได้เชื่อมต่อ Wi-Fi"[/y]'] },
+  { start: 1865, end: 1972, words: ['เมลด่าเจ้านาย...', 'ยังไม่ได้ส่งออกไป[g]สักฉบับ![/g]'] },
+  { start: 1973, end: 2008, words: ['แต่ตอนนี้...'] },
+  { start: 2009, end: 2092, words: ['คุณเพิ่งทำ[r]เซิร์ฟเวอร์บริษัท[/r]', '[r]ล่มทั้งตึก!![/r]'] },
+  { start: 2093, end: 2158, words: ['แถม[y]เจ้านาย[/y]กำลังยืนถือไฟฉาย'] },
+  { start: 2159, end: 2200, words: ['[r]จ้องหน้าคุณอยู่ข้างหลัง!![/r]'] },
 ];
 
 export const audioCues = {
-  bgm: { enabled: true, bpm: 116, mood: 'playful', vol: 0.14 },
+  bgm: { enabled: true, bpm: 132, mood: 'playful', vol: 0.14 },
   sfx: [
-    { time: 4.3,  type: 'pop',    gain: 0.65 },
-    { time: 13.8, type: 'whoosh', gain: 0.65 },
-    { time: 22.8, type: 'sting',  gain: 0.70 },
-    { time: 28.2, type: 'pop',    gain: 0.60 },
-    { time: 36.0, type: 'sting',  gain: 0.75 },
-    { time: 42.3, type: 'whoosh', gain: 0.80 },
-    { time: 47.6, type: 'alarm',  gain: 0.70 },
-    { time: 51.1, type: 'ding',   gain: 0.80 },
-    { time: 54.4, type: 'ding',   gain: 0.75 },
-    { time: 64.5, type: 'pop',    gain: 0.80 },
-    { time: 66.1, type: 'crash',  gain: 0.75 },
+    { time: 3.3,  type: 'pop',    gain: 0.65 },
+    { time: 18.6, type: 'whoosh', gain: 0.65 },
+    { time: 25.5, type: 'whoosh', gain: 0.70 },
+    { time: 31.9, type: 'pop',    gain: 0.65 },
+    { time: 46.4, type: 'crash',  gain: 0.85 },
+    { time: 56.5, type: 'alarm',  gain: 0.70 },
+    { time: 70.0, type: 'sting',  gain: 0.85 },
   ],
 };
 
 const LIGHTS = {
-  dimWarm: {
-    sky: '#ffdfa8', ground: '#4a311e', hemi: 0.78, sun: '#ffe0a6', sunI: 2.0, fillI: 0.84,
-    top: '#1a1210', mid: '#2b1d18', hor: '#3d2920', fog: '#2b1d18', fogNear: 18, fogFar: 65,
-    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.22, bloom: 0.02, ao: 0.65, contrast: 1.04,
-    warmTint: '#ffebcc', coolTint: '#cfdbe8', shadowTint: '#241818', sunSize: 0.0,
+  officeBright: {
+    sky: '#ffffff', ground: '#cbd5e1', hemi: 0.96, sun: '#fff8eb', sunI: 2.2, fillI: 0.92,
+    top: '#cbd5e1', mid: '#e2e8f0', hor: '#f8fafc', fog: '#e2e8f0', fogNear: 26, fogFar: 90,
+    sat: 1.14, gain: 1.05, lift: 0.002, vig: 0.14, bloom: 0.02, ao: 0.60, contrast: 1.03,
+    warmTint: '#ffffff', coolTint: '#e2efff', shadowTint: '#334155', sunSize: 0.0,
   },
-  brightCool: {
-    sky: '#f8fafc', ground: '#64748b', hemi: 0.98, sun: '#ffffff', sunI: 2.3, fillI: 0.96,
-    top: '#334155', mid: '#475569', hor: '#94a3b8', fog: '#cbd5e1', fogNear: 24, fogFar: 85,
-    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.14, bloom: 0.02, ao: 0.62, contrast: 1.03,
-    warmTint: '#ffffff', coolTint: '#e2efff', shadowTint: '#283042', sunSize: 0.0,
+  serverBlue: {
+    sky: '#7dd3fc', ground: '#1e293b', hemi: 0.68, sun: '#bae6fd', sunI: 2.1, fillI: 0.75,
+    top: '#020617', mid: '#0f172a', hor: '#1e3a8a', fog: '#0f172a', fogNear: 14, fogFar: 50,
+    sat: 1.18, gain: 1.06, lift: 0.002, vig: 0.24, bloom: 0.03, ao: 0.68, contrast: 1.06,
+    warmTint: '#e0f2fe', coolTint: '#7dd3fc', shadowTint: '#020617', sunSize: 0.0,
   },
-  flatCard: {
-    sky: '#ffffff', ground: '#ffffff', hemi: 1.0, sun: '#ffffff', sunI: 1.2, fillI: 0.85,
-    top: '#1e293b', mid: '#334155', hor: '#475569', fog: '#334155', fogNear: 40, fogFar: 140,
-    sat: 1.10, gain: 1.02, lift: 0.001, vig: 0.10, bloom: 0.01, ao: 0.45, contrast: 1.02,
-    warmTint: '#ffffff', coolTint: '#ffffff', shadowTint: '#1e293b', sunSize: 0.0,
+  blackoutRed: {
+    sky: '#7f1d1d', ground: '#09090b', hemi: 0.42, sun: '#fca5a5', sunI: 0.85, fillI: 0.35,
+    top: '#020617', mid: '#09090b', hor: '#18181b', fog: '#09090b', fogNear: 12, fogFar: 42,
+    sat: 1.16, gain: 1.04, lift: 0.001, vig: 0.34, bloom: 0.03, ao: 0.72, contrast: 1.08,
+    warmTint: '#fecaca', coolTint: '#475569', shadowTint: '#020617', sunSize: 0.0,
   },
-  nightExt: {
-    sky: '#4e6db5', ground: '#1e293b', hemi: 0.62, sun: '#fde68a', sunI: 2.2, fillI: 0.78,
-    top: '#0b1840', mid: '#1b316b', hor: '#3b5796', fog: '#28407a', fogNear: 36, fogFar: 165,
-    sat: 1.16, gain: 1.06, lift: 0.002, vig: 0.22, bloom: 0.03, ao: 0.65, contrast: 1.04,
-    warmTint: '#ffecb3', coolTint: '#a5c8f0', shadowTint: '#0f172a', sunSize: 0.0,
+  phoneDark: {
+    sky: '#38bdf8', ground: '#09090b', hemi: 0.48, sun: '#bae6fd', sunI: 0.95, fillI: 0.45,
+    top: '#020617', mid: '#09090b', hor: '#0f172a', fog: '#050814', fogNear: 12, fogFar: 42,
+    sat: 1.16, gain: 1.06, lift: 0.001, vig: 0.32, bloom: 0.03, ao: 0.70, contrast: 1.06,
+    warmTint: '#e0f2fe', coolTint: '#7dd3fc', shadowTint: '#020617', sunSize: 0.0,
   },
-  morningExt: {
-    sky: '#8cc2f5', ground: '#7eb555', hemi: 0.78, sun: '#fff2cc', sunI: 2.7, fillI: 0.90,
-    top: '#4c7ad6', mid: '#8cbef2', hor: '#f7f4e8', fog: '#eef0e6', fogNear: 42, fogFar: 195,
-    sat: 1.18, gain: 1.06, lift: 0.002, vig: 0.12, bloom: 0.02, ao: 0.60, contrast: 1.03,
-    warmTint: '#fff5d9', coolTint: '#dbeafe', shadowTint: '#25314d', sunSize: 0.9,
+  bossFinale: {
+    sky: '#fef08a', ground: '#09090b', hemi: 0.56, sun: '#fef08a', sunI: 1.45, fillI: 0.45,
+    top: '#020617', mid: '#09090b', hor: '#18181b', fog: '#09090b', fogNear: 12, fogFar: 42,
+    sat: 1.18, gain: 1.08, lift: 0.002, vig: 0.34, bloom: 0.04, ao: 0.70, contrast: 1.08,
+    warmTint: '#fef08a', coolTint: '#64748b', shadowTint: '#020617', sunSize: 0.0,
+  },
+  flatUi: {
+    sky: '#ffffff', ground: '#ffffff', hemi: 1.0, sun: '#ffffff', sunI: 1.1, fillI: 0.85,
+    top: '#0f172a', mid: '#1e293b', hor: '#334155', fog: '#0f172a', fogNear: 40, fogFar: 140,
+    sat: 1.12, gain: 1.02, lift: 0.001, vig: 0.10, bloom: 0.01, ao: 0.45, contrast: 1.02,
+    warmTint: '#ffffff', coolTint: '#ffffff', shadowTint: '#0f172a', sunSize: 0.0,
   },
 };
 
 const CAM_KEYS = [
-  // 01: Hook — Golf crying & praying
-  { f: 0,    pos: [120.0, 1.34, 2.25],   look: [120.0, 1.24, -0.2],   fov: 37 },
-  { f: 112,  pos: [120.0, 1.34, 2.02],   look: [120.0, 1.26, -0.2],   fov: 36 },
-  // 02: Rule #1 — Full-Body Side-Profile Golf pointing right
-  { f: 113,  pos: [120.0, 1.08, 4.55],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
-  { f: 214,  pos: [120.0, 1.08, 4.25],   look: [120.0, 1.02, -0.2],   fov: 38 },
-  // 03: Burgundy 3-Polaroid + Checklist
-  { f: 215,  pos: [480.0, 1.90, 6.20],   look: [480.0, 1.90, 0.0],    fov: 38, cut: true },
-  { f: 400,  pos: [480.0, 1.90, 5.85],   look: [480.0, 1.90, 0.0],    fov: 38 },
-  // 04: Night Exterior Real train_car.glb closer & moodier!
-  { f: 401,  pos: [1.4, 2.9, 11.2],      look: [0.0, 1.8, 0.0],       fov: 42, cut: true },
-  { f: 472,  pos: [0.4, 2.3, 7.2],       look: [0.0, 1.8, 0.0],       fov: 38 },
-  // 05: Top-Down Shaking Bed
-  { f: 473,  pos: [340.0, 1.92, 5.45],   look: [340.0, 1.92, 0.0],    fov: 38, cut: true },
-  { f: 618,  pos: [340.0, 1.92, 5.15],   look: [340.0, 1.92, 0.0],    fov: 38 },
-  // 06–07: Round 1 Two-Shot
-  { f: 619,  pos: [120.0, 1.05, 4.85],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
-  { f: 680,  pos: [120.0, 1.05, 4.65],   look: [120.0, 1.02, -0.2],   fov: 38 },
-  { f: 681,  pos: [120.0, 1.05, 4.55],   look: [120.0, 1.05, -0.2],   fov: 37, cut: true },
-  { f: 710,  pos: [120.0, 1.05, 4.35],   look: [120.0, 1.05, -0.2],   fov: 37 },
-  // 08: Grilled Chicken -> Bones
-  { f: 711,  pos: [360.0, 1.95, 5.75],   look: [360.0, 1.95, 0.0],    fov: 38, cut: true },
-  { f: 842,  pos: [360.0, 1.95, 5.40],   look: [360.0, 1.95, 0.0],    fov: 38 },
-  // 09: Koi with sauce smudges & refusal hand
-  { f: 843,  pos: [120.0, 1.38, 2.60],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
-  { f: 912,  pos: [120.0, 1.38, 2.35],   look: [120.0, 1.28, -0.2],   fov: 36 },
-  // 10–11: Over-the-Shoulder Round 3
-  { f: 913,  pos: [120.05, 1.36, 2.55],  look: [119.82, 1.26, -0.35], fov: 37, cut: true },
-  { f: 1076, pos: [120.05, 1.36, 2.28],  look: [119.82, 1.28, -0.35], fov: 36 },
-  { f: 1077, pos: [119.95, 1.36, 2.55],  look: [120.18, 1.26, -0.35], fov: 37, cut: true },
-  { f: 1122, pos: [119.95, 1.36, 2.30],  look: [120.18, 1.28, -0.35], fov: 36 },
-  // 12: Golf yelling + Broken Heart
-  { f: 1123, pos: [120.0, 1.08, 4.75],   look: [120.0, 1.08, -0.2],   fov: 38, cut: true },
-  { f: 1255, pos: [120.0, 1.08, 4.45],   look: [120.0, 1.08, -0.2],   fov: 37 },
-  // 13: Furious Grandma in pink curlers
-  { f: 1256, pos: [120.0, 1.32, 2.65],   look: [120.0, 1.24, -0.2],   fov: 37, cut: true },
-  { f: 1418, pos: [120.0, 1.32, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36 },
-  // 14: Clean Deep Corridor — 6 leaning passengers
-  { f: 1419, pos: [240.0, 1.65, 2.35],   look: [240.0, 1.55, -10.5],  fov: 48, cut: true },
-  { f: 1525, pos: [240.0, 1.65, 1.55],   look: [240.0, 1.55, -10.5],  fov: 48 },
-  // 15: Cool White Corridor — Koi Back-View raising big silver Ticket Puncher!
-  { f: 1526, pos: [240.0, 1.42, 2.35],   look: [240.0, 1.30, -5.0],   fov: 40, cut: true },
-  { f: 1626, pos: [240.0, 1.42, 2.05],   look: [240.0, 1.30, -5.0],   fov: 39 },
-  // 16: Full-Body Side-Profile Conductor Koi + Overhead Ticket
-  { f: 1627, pos: [120.0, 1.18, 5.25],   look: [120.0, 1.20, -0.2],   fov: 39, cut: true },
-  { f: 1726, pos: [120.0, 1.18, 4.95],   look: [120.0, 1.20, -0.2],   fov: 38 },
-  // 17: Dictionary Page
-  { f: 1727, pos: [500.0, 1.90, 6.20],   look: [500.0, 1.90, 0.0],    fov: 38, cut: true },
-  { f: 1834, pos: [500.0, 1.90, 5.85],   look: [500.0, 1.90, 0.0],    fov: 38 },
-  // 18: Golf smug fourth-wall look
-  { f: 1835, pos: [120.0, 1.36, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
-  { f: 1884, pos: [120.0, 1.36, 2.10],   look: [120.0, 1.26, -0.2],   fov: 35 },
-  // 19: Sunburst Giant Train Ticket + Heart Punch
-  { f: 1885, pos: [520.0, 1.90, 6.45],   look: [520.0, 1.90, 0.0],    fov: 38, cut: true },
-  { f: 1972, pos: [520.0, 1.90, 6.05],   look: [520.0, 1.90, 0.0],    fov: 38 },
-  // 20: Standing Ticket Finale — Generous margins so ALL 3 sacks & Rooster fit 100%!
-  { f: 1973, pos: [380.0, 1.26, 5.35],   look: [380.0, 1.24, -0.2],   fov: 39, cut: true },
-  { f: 2018, pos: [380.0, 1.26, 5.05],   look: [380.0, 1.24, -0.2],   fov: 38 },
-  // 21: Morning Finale — Closer Train filling frame + Clean "ปี้ = ตั๋ว" banner!
-  { f: 2019, pos: [0.0, 4.2, 12.8],      look: [0.0, 2.25, 0.0],      fov: 42, cut: true },
-  { f: 2046, pos: [0.8, 4.0, 12.0],      look: [0.0, 2.25, 0.0],      fov: 42 },
+  // 01: Hero standing by office desk (Zone 1: x=0)
+  { f: 0,    pos: [0.0, 1.38, 3.25],     look: [0.0, 1.24, -0.2],    fov: 38 },
+  { f: 94,   pos: [0.0, 1.38, 2.75],     look: [0.0, 1.26, -0.2],    fov: 37 },
+  // 02: Email UI Screen (Zone 4A: x=360)
+  { f: 95,   pos: [360.0, 1.90, 6.20],   look: [360.0, 1.90, 0.0],   fov: 38, cut: true },
+  { f: 158,  pos: [360.0, 1.90, 5.75],   look: [360.0, 1.90, 0.0],   fov: 38 },
+  // 03: Hero total panic with 500-email swarm! (Zone 1: x=0)
+  { f: 159,  pos: [0.0, 1.44, 2.35],     look: [0.0, 1.34, -0.35],   fov: 36, cut: true },
+  { f: 238,  pos: [0.0, 1.44, 1.95],     look: [0.0, 1.36, -0.35],   fov: 35 },
+  // 04: Boss inside Glass Meeting Room closing folder (Zone 1: x=-3.2)
+  { f: 239,  pos: [-3.2, 1.48, 2.40],    look: [-3.2, 1.28, -2.5],   fov: 39, cut: true },
+  { f: 378,  pos: [-3.2, 1.45, 1.65],    look: [-3.2, 1.28, -2.5],   fov: 38 },
+  // 05: Undo button disappeared UI (Zone 4A: x=360)
+  { f: 379,  pos: [360.0, 1.90, 6.15],   look: [360.0, 1.90, 0.0],   fov: 38, cut: true },
+  { f: 458,  pos: [360.0, 1.90, 5.80],   look: [360.0, 1.90, 0.0],   fov: 38 },
+  // 06: Hero puts on Spy Shades pointing dramatically! (Zone 1: x=0)
+  { f: 459,  pos: [0.0, 1.36, 2.55],     look: [0.0, 1.24, -0.2],    fov: 37, cut: true },
+  { f: 556,  pos: [0.0, 1.36, 2.15],     look: [0.0, 1.26, -0.2],    fov: 36 },
+  // 07: 40s — Accountant with towering files vs Hero Matrix Dodge! (Zone 2: x=120)
+  { f: 557,  pos: [120.0, 1.15, 4.95],   look: [120.0, 1.08, -0.5],  fov: 39, cut: true },
+  { f: 690,  pos: [120.0, 1.15, 4.45],   look: [120.0, 1.08, -0.5],  fov: 38 },
+  // 08: 30s — Low-angle Sales Desk Row: Hero sliding underneath! (Zone 1: x=5.0)
+  { f: 691,  pos: [5.0, 0.85, 3.85],     look: [5.0, 0.92, -0.45],   fov: 42, cut: true },
+  { f: 868,  pos: [5.0, 0.82, 3.35],     look: [5.0, 0.92, -0.45],   fov: 40 },
+  // 09: 20s — CCTV Red Laser Sweep while Hero clings high on walls green-faced! (Zone 2: x=120)
+  { f: 869,  pos: [120.0, 1.85, 1.25],   look: [120.0, 1.85, -4.5],  fov: 46, cut: true },
+  { f: 1048, pos: [120.0, 1.88, 0.65],   look: [120.0, 1.92, -4.5],  fov: 44 },
+  // 10a: 10s — Hero sprinting to steel Server Room Door (Zone 2: z=-8.5)
+  { f: 1049, pos: [120.0, 1.35, -5.2],   look: [120.0, 1.35, -11.6], fov: 44, cut: true },
+  { f: 1124, pos: [120.0, 1.35, -6.2],   look: [120.0, 1.35, -11.6], fov: 42 },
+  // 10b: Quick cut — Boss stepping OUT of glass conference room! (Zone 1: x=-3.2)
+  { f: 1125, pos: [-3.2, 1.28, 3.85],    look: [-3.2, 1.15, -0.8],   fov: 39, cut: true },
+  { f: 1188, pos: [-3.2, 1.28, 3.15],    look: [-3.2, 1.18, -0.8],   fov: 38 },
+  // 11: 5... 4... 3... Push-in on glowing Server Room & Giant Red Main Plug! (Zone 3: x=240)
+  { f: 1189, pos: [240.0, 1.55, 2.85],   look: [240.0, 1.35, -2.5],  fov: 44, cut: true },
+  { f: 1255, pos: [240.0, 1.45, 1.85],   look: [240.0, 1.30, -2.5],  fov: 40 },
+  // 12: Epic Slow-Mo Mid-Air Dive grabbing & yanking the red power plug!
+  { f: 1256, pos: [240.0, 1.38, 3.65],   look: [240.0, 1.28, -2.2],  fov: 42, cut: true },
+  { f: 1392, pos: [240.0, 1.32, 2.65],   look: [240.0, 1.25, -2.2],  fov: 39 },
+  // 13: BLACKOUT! Dark smoking server room & dead red emergency light!
+  { f: 1393, pos: [240.0, 1.60, 4.25],   look: [240.0, 1.38, -2.5],  fov: 45, cut: true },
+  { f: 1498, pos: [240.0, 1.60, 3.65],   look: [240.0, 1.38, -2.5],  fov: 44 },
+  // 14: Hero lying happily on dark floor holding yanked plug ("รอดแล้วโว้ย!")
+  { f: 1499, pos: [240.0, 1.05, 3.15],   look: [240.0, 0.86, -0.4],  fov: 38, cut: true },
+  { f: 1632, pos: [240.0, 1.02, 2.75],   look: [240.0, 0.88, -0.4],  fov: 37 },
+  // 15: Hero looks down at glowing blue smartphone in darkness!
+  { f: 1633, pos: [240.0, 1.15, 2.35],   look: [240.0, 0.96, -0.4],  fov: 36, cut: true },
+  { f: 1756, pos: [240.0, 1.15, 2.02],   look: [240.0, 0.98, -0.4],  fov: 35 },
+  // 16: TWIST! Full-frame Smartphone UI: "ส่งไม่สำเร็จ: ไม่ได้เชื่อมต่อ Wi-Fi" (Zone 4B: x=380)
+  { f: 1757, pos: [380.0, 1.90, 6.20],   look: [380.0, 1.90, 0.0],   fov: 38, cut: true },
+  { f: 1868, pos: [380.0, 1.90, 5.75],   look: [380.0, 1.90, 0.0],   fov: 38 },
+  // 17: Pale-shocked Hero sitting with unplugged cord + Smoking "SERVER DOWN" racks!
+  { f: 1869, pos: [240.0, 1.38, 3.55],   look: [240.0, 1.24, -1.2],  fov: 41, cut: true },
+  { f: 2095, pos: [240.0, 1.48, 4.35],   look: [240.0, 1.35, -1.8],  fov: 43 },
+  // 18: FINALE! Boss looming directly behind with glowing flashlight beam aimed at Hero!
+  { f: 2096, pos: [240.0, 1.28, 3.85],   look: [240.0, 1.18, -0.5],  fov: 40, cut: true },
+  { f: 2200, pos: [240.0, 1.28, 3.35],   look: [240.0, 1.20, -0.5],  fov: 38 },
 ];
 
 const KICKS = [
-  { f: 685,  amp: 0.45 },
-  { f: 1082, amp: 0.45 },
-  { f: 1265, amp: 0.65 },
-  { f: 1425, amp: 0.60 },
-  { f: 1532, amp: 0.65 },
-  { f: 1975, amp: 0.60 },
+  { f: 159,  amp: 0.60 },
+  { f: 557,  amp: 0.50 },
+  { f: 691,  amp: 0.50 },
+  { f: 869,  amp: 0.50 },
+  { f: 1393, amp: 0.95 },
+  { f: 1757, amp: 0.70 },
+  { f: 2098, amp: 0.85 },
 ];
 
 let worldRefs = null;
-let golf = null, koi = null, koiCond = null, grandma = null;
-let paxCards = [];
+let hero = null, boss = null, accountant = null, salesA = null, salesB = null;
 
 function shotAt(f) {
   return shots.find((s) => f >= s.start && f <= s.end) || shots[shots.length - 1];
@@ -221,37 +214,37 @@ function shotAt(f) {
 
 export async function setup({ scene }) {
   worldRefs = await buildWorld(scene);
-  scene.fog = new THREE.Fog('#2b1d18', 18, 65);
+  scene.fog = new THREE.Fog('#e2e8f0', 26, 90);
 
-  golf    = new Card({ outfit: OUTFITS.golf, height: 1.74, maxYaw: 0.42 });
-  koi     = new Card({ outfit: OUTFITS.koiCasual, height: 1.68, maxYaw: 0.42 });
-  koiCond = new Card({ outfit: OUTFITS.koiConductor, height: 1.70, maxYaw: 0.42 });
-  grandma = new Card({ outfit: OUTFITS.grandma, height: 1.64, maxYaw: 0.42 });
+  hero       = new Card({ outfit: OUTFITS.hero, height: 1.72, maxYaw: 0.42 });
+  boss       = new Card({ outfit: OUTFITS.boss, height: 1.82, maxYaw: 0.42 });
+  accountant = new Card({ outfit: OUTFITS.accountant, height: 1.66, maxYaw: 0.42 });
+  salesA     = new Card({ outfit: OUTFITS.salesA, height: 1.68, maxYaw: 0.42 });
+  salesB     = new Card({ outfit: OUTFITS.salesB, height: 1.64, maxYaw: 0.42 });
 
-  const paxOutfits = [OUTFITS.paxA, OUTFITS.paxB, OUTFITS.paxC, OUTFITS.paxB, OUTFITS.paxA, OUTFITS.paxC];
-  paxCards = paxOutfits.map((of) => new Card({ outfit: of, height: 1.56, maxYaw: 0.42 }));
-
-  [golf, koi, koiCond, grandma, ...paxCards].forEach((c) => scene.add(c.group));
+  [hero, boss, accountant, salesA, salesB].forEach((c) => scene.add(c.group));
 }
 
-export function update(frame, { scene, camera, lipOpen, hasVoice }) {
+export function update(frame, { scene, camera }) {
   if (camera.far < 400) {
     camera.far = 400;
     camera.updateProjectionMatrix();
   }
 
   const S = shotAt(frame);
-  const L = LIGHTS[S.light] || LIGHTS.dimWarm;
+  const L = LIGHTS[S.light] || LIGHTS.officeBright;
 
-  let zoneX = 120;
-  if (S.id === 's04_train_exterior' || S.id === 's21_train_finale') zoneX = 0;
-  else if (S.id === 's14_ten_curtains' || S.id === 's15_light_switch') zoneX = 240;
-  else if (S.id === 's05_bed_shake') zoneX = 340;
-  else if (S.id === 's08_round2_chicken') zoneX = 360;
-  else if (S.id === 's20_stand_rooster') zoneX = 380;
-  else if (S.id === 's03_checklist_3yr') zoneX = 480;
-  else if (S.id === 's17_dictionary') zoneX = 500;
-  else if (S.id === 's19_ticket_punch') zoneX = 520;
+  let zoneX = 0;
+  if (S.id === 's07_40s_accountant' || S.id === 's09_20s_cctv_cling' || (S.id === 's10_10s_door_boss' && frame < 1125)) {
+    zoneX = 120;
+  } else if (S.id === 's11_countdown_543' || S.id === 's12_slowmo_yank' || S.id === 's13_blackout' ||
+             S.id === 's14_floor_victory' || S.id === 's15_phone_look' || S.id === 's17_shock_crashed' || S.id === 's18_boss_flashlight') {
+    zoneX = 240;
+  } else if (S.id === 's02_email_click' || S.id === 's05_undo_gone') {
+    zoneX = 360;
+  } else if (S.id === 's16_wifi_error') {
+    zoneX = 380;
+  }
 
   if (worldRefs) {
     worldRefs.hemi.color.set(L.sky);
@@ -283,215 +276,184 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const camState = camFromKeys(CAM_KEYS, frame, { kicks: KICKS, drift: 0.005 });
   applyCam(camera, camState);
 
+  const isBlackout = frame >= 1393;
+  const plugPull = frame >= 1393 ? 1.0 : frame >= 1330 ? M.easeIn(ramp(frame, 1330, 1392)) : 0.0;
+  const bigNum = S.id === 's11_countdown_543'
+    ? (frame < 1210 ? 5 : frame < 1232 ? 4 : 3)
+    : 0;
+
   const W = {
     zoneX,
-    isNightExt: S.id === 's04_train_exterior',
-    trainX: S.id === 's21_train_finale' ? lerp(-1.2, 4.2, ramp(frame, 2019, 2046)) : lerp(-2.2, 2.2, ramp(frame, 401, 472)),
-    showFinaleBanner: S.id === 's21_train_finale',
-    cabinBright: frame >= 1530,
-    showRefuseStamp: S.id === 's07_round1_no',
-    showRefuseStamp2: S.id === 's09_round2_no' && frame >= 880,
-    showBrokenHeart: S.id === 's12_golf_yell',
-    showOverheadTicket: S.id === 's16_koi_reveal',
-    bedShake: S.id === 's05_bed_shake' && frame >= 500 ? 1.0 : 0.0,
-    chickenEaten: frame >= 792,
-    heartPunchScale: frame >= 1932 ? M.back(ramp(frame, 1932, 1948)) : 0.0,
+    isBlackout,
+    showEmailSwarm: S.id === 's03_panic_500',
+    showUndoGone: S.id === 's05_undo_gone',
+    plugPull,
+    bigNum,
+    phoneGlow: S.id === 's15_phone_look',
+    showCrashBanner: S.id === 's17_shock_crashed' && frame >= 1985,
+    bossFlashlight: S.id === 's18_boss_flashlight',
   };
   updateWorld(worldRefs, W, frame, camera);
 
-  [golf, koi, koiCond, grandma, ...paxCards].forEach((c) => { c.group.visible = false; });
+  [hero, boss, accountant, salesA, salesB].forEach((c) => {
+    c.group.visible = false;
+    // Slight readability lift during blackout scenes so silhouettes & faces stay crisp without glowing!
+    c.material.emissiveIntensity = isBlackout ? 0.28 : 0.14;
+  });
 
-  const mouth = hasVoice ? lipOpen : (Math.sin(frame * 0.72) > 0 ? 0.65 : 0.10);
-  const koiSpeaking = (frame >= 685 && frame <= 701) || (frame >= 847 && frame <= 905) || (frame >= 1082 && frame <= 1118) || (frame >= 1630 && frame <= 1720);
-  const grandmaSpeaking = (frame >= 1295 && frame <= 1415);
-  const golfSpeaking = !koiSpeaking && !grandmaSpeaking;
-
-  let focusTarget = [zoneX, 1.3, -0.2];
-  let cinf = 0.6;
+  // Dynamic Spy Countdown Timer Badge (runs from 00:45 down to 00:00!)
   let badges = null;
-
-  if (S.id === 's01_hook_beg') {
-    golf.group.visible = true;
-    golf.update(camera, {
-      pos: [120.0, 0, -0.2], view: 'front', expr: 'plead', pose: 'beg', facing: 1, tears: true,
-      blink: blinkAt(frame, 1), mouthOpen: golfSpeaking ? mouth : 0.15,
-      phase: frame * 0.32, ...idle(frame, 1), ...talkBounce(frame, mouth, 'normal', 1),
-    });
-    focusTarget = [120.0, 1.24, -0.2];
-  } else if (S.id === 's02_rule_shush') {
-    golf.group.visible = true;
-    golf.update(camera, {
-      pos: [119.95, 0, -0.2], view: 'side', expr: 'focused', pose: 'point', facing: 1,
-      blink: blinkAt(frame, 1), mouthOpen: golfSpeaking ? mouth : 0,
-      phase: frame * 0.30, ...idle(frame, 1),
-    });
-    focusTarget = [120.0, 1.02, -0.2];
-    badges = [{ text: 'กฎข้อ 1 • อย่าขอเสียงดัง!', x: 0.5, y: 0.11, color: '#FFE047' }];
-  } else if (S.id === 's03_checklist_3yr') {
-    focusTarget = [480.0, 1.9, 0];
-    cinf = 0.0;
-  } else if (S.id === 's04_train_exterior') {
-    focusTarget = [0, 1.8, 0];
-    cinf = 0.4;
-  } else if (S.id === 's05_bed_shake') {
-    golf.group.visible = true;
-    golf.update(camera, {
-      pos: [340.0, 1.18, 0.0], fixedRot: [0, 0, 0], view: 'topDownBed',
-      expr: frame >= 500 ? 'smug' : 'sleep', blink: blinkAt(frame, 1),
-      mouthOpen: golfSpeaking ? mouth : 0, phase: frame * 0.42,
-    });
-    focusTarget = [340.0, 1.92, 0];
-    cinf = 0.0;
-  } else if (S.id === 's06_round1_ask' || S.id === 's07_round1_no') {
-    golf.group.visible = true;
-    koi.group.visible = true;
-    golf.update(camera, {
-      pos: [119.50, 0, -0.2], view: 'side', expr: S.id === 's07_round1_no' ? 'shock' : 'plead',
-      pose: 'beg', facing: 1, blink: blinkAt(frame, 1), mouthOpen: golfSpeaking ? mouth : 0,
-      phase: frame * 0.32, ...idle(frame, 1),
-    });
-    koi.update(camera, {
-      pos: [120.44, 0, -0.2], view: 'side', expr: 'deadpan', pose: 'idle', facing: -1,
-      blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0,
-      phase: frame * 0.28, ...idle(frame, 2),
-    });
-    focusTarget = [120.0, 1.04, -0.2];
-    badges = [{ text: 'ขอรอบที่ 1', x: 0.26, y: 0.11, color: '#FFE047' }];
-  } else if (S.id === 's08_round2_chicken') {
-    focusTarget = [360.0, 1.95, 0];
-    cinf = 0.0;
-    badges = [{ text: 'ขอรอบที่ 2 • ไก่ย่าง', x: 0.34, y: 0.11, color: '#FFE047' }];
-  } else if (S.id === 's09_round2_no') {
-    koi.group.visible = true;
-    const isRefuse = frame >= 880;
-    koi.update(camera, {
-      pos: [120.0, 0, -0.2], view: 'front', expr: isRefuse ? 'deadpan' : 'giggle',
-      pose: isRefuse ? 'stopWave' : 'giggle', facing: 1, sauce: true,
-      blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.15, phase: frame * 0.32, ...idle(frame, 2),
-    });
-    focusTarget = [120.0, 1.26, -0.2];
-  } else if (S.id === 's10_round3_plead') {
-    golf.group.visible = true;
-    koi.group.visible = true;
-    golf.update(camera, {
-      pos: [119.78, 0, -0.35], view: 'front', expr: 'plead', pose: 'beg', facing: 1, tears: true,
-      blink: 0, mouthOpen: golfSpeaking ? mouth : 0.35, phase: frame * 0.36, ...idle(frame, 1),
-    });
-    koi.update(camera, {
-      pos: [120.42, 0.16, 0.72], sx: 1.18, sy: 1.18, view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
-    });
-    focusTarget = [119.78, 1.26, -0.35];
-    badges = [{ text: 'ขอรอบที่ 3 • น้ำตา', x: 0.32, y: 0.11, color: '#FFE047' }];
-  } else if (S.id === 's11_round3_pay') {
-    golf.group.visible = true;
-    koi.group.visible = true;
-    golf.update(camera, {
-      pos: [119.56, 0.16, 0.72], sx: 1.18, sy: 1.18, view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
-    });
-    koi.update(camera, {
-      pos: [120.20, 0, -0.35], view: 'front', expr: 'focused', pose: 'point', facing: 1,
-      blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.35, phase: frame * 0.32, ...idle(frame, 2),
-    });
-    focusTarget = [120.20, 1.26, -0.35];
-  } else if (S.id === 's12_golf_yell') {
-    golf.group.visible = true;
-    koi.group.visible = true;
-    golf.update(camera, {
-      pos: [119.50, 0, -0.2], view: 'side', expr: 'shock', pose: 'beg', facing: 1,
-      blink: 0, mouthOpen: golfSpeaking ? mouth : 0.7, phase: frame * 0.44, ...talkBounce(frame, 0.7, 'shock', 1),
-    });
-    koi.update(camera, {
-      pos: [120.45, 0, -0.2], view: 'side', expr: 'smug', pose: 'idle', facing: -1,
-      blink: blinkAt(frame, 2), mouthOpen: 0, phase: frame * 0.28, ...idle(frame, 2),
-    });
-    focusTarget = [120.0, 1.08, -0.2];
-  } else if (S.id === 's13_grandma_burst') {
-    grandma.group.visible = true;
-    grandma.update(camera, {
-      pos: [120.0, 0, -0.2], view: 'front', expr: 'angry', pose: grandmaSpeaking ? 'scold' : 'idle', facing: 1,
-      blink: 0, mouthOpen: grandmaSpeaking ? mouth : 0.2, phase: frame * 0.42,
-      ...idle(frame, 3), ...talkBounce(frame, grandmaSpeaking ? mouth : 0.2, 'shock', 3),
-    });
-    focusTarget = [120.0, 1.24, -0.2];
-  } else if (S.id === 's14_ten_curtains') {
-    const leanCoords = [
-      [238.94, 2.02, -1.7,  1],
-      [241.06, 2.02, -2.6, -1],
-      [238.94, 0.78, -3.6,  1],
-      [241.06, 0.78, -4.5, -1],
-      [238.94, 2.02, -6.4,  1],
-      [241.06, 0.78, -7.2, -1],
-    ];
-    paxCards.forEach((p, idx) => {
-      const [px, py, pz, pf] = leanCoords[idx];
-      p.group.visible = true;
-      p.update(camera, {
-        pos: [px, py, pz], view: 'leanPeek', expr: 'shock', facing: pf,
-        blink: blinkAt(frame + idx * 15, idx + 4), mouthOpen: 0.25, phase: frame * 0.3 + idx,
-      });
-    });
-    focusTarget = [240.0, 1.55, -5.0];
-  } else if (S.id === 's15_light_switch') {
-    // Conductor cap + big silver ticket puncher raised clearly!
-    const activeKoi = frame >= 1545 ? koiCond : koi;
-    activeKoi.group.visible = true;
-    activeKoi.update(camera, {
-      pos: [239.92, 0.08, -0.28], view: 'back', expr: 'normal',
-      pose: frame >= 1560 ? 'backPunch' : 'hip', facing: 1, phase: frame * 0.26,
-    });
-    const bgPeers = [[238.96, 1.15, -3.8, 1], [241.04, 1.98, -4.2, -1], [241.04, 1.05, -6.2, -1]];
-    bgPeers.forEach(([px, py, pz, pf], i) => {
-      paxCards[i].group.visible = true;
-      paxCards[i].update(camera, { pos: [px, py, pz], view: 'leanPeek', expr: 'shock', facing: pf, phase: frame * 0.25 + i });
-    });
-    focusTarget = [240.0, 1.30, -0.28];
-  } else if (S.id === 's16_koi_reveal') {
-    golf.group.visible = true;
-    koiCond.group.visible = true;
-    golf.update(camera, {
-      pos: [119.50, 0, -0.2], view: 'side', expr: 'shock', pose: 'idle', facing: 1,
-      blink: 0, mouthOpen: 0.4, phase: frame * 0.30, ...idle(frame, 1),
-    });
-    koiCond.update(camera, {
-      pos: [120.48, 0, -0.2], view: 'side', expr: 'focused', pose: 'point', facing: -1,
-      blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.4, phase: frame * 0.32, ...idle(frame, 2),
-    });
-    focusTarget = [120.0, 1.20, -0.2];
-  } else if (S.id === 's17_dictionary') {
-    focusTarget = [500.0, 1.9, 0];
-    cinf = 0.0;
-  } else if (S.id === 's18_fourth_wall') {
-    golf.group.visible = true;
-    golf.update(camera, {
-      pos: [120.0, 0, -0.2], view: 'front', expr: 'smug', pose: 'hip', facing: 1,
-      blink: blinkAt(frame, 1), mouthOpen: golfSpeaking ? mouth : 0.15, phase: frame * 0.30, ...idle(frame, 1),
-    });
-    focusTarget = [120.0, 1.26, -0.2];
-  } else if (S.id === 's19_ticket_punch') {
-    focusTarget = [520.0, 1.9, 0];
-    cinf = 0.0;
-  } else if (S.id === 's20_stand_rooster') {
-    golf.group.visible = true;
-    golf.update(camera, {
-      pos: [379.74, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'cry', pose: 'slouch', facing: 1, tears: true,
-      blink: 0, mouthOpen: golfSpeaking ? mouth : 0.25, phase: frame * 0.34,
-    });
-    paxCards[0].group.visible = true;
-    paxCards[0].update(camera, {
-      pos: [380.20, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'sad', pose: 'wipe', facing: 1,
-      blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.25,
-    });
-    focusTarget = [380.0, 1.24, -0.15];
-    cinf = 0.2;
-  } else if (S.id === 's21_train_finale') {
-    focusTarget = [0, 2.25, 0];
-    cinf = 0.2;
+  if (frame >= 240 && frame < 1393) {
+    let secLeft = 45;
+    if (frame >= 1232) secLeft = Math.max(1, Math.round(lerp(3, 1, ramp(frame, 1232, 1392))));
+    else if (frame >= 1210) secLeft = 4;
+    else if (frame >= 1189) secLeft = 5;
+    else if (frame >= 1049) secLeft = Math.round(lerp(10, 6, ramp(frame, 1049, 1188)));
+    else if (frame >= 869)  secLeft = Math.round(lerp(20, 11, ramp(frame, 869, 1048)));
+    else if (frame >= 691)  secLeft = Math.round(lerp(30, 21, ramp(frame, 691, 868)));
+    else if (frame >= 557)  secLeft = Math.round(lerp(40, 31, ramp(frame, 557, 690)));
+    else secLeft = Math.round(lerp(45, 41, ramp(frame, 240, 556)));
+    const txt = `⏱️ 00:${String(secLeft).padStart(2, '0')}`;
+    badges = [{ text: txt, x: 0.76, y: 0.11, color: secLeft <= 10 ? '#FF3B30' : '#FFE047' }];
   }
 
-  const flashes = [473, 1256, 1419, 1526, 1727, 1885, 1973];
+  let focusTarget = [zoneX, 1.3, -0.2];
+  let cinf = 0.4;
+
+  if (S.id === 's01_hero_intro') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [0.0, 0, -0.55], view: 'front', expr: frame > 68 ? 'shock' : 'normal',
+      pose: frame > 68 ? 'panic' : 'idle', facing: 1, blink: blinkAt(frame, 1),
+      mouthOpen: 0, phase: frame * 0.30, ...idle(frame, 1),
+    });
+    focusTarget = [0.0, 1.24, -0.55];
+  } else if (S.id === 's03_panic_500') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [0.0, 0, -0.35], view: 'front', expr: 'panic', pose: 'panic', sweat: true,
+      facing: 1, blink: 0, mouthOpen: 0.85, phase: frame * 0.48, ...talkBounce(frame, 0.8, 'shock', 1),
+    });
+    focusTarget = [0.0, 1.34, -0.35];
+  } else if (S.id === 's04_boss_45sec') {
+    boss.group.visible = true;
+    boss.update(camera, {
+      pos: [-3.2, 0, -2.55], view: 'front', expr: 'angry', pose: 'idle', facing: 1,
+      blink: blinkAt(frame, 2), mouthOpen: 0, phase: frame * 0.25, ...idle(frame, 2),
+    });
+    focusTarget = [-3.2, 1.28, -2.55];
+  } else if (S.id === 's06_spy_plan') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [0.0, 0, -0.2], view: 'front', expr: 'focused', pose: 'point',
+      spyShades: frame >= 472, facing: 1, blink: 0, mouthOpen: 0, phase: frame * 0.32, ...idle(frame, 1),
+    });
+    focusTarget = [0.0, 1.24, -0.2];
+  } else if (S.id === 's07_40s_accountant') {
+    const t = ramp(frame, 557, 690);
+    accountant.group.visible = true;
+    accountant.update(camera, {
+      pos: [lerp(118.4, 121.2, t), 0, -0.55], view: 'side', expr: 'normal', pose: 'carryFiles',
+      facing: 1, blink: blinkAt(frame, 3), mouthOpen: 0, phase: frame * 0.35, ...idle(frame, 3),
+    });
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [lerp(120.8, 119.3, M.easeOut(ramp(frame, 615, 680))), 0, -0.15],
+      view: 'side', expr: 'focused', pose: frame >= 615 ? 'matrixDodge' : 'spyRun',
+      spyShades: true, facing: -1, phase: frame * 0.42,
+    });
+    focusTarget = [120.0, 1.08, -0.4];
+  } else if (S.id === 's08_30s_sales_slide') {
+    // Two Sales Coworkers oblivious behind desk while Hero slides underneath!
+    salesA.group.visible = true;
+    salesA.update(camera, { pos: [4.55, 0, -0.95], view: 'front', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.25 });
+    salesB.group.visible = true;
+    salesB.update(camera, { pos: [5.45, 0, -0.95], view: 'front', expr: 'smug', pose: 'idle', facing: 1, phase: frame * 0.25 });
+
+    hero.group.visible = true;
+    const sx = lerp(3.4, 6.6, M.easeOut(ramp(frame, 755, 855)));
+    hero.update(camera, {
+      pos: [sx, -0.25, -0.35], sx: 0.76, sy: 0.76, view: 'slideUnder', spyShades: true, facing: 1, phase: frame * 0.55,
+    });
+    focusTarget = [5.0, 0.92, -0.45];
+  } else if (S.id === 's09_20s_cctv_cling') {
+    hero.group.visible = true;
+    const jumped = frame >= 952;
+    hero.update(camera, {
+      pos: [120.0, jumped ? 1.55 : 0.0, -3.2],
+      sx: jumped ? 1.15 : 1.0, sy: jumped ? 1.15 : 1.0,
+      view: jumped ? 'wallCling' : 'front',
+      expr: 'shock', pose: 'panic',
+      spyShades: !jumped,
+      greenFace: frame >= 995,
+      phase: frame * 0.45,
+    });
+    focusTarget = [120.0, 1.9, -3.2];
+  } else if (S.id === 's10_10s_door_boss') {
+    if (frame < 1125) {
+      hero.group.visible = true;
+      hero.update(camera, {
+        pos: [120.0, 0, lerp(-7.2, -9.8, ramp(frame, 1049, 1124))],
+        view: 'side', expr: 'focused', pose: 'spyRun', spyShades: true, facing: 1, phase: frame * 0.55,
+      });
+      focusTarget = [120.0, 1.35, -10.5];
+    } else {
+      boss.group.visible = true;
+      boss.update(camera, {
+        pos: [-3.2, 0, lerp(-2.2, 0.2, ramp(frame, 1125, 1188))],
+        view: 'front', expr: 'angry', pose: 'idle', facing: 1, phase: frame * 0.35, ...idle(frame, 2),
+      });
+      focusTarget = [-3.2, 1.18, -0.5];
+    }
+  } else if (S.id === 's12_slowmo_yank') {
+    // Epic slow-motion horizontal mid-air dive reaching straight for the red power plug!
+    hero.group.visible = true;
+    const u = M.easeOut(ramp(frame, 1256, 1388));
+    hero.update(camera, {
+      pos: [lerp(238.9, 239.65, u), lerp(0.55, 0.72, Math.sin(u * Math.PI)), -1.45],
+      sx: 0.92, sy: 0.92, view: 'slowmoDive', spyShades: true, facing: 1, phase: frame * 0.18,
+    });
+    focusTarget = [240.0, 1.25, -2.0];
+  } else if (S.id === 's14_floor_victory') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [240.0, 0.0, -0.45], view: 'floorVictory', expr: 'victory', pose: 'idle',
+      spyShades: false, sweat: true, facing: 1, phase: frame * 0.38,
+    });
+    focusTarget = [240.0, 0.88, -0.45];
+  } else if (S.id === 's15_phone_look') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [240.0, 0.0, -0.45], view: 'floorVictory', expr: frame >= 1700 ? 'shock' : 'normal',
+      pose: 'holdPhone', eyeLook: [-0.4, 0.5], facing: 1, phase: frame * 0.30,
+    });
+    focusTarget = [240.0, 0.98, -0.45];
+  } else if (S.id === 's17_shock_crashed') {
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [240.0, 0.0, -0.55], view: 'floorVictory', expr: 'shock', pose: 'holdPhone',
+      paleFace: true, sweat: true, facing: 1, phase: frame * 0.35,
+    });
+    focusTarget = [240.0, 1.24, -1.2];
+  } else if (S.id === 's18_boss_flashlight') {
+    // Finale: Cowering Hero on left + Furious Boss looming directly behind right holding glowing flashlight!
+    hero.group.visible = true;
+    hero.update(camera, {
+      pos: [239.55, 0, -0.35], view: 'side', expr: 'shock', pose: 'cower',
+      paleFace: true, sweat: true, facing: 1, phase: frame * 0.45, ...talkBounce(frame, 0.6, 'shock', 1),
+    });
+    boss.group.visible = true;
+    boss.update(camera, {
+      pos: [240.48, 0, -0.55], view: 'side', expr: 'angry', pose: 'holdFlashlight',
+      facing: -1, phase: frame * 0.40, ...idle(frame, 2),
+    });
+    focusTarget = [240.0, 1.20, -0.45];
+  }
+
+  const flashes = [95, 159, 557, 691, 869, 1393, 1757, 2096];
   let flash = 0;
   for (const ff of flashes) {
-    if (frame >= ff && frame <= ff + 4) flash = Math.max(flash, (1 - (frame - ff) / 4) * 0.36);
+    if (frame >= ff && frame <= ff + 5) flash = Math.max(flash, (1 - (frame - ff) / 5) * (ff === 1393 ? 0.85 : 0.32));
   }
 
   return {
