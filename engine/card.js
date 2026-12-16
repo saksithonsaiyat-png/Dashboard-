@@ -1,4 +1,4 @@
-// V11.5 Full-Body 2D Puppet Rig (Solid Depth-Tested Cutout -> ZERO See-Through Head Bug!)
+// V11.6 Full-Body 2D Puppet Rig (Final Export Ready)
 import * as THREE from 'three';
 
 const CW = 560;
@@ -97,21 +97,15 @@ function drawTicketPuncherLarge(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-0.18);
-  // Large silver railway ticket punch pliers (matching 00:40 reference!)
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 6;
-  // Upper scissor jaws
   ctx.beginPath();
   ctx.moveTo(-12, -10); ctx.lineTo(-34, -84); ctx.lineTo(-14, -88); ctx.lineTo(2, -16); ctx.closePath();
-  strokeFill(ctx, '#cbd5e1', 5);
+  strokeFill(ctx, '#e2e8f0', 5);
   ctx.beginPath();
   ctx.moveTo(12, -10); ctx.lineTo(34, -84); ctx.lineTo(14, -88); ctx.lineTo(-2, -16); ctx.closePath();
   strokeFill(ctx, '#94a3b8', 5);
-  // Lower handles
   ctx.beginPath(); ctx.roundRect(-24, -8, 16, 62, 7); strokeFill(ctx, '#64748b', 5);
   ctx.beginPath(); ctx.roundRect(8, -8, 16, 62, 7); strokeFill(ctx, '#64748b', 5);
-  // Center metallic pivot bolt
-  ctx.beginPath(); ctx.arc(0, -10, 9, 0, Math.PI * 2); strokeFill(ctx, '#e2e8f0', 4.5);
+  ctx.beginPath(); ctx.arc(0, -10, 9, 0, Math.PI * 2); strokeFill(ctx, '#facc15', 4.5);
   ctx.restore();
 }
 
@@ -174,8 +168,6 @@ export class Card {
     const geo = new THREE.PlaneGeometry(planeW, planeH);
     geo.translate(0, planeH * 0.485, 0);
 
-    // OPAQUE ALPHA-CUTOUT (transparent: false, alphaTest: 0.42, depthWrite: true)
-    // Guarantees solid Z-buffering -> NEVER transparent or see-through!
     this.material = new THREE.MeshStandardMaterial({
       map: this.texture,
       emissiveMap: this.texture,
@@ -209,15 +201,23 @@ export class Card {
     const isBack = view === 'back';
 
     if (isBack) {
-      // Back of head: warm ear peeks + solid black/brown hair dome + cute low bun + red hair tie!
-      ctx.beginPath(); ctx.arc(hx - rx + 2, hy + 8, 14, 0, Math.PI * 2); strokeFill(ctx, o.skin, 5);
-      ctx.beginPath(); ctx.arc(hx + rx - 2, hy + 8, 14, 0, Math.PI * 2); strokeFill(ctx, o.skin, 5);
+      // Unmistakable back-of-head silhouette: ears + glossy dark hair + low bun with cute red ribbon!
+      ctx.beginPath(); ctx.arc(hx - rx + 2, hy + 10, 14, 0, Math.PI * 2); strokeFill(ctx, o.skin, 5);
+      ctx.beginPath(); ctx.arc(hx + rx - 2, hy + 10, 14, 0, Math.PI * 2); strokeFill(ctx, o.skin, 5);
       ctx.beginPath();
       ctx.ellipse(hx, hy - 2, rx + 2, ry + 2, 0, 0, Math.PI * 2);
       strokeFill(ctx, o.hair, 6);
+      // Soft hair highlight arc
+      ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(hx, hy - 4, rx * 0.68, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
+
       if (o.hairStyle === 'lowBun') {
-        ctx.beginPath(); ctx.arc(hx, hy + 44, 30, 0, Math.PI * 2); strokeFill(ctx, o.hair, 5.5);
-        ctx.beginPath(); ctx.roundRect(hx - 20, hy + 16, 40, 10, 5); strokeFill(ctx, '#dc2626', 4);
+        ctx.beginPath(); ctx.arc(hx, hy + 52, 30, 0, Math.PI * 2); strokeFill(ctx, o.hair, 5.5);
+        // Cute red ribbon bow above bun
+        ctx.beginPath(); ctx.ellipse(hx - 14, hy + 24, 15, 8, 0.25, 0, Math.PI * 2); strokeFill(ctx, '#ef4444', 4);
+        ctx.beginPath(); ctx.ellipse(hx + 14, hy + 24, 15, 8, -0.25, 0, Math.PI * 2); strokeFill(ctx, '#ef4444', 4);
+        ctx.beginPath(); ctx.arc(hx, hy + 24, 7, 0, Math.PI * 2); strokeFill(ctx, '#dc2626', 3.5);
       } else if (o.hairStyle === 'spiky') {
         ctx.beginPath();
         ctx.moveTo(hx - 62, hy - 42);
@@ -332,21 +332,24 @@ export class Card {
       }
     } else if (o.accessory === 'conductorCap') {
       ctx.save();
-      ctx.translate(hx, hy - ry * 0.62);
-      // Clean wide flared railway officer cap crown (great from BOTH front & back!)
+      ctx.translate(hx, hy - ry * 0.64);
+      // Wide flared railway officer cap crown (clean from back — NO mask-like bar!)
       ctx.beginPath();
-      ctx.moveTo(-rx * 1.12, 6);
-      ctx.quadraticCurveTo(-rx * 1.28, -52, 0, -60);
-      ctx.quadraticCurveTo(rx * 1.28, -52, rx * 1.12, 6);
+      ctx.moveTo(-rx * 1.12, 4);
+      ctx.quadraticCurveTo(-rx * 1.28, -54, 0, -62);
+      ctx.quadraticCurveTo(rx * 1.28, -54, rx * 1.12, 4);
       ctx.closePath();
       strokeFill(ctx, '#284a75', 6);
-      // Crisp red & navy trim band sitting neatly at hat base
-      ctx.beginPath(); ctx.roundRect(-rx * 1.06, -6, rx * 2.12, 16, 6);
-      strokeFill(ctx, isBack ? '#1e3a5f' : '#dc2626', 4.5);
+
       if (isBack) {
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(-rx * 1.02, -4, rx * 2.04, 6);
+        // Subtle crisp gold officer piping along the bottom rim of the cap
+        ctx.beginPath(); ctx.roundRect(-rx * 1.02, -4, rx * 2.04, 12, 5);
+        strokeFill(ctx, '#172554', 4.5);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-rx * 0.98, 0, rx * 1.96, 4);
       } else {
+        ctx.beginPath(); ctx.roundRect(-rx * 1.02, -6, rx * 2.04, 15, 5);
+        strokeFill(ctx, '#dc2626', 4.5);
         if (isSide) {
           ctx.beginPath(); ctx.ellipse(rx * 0.72, 10, rx * 0.72, 11, 0.08, 0, Math.PI * 2);
           strokeFill(ctx, '#0f172a', 5);
@@ -390,7 +393,6 @@ export class Card {
       }
     }
 
-    // Grilled chicken oil & jaew chili smudges around Koi's cheeks/mouth (00:20 reference!)
     if (sauce && !isSide) {
       ctx.fillStyle = '#fde68a';
       ctx.beginPath(); ctx.ellipse(hx - 32, eyeY + 28, 12, 6, 0.4, 0, Math.PI * 2); ctx.fill();
@@ -621,7 +623,6 @@ export class Card {
 
     ctx.save();
 
-    // --- LARGER TOP-DOWN BED MODE (00:08–00:11 matching reference!) ---
     if (view === 'topDownBed') {
       const cx = CW * 0.5;
       const shakeX = Math.sin(phase * 1.9) * 12;
@@ -641,7 +642,6 @@ export class Card {
       return;
     }
 
-    // --- CLEAN DIAGONAL CURTAIN LEAN-PEEK MODE (00:36–00:40) ---
     if (view === 'leanPeek') {
       const cx = CW * 0.5;
       ctx.translate(cx, 540);
@@ -658,7 +658,6 @@ export class Card {
       return;
     }
 
-    // --- FULL-BODY STANDING / SIDE / BACK RIG ---
     const isSide = view === 'side';
     const isBack = view === 'back';
     const cx = CW * 0.5;
@@ -716,7 +715,6 @@ export class Card {
         drawCapsuleArm(ctx, tw - 8, shY, tw + 68, shY - 16, tw + 116, shY - 42, 26, o.shirt);
         drawHandSkin(ctx, tw + 122, shY - 44, o.skin, 'point', -0.2);
       } else if (pose === 'stopWave') {
-        // Raised open refusal hand ("แต่บ่ให้!" 00:20 reference!)
         drawCapsuleArm(ctx, tw - 8, shY, tw + 56, shY + 26, tw + 86, shY - 36, 26, o.shirt);
         drawHandSkin(ctx, tw + 88, shY - 46, o.skin, 'open', 0.15);
       } else if (pose === 'panic') {
@@ -729,10 +727,8 @@ export class Card {
       }
     }
 
-    // TORSO
     this._drawTorso(ctx, o, 0, torsoTop, tw, torsoH, view);
 
-    // NECK + HEAD
     ctx.beginPath(); ctx.roundRect(-20, torsoTop - 32, 40, 44, 12); strokeFill(ctx, o.skinShade, 5.5);
 
     const hx = isSide ? 8 : 0;
@@ -799,7 +795,6 @@ export class Card {
         drawCapsuleArm(ctx, -8, shY, 44, shY + 62, 88, shY + 34, 26, o.shirt);
         drawHandSkin(ctx, 94, shY + 28, o.skin, 'pray', 0.2);
       } else if (pose === 'slouch') {
-        // Resting hand weakly on the passenger's shoulder in front! (00:52)
         drawCapsuleArm(ctx, -6, shY, 34, shY + 42, 86, shY + 18, 26, o.shirt);
         drawHandSkin(ctx, 92, shY + 16, o.skin, 'normal');
       } else if (pose === 'wipe') {
@@ -810,12 +805,11 @@ export class Card {
         drawHandSkin(ctx, 44, shY + 140, o.skin, 'normal');
       }
     } else if (isBack) {
-      // Back View: Left hand on hip + Right arm raised holding BIG Silver Ticket Puncher (00:40)!
       drawCapsuleArm(ctx, -tw + 6, shY, -tw - 46, shY + 58, -tw + 10, shY + 132, 26, o.shirt);
       if (pose === 'backPunch') {
-        drawCapsuleArm(ctx, tw - 6, shY, tw + 56, shY + 34, tw + 94, shY - 26, 26, o.shirt);
-        drawTicketPuncherLarge(ctx, tw + 102, shY - 64);
-        drawHandSkin(ctx, tw + 96, shY - 26, o.skin, 'normal');
+        drawCapsuleArm(ctx, tw - 6, shY, tw + 56, shY + 34, tw + 96, shY - 26, 26, o.shirt);
+        drawTicketPuncherLarge(ctx, tw + 106, shY - 66);
+        drawHandSkin(ctx, tw + 98, shY - 26, o.skin, 'normal');
       } else {
         drawCapsuleArm(ctx, tw - 6, shY, tw + 28, shY + 70, tw + 14, shY + 146, 26, o.shirt);
       }
