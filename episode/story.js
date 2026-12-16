@@ -1,5 +1,5 @@
-// Synced V12 Spy Action Short: "เผลอกดส่งเมลด่าเจ้านาย 500 คน — ภารกิจ 45 วิ ดึงปลั๊กเซิร์ฟเวอร์!"
-// Exact Audio Duration: 73.36s (1:13.36) -> 2,201 frames @ 30 fps | 17 Fast-Paced Shots
+// Synced V12.5 Spy Action Short: "เผลอกดส่งเมลด่าเจ้านาย 500 คน — ภารกิจ 45 วิ ดึงปลั๊กเซิร์ฟเวอร์!" (Zero-Collision Fix)
+// Exact Audio Duration: 73.36s (1:13.36) -> 2,201 frames @ 30 fps | 18 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
@@ -34,7 +34,6 @@ export const shots = [
   { id: 's18_boss_flashlight', name: '18: เจ้านายถือไฟฉายจ้องหน้าข้างหลัง!!',   start: 2096, end: 2200, light: 'bossFinale' },
 ];
 
-// Kinetic Thai Subtitles synced frame-by-frame to all 44 verified speech segments!
 export const subtitles = [
   { start: 0,    end: 30,   words: ['นี่คือ[y]คุณ...[/y]'] },
   { start: 31,   end: 68,   words: ['พนักงานธรรมดา'] },
@@ -104,28 +103,28 @@ const LIGHTS = {
     warmTint: '#ffffff', coolTint: '#e2efff', shadowTint: '#334155', sunSize: 0.0,
   },
   serverBlue: {
-    sky: '#7dd3fc', ground: '#1e293b', hemi: 0.68, sun: '#bae6fd', sunI: 2.1, fillI: 0.75,
+    sky: '#bae6fd', ground: '#1e293b', hemi: 0.78, sun: '#ffffff', sunI: 2.2, fillI: 0.80,
     top: '#020617', mid: '#0f172a', hor: '#1e3a8a', fog: '#0f172a', fogNear: 14, fogFar: 50,
-    sat: 1.18, gain: 1.06, lift: 0.002, vig: 0.24, bloom: 0.03, ao: 0.68, contrast: 1.06,
-    warmTint: '#e0f2fe', coolTint: '#7dd3fc', shadowTint: '#020617', sunSize: 0.0,
+    sat: 1.16, gain: 1.06, lift: 0.002, vig: 0.22, bloom: 0.03, ao: 0.65, contrast: 1.05,
+    warmTint: '#f0f9ff', coolTint: '#bae6fd', shadowTint: '#020617', sunSize: 0.0,
   },
   blackoutRed: {
-    sky: '#7f1d1d', ground: '#09090b', hemi: 0.42, sun: '#fca5a5', sunI: 0.85, fillI: 0.35,
-    top: '#020617', mid: '#09090b', hor: '#18181b', fog: '#09090b', fogNear: 12, fogFar: 42,
-    sat: 1.16, gain: 1.04, lift: 0.001, vig: 0.34, bloom: 0.03, ao: 0.72, contrast: 1.08,
-    warmTint: '#fecaca', coolTint: '#475569', shadowTint: '#020617', sunSize: 0.0,
+    sky: '#b91c1c', ground: '#18181b', hemi: 0.62, sun: '#fca5a5', sunI: 1.25, fillI: 0.55,
+    top: '#020617', mid: '#0f172a', hor: '#1e1b2e', fog: '#0f111a', fogNear: 14, fogFar: 46,
+    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.28, bloom: 0.03, ao: 0.65, contrast: 1.06,
+    warmTint: '#fecaca', coolTint: '#64748b', shadowTint: '#020617', sunSize: 0.0,
   },
   phoneDark: {
-    sky: '#38bdf8', ground: '#09090b', hemi: 0.48, sun: '#bae6fd', sunI: 0.95, fillI: 0.45,
-    top: '#020617', mid: '#09090b', hor: '#0f172a', fog: '#050814', fogNear: 12, fogFar: 42,
-    sat: 1.16, gain: 1.06, lift: 0.001, vig: 0.32, bloom: 0.03, ao: 0.70, contrast: 1.06,
-    warmTint: '#e0f2fe', coolTint: '#7dd3fc', shadowTint: '#020617', sunSize: 0.0,
+    sky: '#7dd3fc', ground: '#18181b', hemi: 0.65, sun: '#e0f2fe', sunI: 1.25, fillI: 0.55,
+    top: '#020617', mid: '#09090b', hor: '#0f172a', fog: '#080c1c', fogNear: 14, fogFar: 46,
+    sat: 1.12, gain: 1.04, lift: 0.002, vig: 0.28, bloom: 0.02, ao: 0.65, contrast: 1.05,
+    warmTint: '#f0f9ff', coolTint: '#bae6fd', shadowTint: '#020617', sunSize: 0.0,
   },
   bossFinale: {
-    sky: '#fef08a', ground: '#09090b', hemi: 0.56, sun: '#fef08a', sunI: 1.45, fillI: 0.45,
-    top: '#020617', mid: '#09090b', hor: '#18181b', fog: '#09090b', fogNear: 12, fogFar: 42,
-    sat: 1.18, gain: 1.08, lift: 0.002, vig: 0.34, bloom: 0.04, ao: 0.70, contrast: 1.08,
-    warmTint: '#fef08a', coolTint: '#64748b', shadowTint: '#020617', sunSize: 0.0,
+    sky: '#fef08a', ground: '#18181b', hemi: 0.68, sun: '#fffbeb', sunI: 1.75, fillI: 0.62,
+    top: '#020617', mid: '#0f172a', hor: '#18181b', fog: '#0b0e17', fogNear: 14, fogFar: 46,
+    sat: 1.16, gain: 1.06, lift: 0.002, vig: 0.30, bloom: 0.03, ao: 0.65, contrast: 1.06,
+    warmTint: '#fef9c3', coolTint: '#64748b', shadowTint: '#020617', sunSize: 0.0,
   },
   flatUi: {
     sky: '#ffffff', ground: '#ffffff', hemi: 1.0, sun: '#ffffff', sunI: 1.1, fillI: 0.85,
@@ -136,63 +135,63 @@ const LIGHTS = {
 };
 
 const CAM_KEYS = [
-  // 01: Hero standing by office desk (Zone 1: x=0)
-  { f: 0,    pos: [0.0, 1.38, 3.25],     look: [0.0, 1.24, -0.2],    fov: 38 },
-  { f: 94,   pos: [0.0, 1.38, 2.75],     look: [0.0, 1.26, -0.2],    fov: 37 },
+  // 01: Hero standing cleanly IN FRONT of office desk (Hero at z=+0.05, desk at z=-1.25 -> ZERO clipping!)
+  { f: 0,    pos: [0.0, 1.25, 3.85],     look: [0.0, 1.12, -0.2],    fov: 38 },
+  { f: 94,   pos: [0.0, 1.25, 3.45],     look: [0.0, 1.14, -0.2],    fov: 37 },
   // 02: Email UI Screen (Zone 4A: x=360)
   { f: 95,   pos: [360.0, 1.90, 6.20],   look: [360.0, 1.90, 0.0],   fov: 38, cut: true },
-  { f: 158,  pos: [360.0, 1.90, 5.75],   look: [360.0, 1.90, 0.0],   fov: 38 },
-  // 03: Hero total panic with 500-email swarm! (Zone 1: x=0)
-  { f: 159,  pos: [0.0, 1.44, 2.35],     look: [0.0, 1.34, -0.35],   fov: 36, cut: true },
-  { f: 238,  pos: [0.0, 1.44, 1.95],     look: [0.0, 1.36, -0.35],   fov: 35 },
-  // 04: Boss inside Glass Meeting Room closing folder (Zone 1: x=-3.2)
-  { f: 239,  pos: [-3.2, 1.48, 2.40],    look: [-3.2, 1.28, -2.5],   fov: 39, cut: true },
-  { f: 378,  pos: [-3.2, 1.45, 1.65],    look: [-3.2, 1.28, -2.5],   fov: 38 },
-  // 05: Undo button disappeared UI (Zone 4A: x=360)
+  { f: 158,  pos: [360.0, 1.90, 5.80],   look: [360.0, 1.90, 0.0],   fov: 38 },
+  // 03: Hero total panic in front of desk + 500-email swarm!
+  { f: 159,  pos: [0.0, 1.38, 2.75],     look: [0.0, 1.28, 0.0],     fov: 37, cut: true },
+  { f: 238,  pos: [0.0, 1.38, 2.35],     look: [0.0, 1.30, 0.0],     fov: 36 },
+  // 04: Boss inside crystal-clear Glass Meeting Room (cleanly in front of table!)
+  { f: 239,  pos: [-3.2, 1.38, 2.45],    look: [-3.2, 1.22, -2.35],  fov: 39, cut: true },
+  { f: 378,  pos: [-3.2, 1.36, 1.75],    look: [-3.2, 1.24, -2.35],  fov: 38 },
+  // 05: Undo button disappeared UI
   { f: 379,  pos: [360.0, 1.90, 6.15],   look: [360.0, 1.90, 0.0],   fov: 38, cut: true },
   { f: 458,  pos: [360.0, 1.90, 5.80],   look: [360.0, 1.90, 0.0],   fov: 38 },
-  // 06: Hero puts on Spy Shades pointing dramatically! (Zone 1: x=0)
-  { f: 459,  pos: [0.0, 1.36, 2.55],     look: [0.0, 1.24, -0.2],    fov: 37, cut: true },
-  { f: 556,  pos: [0.0, 1.36, 2.15],     look: [0.0, 1.26, -0.2],    fov: 36 },
-  // 07: 40s — Accountant with towering files vs Hero Matrix Dodge! (Zone 2: x=120)
-  { f: 557,  pos: [120.0, 1.15, 4.95],   look: [120.0, 1.08, -0.5],  fov: 39, cut: true },
-  { f: 690,  pos: [120.0, 1.15, 4.45],   look: [120.0, 1.08, -0.5],  fov: 38 },
-  // 08: 30s — Low-angle Sales Desk Row: Hero sliding underneath! (Zone 1: x=5.0)
-  { f: 691,  pos: [5.0, 0.85, 3.85],     look: [5.0, 0.92, -0.45],   fov: 42, cut: true },
-  { f: 868,  pos: [5.0, 0.82, 3.35],     look: [5.0, 0.92, -0.45],   fov: 40 },
-  // 09: 20s — CCTV Red Laser Sweep while Hero clings high on walls green-faced! (Zone 2: x=120)
-  { f: 869,  pos: [120.0, 1.85, 1.25],   look: [120.0, 1.85, -4.5],  fov: 46, cut: true },
-  { f: 1048, pos: [120.0, 1.88, 0.65],   look: [120.0, 1.92, -4.5],  fov: 44 },
-  // 10a: 10s — Hero sprinting to steel Server Room Door (Zone 2: z=-8.5)
-  { f: 1049, pos: [120.0, 1.35, -5.2],   look: [120.0, 1.35, -11.6], fov: 44, cut: true },
-  { f: 1124, pos: [120.0, 1.35, -6.2],   look: [120.0, 1.35, -11.6], fov: 42 },
-  // 10b: Quick cut — Boss stepping OUT of glass conference room! (Zone 1: x=-3.2)
+  // 06: Hero puts on Spy Shades cleanly in front of desk!
+  { f: 459,  pos: [0.0, 1.28, 3.05],     look: [0.0, 1.18, 0.0],     fov: 37, cut: true },
+  { f: 556,  pos: [0.0, 1.28, 2.65],     look: [0.0, 1.20, 0.0],     fov: 36 },
+  // 07: 40s — Accountant left vs Hero Matrix Dodge right (clean separation, zero wall clipping!)
+  { f: 557,  pos: [120.0, 1.15, 4.95],   look: [120.0, 1.08, -0.5],  fov: 40, cut: true },
+  { f: 690,  pos: [120.0, 1.15, 4.45],   look: [120.0, 1.08, -0.5],  fov: 39 },
+  // 08: 30s — Low-angle Sales Desk: Hero sliding flat underneath 1.08m tabletop!
+  { f: 691,  pos: [5.0, 0.78, 4.10],     look: [5.0, 0.92, -0.45],   fov: 42, cut: true },
+  { f: 868,  pos: [5.0, 0.76, 3.65],     look: [5.0, 0.92, -0.45],   fov: 40 },
+  // 09: 20s — Wall-to-wall Clinging Green-Faced Hero ABOVE red CCTV laser cone!
+  { f: 869,  pos: [120.0, 1.72, 1.55],   look: [120.0, 1.72, -3.5],  fov: 48, cut: true },
+  { f: 1048, pos: [120.0, 1.75, 1.05],   look: [120.0, 1.76, -3.5],  fov: 46 },
+  // 10a: 10s — Hero charging toward Steel Server Room Door
+  { f: 1049, pos: [120.0, 1.32, -5.2],   look: [120.0, 1.32, -11.6], fov: 44, cut: true },
+  { f: 1124, pos: [120.0, 1.32, -6.2],   look: [120.0, 1.32, -11.6], fov: 42 },
+  // 10b: Boss stepping OUT of glass conference room
   { f: 1125, pos: [-3.2, 1.28, 3.85],    look: [-3.2, 1.15, -0.8],   fov: 39, cut: true },
   { f: 1188, pos: [-3.2, 1.28, 3.15],    look: [-3.2, 1.18, -0.8],   fov: 38 },
-  // 11: 5... 4... 3... Push-in on glowing Server Room & Giant Red Main Plug! (Zone 3: x=240)
-  { f: 1189, pos: [240.0, 1.55, 2.85],   look: [240.0, 1.35, -2.5],  fov: 44, cut: true },
-  { f: 1255, pos: [240.0, 1.45, 1.85],   look: [240.0, 1.30, -2.5],  fov: 40 },
-  // 12: Epic Slow-Mo Mid-Air Dive grabbing & yanking the red power plug!
-  { f: 1256, pos: [240.0, 1.38, 3.65],   look: [240.0, 1.28, -2.2],  fov: 42, cut: true },
-  { f: 1392, pos: [240.0, 1.32, 2.65],   look: [240.0, 1.25, -2.2],  fov: 39 },
-  // 13: BLACKOUT! Dark smoking server room & dead red emergency light!
-  { f: 1393, pos: [240.0, 1.60, 4.25],   look: [240.0, 1.38, -2.5],  fov: 45, cut: true },
-  { f: 1498, pos: [240.0, 1.60, 3.65],   look: [240.0, 1.38, -2.5],  fov: 44 },
-  // 14: Hero lying happily on dark floor holding yanked plug ("รอดแล้วโว้ย!")
-  { f: 1499, pos: [240.0, 1.05, 3.15],   look: [240.0, 0.86, -0.4],  fov: 38, cut: true },
-  { f: 1632, pos: [240.0, 1.02, 2.75],   look: [240.0, 0.88, -0.4],  fov: 37 },
-  // 15: Hero looks down at glowing blue smartphone in darkness!
-  { f: 1633, pos: [240.0, 1.15, 2.35],   look: [240.0, 0.96, -0.4],  fov: 36, cut: true },
-  { f: 1756, pos: [240.0, 1.15, 2.02],   look: [240.0, 0.98, -0.4],  fov: 35 },
-  // 16: TWIST! Full-frame Smartphone UI: "ส่งไม่สำเร็จ: ไม่ได้เชื่อมต่อ Wi-Fi" (Zone 4B: x=380)
+  // 11: 5... 4... 3... Push-in on bright Main Power Socket! (Zone 3: x=240)
+  { f: 1189, pos: [240.15, 1.52, 2.75],  look: [240.25, 1.38, -2.35], fov: 44, cut: true },
+  { f: 1255, pos: [240.25, 1.45, 1.85],  look: [240.35, 1.32, -2.35], fov: 41 },
+  // 12: Slow-Mo Superman Dive reaching straight RIGHT for the bright red plug!
+  { f: 1256, pos: [240.0, 1.32, 3.55],   look: [240.15, 1.24, -2.0],  fov: 42, cut: true },
+  { f: 1392, pos: [240.1, 1.28, 2.65],   look: [240.25, 1.22, -2.0],  fov: 40 },
+  // 13: BLACKOUT! Visible smoking server racks + glowing red EXIT sign + sparks!
+  { f: 1393, pos: [240.0, 1.65, 4.35],   look: [240.0, 1.52, -2.5],  fov: 45, cut: true },
+  { f: 1498, pos: [240.0, 1.65, 3.80],   look: [240.0, 1.52, -2.5],  fov: 44 },
+  // 14: Hero sitting on floor hoisting BIG RED YANKED PLUG (Full legs visible above subtitle!)
+  { f: 1499, pos: [240.0, 1.18, 3.75],   look: [240.0, 1.02, -0.4],  fov: 40, cut: true },
+  { f: 1632, pos: [240.0, 1.16, 3.35],   look: [240.0, 1.04, -0.4],  fov: 39 },
+  // 15: Hero looking down at LARGE glowing smartphone held high at chin level!
+  { f: 1633, pos: [239.95, 1.24, 3.15],  look: [239.95, 1.10, -0.4], fov: 38, cut: true },
+  { f: 1756, pos: [239.95, 1.24, 2.75],  look: [239.95, 1.12, -0.4], fov: 37 },
+  // 16: TWIST! Full-frame Smartphone UI: "ส่งไม่สำเร็จ: ไม่ได้เชื่อมต่อ Wi-Fi"
   { f: 1757, pos: [380.0, 1.90, 6.20],   look: [380.0, 1.90, 0.0],   fov: 38, cut: true },
   { f: 1868, pos: [380.0, 1.90, 5.75],   look: [380.0, 1.90, 0.0],   fov: 38 },
-  // 17: Pale-shocked Hero sitting with unplugged cord + Smoking "SERVER DOWN" racks!
-  { f: 1869, pos: [240.0, 1.38, 3.55],   look: [240.0, 1.24, -1.2],  fov: 41, cut: true },
-  { f: 2095, pos: [240.0, 1.48, 4.35],   look: [240.0, 1.35, -1.8],  fov: 43 },
-  // 18: FINALE! Boss looming directly behind with glowing flashlight beam aimed at Hero!
-  { f: 2096, pos: [240.0, 1.28, 3.85],   look: [240.0, 1.18, -0.5],  fov: 40, cut: true },
-  { f: 2200, pos: [240.0, 1.28, 3.35],   look: [240.0, 1.20, -0.5],  fov: 38 },
+  // 17: Pale-shocked Hero sitting with unplugged cord + Bright red "⚠️ SERVER DOWN" banner!
+  { f: 1869, pos: [240.0, 1.38, 4.10],   look: [240.0, 1.32, -1.2],  fov: 42, cut: true },
+  { f: 2095, pos: [240.0, 1.44, 4.55],   look: [240.0, 1.38, -1.5],  fov: 43 },
+  // 18: FINALE! Sharp furious Boss on right shining subtle flashlight beam LEFT onto cowering Hero!
+  { f: 2096, pos: [240.0, 1.22, 4.15],   look: [240.0, 1.16, -0.35], fov: 40, cut: true },
+  { f: 2200, pos: [240.0, 1.22, 3.65],   look: [240.0, 1.18, -0.35], fov: 39 },
 ];
 
 const KICKS = [
@@ -287,21 +286,21 @@ export function update(frame, { scene, camera }) {
     isBlackout,
     showEmailSwarm: S.id === 's03_panic_500',
     showUndoGone: S.id === 's05_undo_gone',
+    showWallSocket: S.id === 's11_countdown_543' || S.id === 's12_slowmo_yank' || S.id === 's13_blackout',
     plugPull,
     bigNum,
     phoneGlow: S.id === 's15_phone_look',
-    showCrashBanner: S.id === 's17_shock_crashed' && frame >= 1985,
+    showCrashBanner: S.id === 's17_shock_crashed' && frame >= 1910,
     bossFlashlight: S.id === 's18_boss_flashlight',
   };
   updateWorld(worldRefs, W, frame, camera);
 
   [hero, boss, accountant, salesA, salesB].forEach((c) => {
     c.group.visible = false;
-    // Slight readability lift during blackout scenes so silhouettes & faces stay crisp without glowing!
-    c.material.emissiveIntensity = isBlackout ? 0.28 : 0.14;
+    c.material.emissiveIntensity = isBlackout ? 0.22 : 0.14;
   });
 
-  // Dynamic Spy Countdown Timer Badge (runs from 00:45 down to 00:00!)
+  // Countdown Timer moved to Top-Left (x = 0.24) so it NEVER overlaps giant "5 / 4 / 3" or right UI!
   let badges = null;
   if (frame >= 240 && frame < 1393) {
     let secLeft = 45;
@@ -313,141 +312,144 @@ export function update(frame, { scene, camera }) {
     else if (frame >= 691)  secLeft = Math.round(lerp(30, 21, ramp(frame, 691, 868)));
     else if (frame >= 557)  secLeft = Math.round(lerp(40, 31, ramp(frame, 557, 690)));
     else secLeft = Math.round(lerp(45, 41, ramp(frame, 240, 556)));
-    const txt = `⏱️ 00:${String(secLeft).padStart(2, '0')}`;
-    badges = [{ text: txt, x: 0.76, y: 0.11, color: secLeft <= 10 ? '#FF3B30' : '#FFE047' }];
+    badges = [{ text: `⏱️ 00:${String(secLeft).padStart(2, '0')}`, x: 0.24, y: 0.11, color: secLeft <= 10 ? '#FF3B30' : '#FFE047' }];
   }
 
   let focusTarget = [zoneX, 1.3, -0.2];
   let cinf = 0.4;
 
   if (S.id === 's01_hero_intro') {
+    // Hero stands cleanly in front of desk (z = +0.05; desk is back at z = -1.25 -> ZERO clipping!)
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [0.0, 0, -0.55], view: 'front', expr: frame > 68 ? 'shock' : 'normal',
+      pos: [0.0, 0, 0.05], view: 'front', expr: frame > 68 ? 'shock' : 'normal',
       pose: frame > 68 ? 'panic' : 'idle', facing: 1, blink: blinkAt(frame, 1),
       mouthOpen: 0, phase: frame * 0.30, ...idle(frame, 1),
     });
-    focusTarget = [0.0, 1.24, -0.55];
+    focusTarget = [0.0, 1.14, 0.05];
   } else if (S.id === 's03_panic_500') {
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [0.0, 0, -0.35], view: 'front', expr: 'panic', pose: 'panic', sweat: true,
+      pos: [0.0, 0, 0.05], view: 'front', expr: 'panic', pose: 'panic', sweat: true,
       facing: 1, blink: 0, mouthOpen: 0.85, phase: frame * 0.48, ...talkBounce(frame, 0.8, 'shock', 1),
     });
-    focusTarget = [0.0, 1.34, -0.35];
+    focusTarget = [0.0, 1.30, 0.05];
   } else if (S.id === 's04_boss_45sec') {
+    // Boss clearly inside crystal-clear conference room IN FRONT of table (z = -2.35; table is at z = -3.45!)
     boss.group.visible = true;
     boss.update(camera, {
-      pos: [-3.2, 0, -2.55], view: 'front', expr: 'angry', pose: 'idle', facing: 1,
+      pos: [-3.2, 0, -2.35], view: 'front', expr: 'angry', pose: 'idle', facing: 1,
       blink: blinkAt(frame, 2), mouthOpen: 0, phase: frame * 0.25, ...idle(frame, 2),
     });
-    focusTarget = [-3.2, 1.28, -2.55];
+    focusTarget = [-3.2, 1.24, -2.35];
   } else if (S.id === 's06_spy_plan') {
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [0.0, 0, -0.2], view: 'front', expr: 'focused', pose: 'point',
+      pos: [0.0, 0, 0.05], view: 'front', expr: 'focused', pose: 'point',
       spyShades: frame >= 472, facing: 1, blink: 0, mouthOpen: 0, phase: frame * 0.32, ...idle(frame, 1),
     });
-    focusTarget = [0.0, 1.24, -0.2];
+    focusTarget = [0.0, 1.20, 0.05];
   } else if (S.id === 's07_40s_accountant') {
+    // Clean Left/Right Separation: Accountant on left walking right, Hero leaning back cleanly on right!
     const t = ramp(frame, 557, 690);
     accountant.group.visible = true;
     accountant.update(camera, {
-      pos: [lerp(118.4, 121.2, t), 0, -0.55], view: 'side', expr: 'normal', pose: 'carryFiles',
+      pos: [lerp(118.9, 119.55, t), 0, -0.85], view: 'side', expr: 'normal', pose: 'carryFiles',
       facing: 1, blink: blinkAt(frame, 3), mouthOpen: 0, phase: frame * 0.35, ...idle(frame, 3),
     });
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [lerp(120.8, 119.3, M.easeOut(ramp(frame, 615, 680))), 0, -0.15],
-      view: 'side', expr: 'focused', pose: frame >= 615 ? 'matrixDodge' : 'spyRun',
+      pos: [120.52, 0, 0.15],
+      view: 'side', expr: 'focused', pose: frame >= 600 ? 'matrixDodge' : 'spyRun',
       spyShades: true, facing: -1, phase: frame * 0.42,
     });
-    focusTarget = [120.0, 1.08, -0.4];
+    focusTarget = [120.0, 1.08, -0.35];
   } else if (S.id === 's08_30s_sales_slide') {
-    // Two Sales Coworkers oblivious behind desk while Hero slides underneath!
+    // Sales coworkers behind 1.08m tall desk; Hero slides FLAT along floor underneath with ZERO clipping!
     salesA.group.visible = true;
-    salesA.update(camera, { pos: [4.55, 0, -0.95], view: 'front', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.25 });
+    salesA.update(camera, { pos: [4.45, 0, -1.15], view: 'front', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.25 });
     salesB.group.visible = true;
-    salesB.update(camera, { pos: [5.45, 0, -0.95], view: 'front', expr: 'smug', pose: 'idle', facing: 1, phase: frame * 0.25 });
+    salesB.update(camera, { pos: [5.55, 0, -1.15], view: 'front', expr: 'smug', pose: 'idle', facing: 1, phase: frame * 0.25 });
 
     hero.group.visible = true;
-    const sx = lerp(3.4, 6.6, M.easeOut(ramp(frame, 755, 855)));
+    const sx = lerp(3.8, 6.2, M.easeOut(ramp(frame, 745, 860)));
     hero.update(camera, {
-      pos: [sx, -0.25, -0.35], sx: 0.76, sy: 0.76, view: 'slideUnder', spyShades: true, facing: 1, phase: frame * 0.55,
+      pos: [sx, 0.0, -0.18], sx: 0.72, sy: 0.72, view: 'slideUnder', spyShades: true, facing: 1, phase: frame * 0.55,
     });
     focusTarget = [5.0, 0.92, -0.45];
   } else if (S.id === 's09_20s_cctv_cling') {
+    // Hero scaled wide (sx: 2.05) so hands & feet genuinely brace firmly on corridor walls at x = ±1.75!
     hero.group.visible = true;
-    const jumped = frame >= 952;
+    const jumped = frame >= 925;
     hero.update(camera, {
       pos: [120.0, jumped ? 1.55 : 0.0, -3.2],
-      sx: jumped ? 1.15 : 1.0, sy: jumped ? 1.15 : 1.0,
+      sx: jumped ? 2.02 : 1.0, sy: jumped ? 1.18 : 1.0,
       view: jumped ? 'wallCling' : 'front',
       expr: 'shock', pose: 'panic',
       spyShades: !jumped,
-      greenFace: frame >= 995,
+      greenFace: frame >= 945,
       phase: frame * 0.45,
     });
-    focusTarget = [120.0, 1.9, -3.2];
+    focusTarget = [120.0, 1.75, -3.2];
   } else if (S.id === 's10_10s_door_boss') {
     if (frame < 1125) {
       hero.group.visible = true;
       hero.update(camera, {
-        pos: [120.0, 0, lerp(-7.2, -9.8, ramp(frame, 1049, 1124))],
+        pos: [120.0, 0, lerp(-7.5, -10.2, ramp(frame, 1049, 1124))],
         view: 'side', expr: 'focused', pose: 'spyRun', spyShades: true, facing: 1, phase: frame * 0.55,
       });
-      focusTarget = [120.0, 1.35, -10.5];
+      focusTarget = [120.0, 1.32, -10.5];
     } else {
       boss.group.visible = true;
       boss.update(camera, {
-        pos: [-3.2, 0, lerp(-2.2, 0.2, ramp(frame, 1125, 1188))],
+        pos: [-3.2, 0, lerp(-2.2, 0.1, ramp(frame, 1125, 1188))],
         view: 'front', expr: 'angry', pose: 'idle', facing: 1, phase: frame * 0.35, ...idle(frame, 2),
       });
       focusTarget = [-3.2, 1.18, -0.5];
     }
   } else if (S.id === 's12_slowmo_yank') {
-    // Epic slow-motion horizontal mid-air dive reaching straight for the red power plug!
+    // Superman dive straight RIGHT reaching directly for the glowing red power plug at x = 240.55!
     hero.group.visible = true;
     const u = M.easeOut(ramp(frame, 1256, 1388));
     hero.update(camera, {
-      pos: [lerp(238.9, 239.65, u), lerp(0.55, 0.72, Math.sin(u * Math.PI)), -1.45],
-      sx: 0.92, sy: 0.92, view: 'slowmoDive', spyShades: true, facing: 1, phase: frame * 0.18,
+      pos: [lerp(239.0, 239.82, u), lerp(0.45, 0.65, Math.sin(u * Math.PI)), -1.85],
+      sx: 0.96, sy: 0.96, view: 'slowmoDive', spyShades: true, facing: 1, phase: frame * 0.18,
     });
-    focusTarget = [240.0, 1.25, -2.0];
+    focusTarget = [240.2, 1.24, -2.0];
   } else if (S.id === 's14_floor_victory') {
     hero.group.visible = true;
     hero.update(camera, {
       pos: [240.0, 0.0, -0.45], view: 'floorVictory', expr: 'victory', pose: 'idle',
       spyShades: false, sweat: true, facing: 1, phase: frame * 0.38,
     });
-    focusTarget = [240.0, 0.88, -0.45];
+    focusTarget = [240.0, 1.04, -0.45];
   } else if (S.id === 's15_phone_look') {
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [240.0, 0.0, -0.45], view: 'floorVictory', expr: frame >= 1700 ? 'shock' : 'normal',
-      pose: 'holdPhone', eyeLook: [-0.4, 0.5], facing: 1, phase: frame * 0.30,
+      pos: [239.95, 0.0, -0.45], view: 'floorVictory', expr: frame >= 1690 ? 'shock' : 'normal',
+      pose: 'holdPhone', eyeLook: [-0.45, 0.35], facing: 1, phase: frame * 0.30,
     });
-    focusTarget = [240.0, 0.98, -0.45];
+    focusTarget = [239.95, 1.12, -0.45];
   } else if (S.id === 's17_shock_crashed') {
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [240.0, 0.0, -0.55], view: 'floorVictory', expr: 'shock', pose: 'holdPhone',
+      pos: [240.0, 0.0, -0.45], view: 'floorVictory', expr: 'shock', pose: 'holdPhone',
       paleFace: true, sweat: true, facing: 1, phase: frame * 0.35,
     });
-    focusTarget = [240.0, 1.24, -1.2];
+    focusTarget = [240.0, 1.32, -1.2];
   } else if (S.id === 's18_boss_flashlight') {
-    // Finale: Cowering Hero on left + Furious Boss looming directly behind right holding glowing flashlight!
+    // Finale: Pale cowering Hero on left + Sharp Furious Boss on right holding flashlight (cone never covers Boss!)
     hero.group.visible = true;
     hero.update(camera, {
-      pos: [239.55, 0, -0.35], view: 'side', expr: 'shock', pose: 'cower',
+      pos: [239.42, 0, -0.25], view: 'side', expr: 'shock', pose: 'cower',
       paleFace: true, sweat: true, facing: 1, phase: frame * 0.45, ...talkBounce(frame, 0.6, 'shock', 1),
     });
     boss.group.visible = true;
     boss.update(camera, {
-      pos: [240.48, 0, -0.55], view: 'side', expr: 'angry', pose: 'holdFlashlight',
+      pos: [240.54, 0, -0.35], view: 'side', expr: 'angry', pose: 'holdFlashlight',
       facing: -1, phase: frame * 0.40, ...idle(frame, 2),
     });
-    focusTarget = [240.0, 1.20, -0.45];
+    focusTarget = [240.0, 1.18, -0.35];
   }
 
   const flashes = [95, 159, 557, 691, 869, 1393, 1757, 2096];
