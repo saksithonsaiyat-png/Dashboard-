@@ -1,4 +1,4 @@
-// 5-Zone V11.5 Reference-Standard World for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Bug-Fixed Pass)
+// 5-Zone V11.6 Reference-Standard World for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Final Export Ready)
 import * as THREE from 'three';
 import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -23,7 +23,6 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, 
   return m;
 }
 
-// Solid alpha-tested canvas board (transparent: false -> rock-solid depth occlusion!)
 function makeCanvasBoard(drawFn, w = 2.0, h = 2.4, cw = 512, ch = 640) {
   const c = document.createElement('canvas');
   c.width = cw; c.height = ch;
@@ -76,7 +75,7 @@ function createPastelPatchworkTex() {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
+  tex.repeat.set(5, 5);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -85,9 +84,9 @@ function buildSideElevationStage(parent, texCurtain, texWood, texPlank) {
   const g = new THREE.Group();
   parent.add(g);
 
-  // Rich warm walnut wood floor (fixed greenish tint!)
+  // Warm walnut wood floor lifted to y=0.01 (100% isolated from Zone 1!)
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), toonMat('#7a5233', texPlank));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
 
   addMesh(g, new THREE.BoxGeometry(10, 4.2, 0.20), toonMat('#6e4a2e', texWood), 0, 2.1, -1.75);
   addMesh(g, new THREE.BoxGeometry(10, 0.72, 0.28), toonMat('#5e3d24', texWood), 0, 0.36, -1.62);
@@ -143,7 +142,6 @@ function buildSideElevationStage(parent, texCurtain, texWood, texPlank) {
     bokehGroup.add(bm);
   }
 
-  // Dramatic Red Stamp ("บ่ให้!" in Shot 07 / "แต่บ่ให้!" in Shot 09!)
   const refuseStamp = makeCanvasBoard((ctx, w, h) => {
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(12, 12, w - 24, h - 24, 18); ctx.fill();
     ctx.lineWidth = 14; ctx.strokeStyle = '#dc2626'; ctx.stroke();
@@ -203,10 +201,6 @@ function buildSideElevationStage(parent, texCurtain, texWood, texPlank) {
   return { group: g, sideLight, lampMat, bokehGroup, refuseStamp, refuseStamp2, brokenHeart, overheadTicket };
 }
 
-/**
- * Zone 3: Clean Deep Sleeper Hallway (00:36 & 00:40 — ZERO green poles stabbing faces!)
- * Wide cozy aisle + recessed teal berth curtains at x = ±1.48 + bunk number plaques (17, 19, 21)!
- */
 function buildCorridorStage(parent, texCurtain, texWood, texPlank) {
   const g = new THREE.Group();
   parent.add(g);
@@ -215,12 +209,10 @@ function buildCorridorStage(parent, texCurtain, texWood, texPlank) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -6); floor.receiveShadow = true; g.add(floor);
   addMesh(g, new THREE.PlaneGeometry(1.55, 22), toonMat('#b91c1c'), 0, 0.015, -6, -Math.PI / 2, 0, 0, false);
 
-  // Outer cabin walls
   addMesh(g, new THREE.BoxGeometry(0.18, 3.8, 24), toonMat('#6e472b', texWood), -2.6, 1.9, -6);
   addMesh(g, new THREE.BoxGeometry(0.18, 3.8, 24), toonMat('#6e472b', texWood),  2.6, 1.9, -6);
   addMesh(g, new THREE.BoxGeometry(5.4, 0.22, 24), toonMat('#e2e8f0'), 0, 3.7, -6);
 
-  // Far hallway EXIT door glowing green
   addMesh(g, new THREE.BoxGeometry(5.4, 3.8, 0.20), toonMat('#5c3c24'), 0, 1.9, -15.5);
   addMesh(g, roundedBoxGeo(1.15, 2.25, 0.12, 0.04), toonMat('#7a5030'), 0, 1.12, -15.35);
   addMesh(g, new THREE.BoxGeometry(0.45, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: '#4ade80' }), 0, 2.48, -15.35, 0, 0, 0, false);
@@ -232,19 +224,15 @@ function buildCorridorStage(parent, texCurtain, texWood, texPlank) {
     addMesh(g, new THREE.BoxGeometry(0.40, 0.08, 0.85), lm, 0, 3.55, -1.5 - i * 3.8, 0, 0, 0, false);
   }
 
-  // Clean recessed teal pleated curtains & wooden berth shelves pushed cleanly to x = ±1.48
-  // so leaning passengers at x = ±1.08 NEVER get impaled by poles!
   const matCurt = toonMat('#ffffff', texCurtain, { roughness: 0.9 });
   addMesh(g, new THREE.PlaneGeometry(22, 3.5), matCurt, -1.52, 1.8, -6.5, 0, Math.PI / 2, 0, false);
   addMesh(g, new THREE.PlaneGeometry(22, 3.5), matCurt,  1.52, 1.8, -6.5, 0, -Math.PI / 2, 0, false);
 
-  // Horizontal wooden bunk dividers separating upper & lower berths along both walls
   for (const s of [-1, 1]) {
     addMesh(g, new THREE.BoxGeometry(0.14, 0.18, 22), toonMat('#6e472b', texWood), s * 1.46, 0.48, -6.5);
     addMesh(g, new THREE.BoxGeometry(0.14, 0.18, 22), toonMat('#6e472b', texWood), s * 1.46, 1.88, -6.5);
   }
 
-  // Crisp berth number tags (17, 19, 21) along divider beams (matching 00:40 reference!)
   const tagNums = [[-1.38, -2.5, '17'], [-1.38, -5.2, '19'], [1.38, -3.5, '18'], [1.38, -6.2, '21']];
   for (const [tx, tz, num] of tagNums) {
     const tag = makeCanvasBoard((ctx, w, h) => {
@@ -277,15 +265,12 @@ function buildTopDownBedStage(parent, x) {
     ctx.fillStyle = '#472c1a'; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#9a6b3e'; ctx.beginPath(); ctx.roundRect(56, 48, w - 112, h - 96, 24); ctx.fill();
     ctx.fillStyle = '#f8f0dc'; ctx.beginPath(); ctx.roundRect(76, 68, w - 152, h - 136, 18); ctx.fill();
-    // Large soft white pillow framing Golf's head
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#d6cfc2'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.roundRect(116, 118, w - 232, 245, 42); ctx.fill(); ctx.stroke();
-    // Pleated teal curtain along left edge
     ctx.fillStyle = '#3e786b'; ctx.fillRect(42, 46, 42, h - 92);
     for (let cy = 60; cy < h - 60; cy += 52) {
       ctx.fillStyle = '#6eb0a1'; ctx.beginPath(); ctx.arc(84, cy, 18, 0, Math.PI * 2); ctx.fill();
     }
-    // Cute rose petals scattered on pillow & sheet
     ctx.fillStyle = '#e11d48';
     for (const [px, py] of [[126, 220], [470, 245], [140, 355], [452, 370]]) {
       ctx.beginPath(); ctx.ellipse(px, py, 12, 7, 0.4, 0, Math.PI * 2); ctx.fill();
@@ -294,7 +279,6 @@ function buildTopDownBedStage(parent, x) {
   bedBack.position.set(0, 1.9, -0.35);
   g.add(bedBack);
 
-  // Foreground Pink Heart Blanket lowered neatly to chest level (y = 0.72) so Golf is big & clear!
   const blanket = makeCanvasBoard((ctx, w, h) => {
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(14, 14, w - 28, 72, 18); ctx.fill();
     ctx.fillStyle = '#dc6b7a'; ctx.beginPath(); ctx.roundRect(14, 68, w - 28, h - 82, 12); ctx.fill();
@@ -361,7 +345,6 @@ function buildGrilledChickenStage(parent, x) {
     ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
     ctx.beginPath(); ctx.ellipse(w / 2 - 28, h * 0.42, 72, 42, -0.2, 0, Math.PI * 2); ctx.fill();
 
-    // Grill char stripes
     ctx.strokeStyle = 'rgba(92, 44, 10, 0.42)'; ctx.lineWidth = 8;
     for (const gy of [-24, 12, 46]) {
       ctx.beginPath(); ctx.moveTo(w / 2 - 75, h * 0.48 + gy); ctx.lineTo(w / 2 + 75, h * 0.48 + gy - 12); ctx.stroke();
@@ -406,15 +389,15 @@ function buildBathroomStandingStage(parent, glbRooster, x) {
   addMesh(g, new THREE.BoxGeometry(8, 4.4, 0.2), toonMat('#cbd5e1'), 0, 2.2, -1.3);
   addMesh(g, roundedBoxGeo(1.15, 2.4, 0.08, 0.03), toonMat('#94a3b8'), -0.82, 1.2, -1.18);
 
-  // Right-side wall notice board with "ชั่วโมงที่ 11" painted directly on wall (ZERO overlap with "ปี้ยืน!"!)
+  // Dark slate backdrop behind rooster so rooster.glb pops with crisp silhouette contrast!
   const wallBoard = makeCanvasBoard((ctx, w, h) => {
     ctx.fillStyle = '#9a7b56'; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#5c4228'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, w - 14, h - 14);
     ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
     ctx.font = '900 44px "Kanit", sans-serif'; ctx.fillText('ชั่วโมงที่ 11', w / 2, 74);
-    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(24, 108, w - 48, h - 134);
+    ctx.fillStyle = '#334155'; ctx.fillRect(24, 108, w - 48, h - 134);
   }, 0.88, 1.05, 320, 380);
-  wallBoard.position.set(0.76, 1.72, -1.14);
+  wallBoard.position.set(0.72, 1.72, -1.14);
   g.add(wallBoard);
 
   const wcSign = makeCanvasBoard((ctx, w, h) => {
@@ -433,17 +416,17 @@ function buildBathroomStandingStage(parent, glbRooster, x) {
     ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
     ctx.font = '900 108px "Kanit", sans-serif'; ctx.fillText('ปี้ยืน!', w / 2, h * 0.72);
   }, 1.48, 0.64, 480, 210);
-  standBanner.position.set(-0.04, 2.38, -0.35);
+  standBanner.position.set(-0.04, 2.40, -0.35);
   standBanner.rotation.z = 0.08;
   g.add(standBanner);
 
-  // Larger, brighter Rooster.glb sitting in woven bamboo basket on right!
+  // Larger, clearly framed Rooster.glb perched cleanly inside bamboo basket!
   const basket = new THREE.Group();
-  basket.position.set(0.62, 0.56, 0.16);
+  basket.position.set(0.58, 0.54, 0.24);
   g.add(basket);
   addMesh(basket, new THREE.CylinderGeometry(0.32, 0.25, 0.24, 14), toonMat('#d97706'), 0, 0.12, 0);
   const roosterRig = new THREE.Group();
-  roosterRig.position.set(0, 0.20, 0);
+  roosterRig.position.set(0, 0.22, 0);
   roosterRig.add(glbRooster);
   basket.add(roosterRig);
 
@@ -458,13 +441,13 @@ function buildBathroomStandingStage(parent, glbRooster, x) {
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#5c3c24'; ctx.textAlign = 'center';
       ctx.font = '800 58px "Kanit", sans-serif'; ctx.fillText(txt, w / 2, h * 0.64);
-    }, 0.68, 0.68, 320, 320);
+    }, 0.64, 0.64, 320, 320);
     m.position.set(sx, sy, sz);
     g.add(m);
   };
-  mkSack('ข้าวเหนียว', -0.76, 0.72, 0.08);
-  mkSack('ปลาร้า',     -0.64, 0.30, 0.42);
-  mkSack('มะม่วง',      0.66, 0.30, 0.42);
+  mkSack('ข้าวเหนียว', -0.68, 0.72, 0.12);
+  mkSack('ปลาร้า',     -0.58, 0.30, 0.42);
+  mkSack('มะม่วง',      0.60, 0.30, 0.42);
 
   const wcLight = new THREE.PointLight('#ffffff', 10.5, 16);
   wcLight.position.set(0.2, 2.5, 2.4);
@@ -478,7 +461,6 @@ function buildPopUpCardsStage(parent, x) {
   g.position.set(x, 0, 0);
   parent.add(g);
 
-  // 5A: Burgundy 3-Polaroid + Checklist lifted cleanly above bottom subtitle zone!
   const checklistBoard = makeCanvasBoard((ctx, w, h) => {
     const gr = ctx.createRadialGradient(w / 2, h * 0.4, 40, w / 2, h / 2, h * 0.7);
     gr.addColorStop(0, '#782633'); gr.addColorStop(1, '#3b1018');
@@ -505,7 +487,6 @@ function buildPopUpCardsStage(parent, x) {
       ctx.font = '800 22px "Kanit", sans-serif'; ctx.fillText(pl.lbl, 0, 72);
       ctx.restore();
     }
-    // Notepad shifted higher (y = 448) so bottom 32% stays completely clear for subtitles!
     ctx.save();
     ctx.translate(w / 2, 448); ctx.rotate(-0.02);
     ctx.fillStyle = '#fff9eb'; ctx.beginPath(); ctx.roundRect(-236, -168, 472, 336, 22); ctx.fill();
@@ -524,7 +505,6 @@ function buildPopUpCardsStage(parent, x) {
   checklistBoard.position.set(-20, 1.9, 0);
   g.add(checklistBoard);
 
-  // 5B: Dictionary Card
   const dictBoard = makeCanvasBoard((ctx, w, h) => {
     ctx.fillStyle = '#7c5533'; ctx.fillRect(0, 0, w, h);
     ctx.save();
@@ -549,7 +529,6 @@ function buildPopUpCardsStage(parent, x) {
   dictBoard.position.set(0, 1.9, 0);
   g.add(dictBoard);
 
-  // 5C: Sunburst Giant Train Ticket + Heart Punch raised slightly above subtitles
   const ticketStage = new THREE.Group();
   ticketStage.position.set(20, 1.9, 0);
   g.add(ticketStage);
@@ -652,10 +631,10 @@ export async function buildWorld(scene) {
       },
     }),
     loadGlbModel('./assets/rooster.glb', {
-      targetHeight: 0.78, rotY: MODEL_YAW.rooster,
+      targetHeight: 0.86, rotY: MODEL_YAW.rooster,
       fallback: () => {
         const g = new THREE.Group();
-        addMesh(g, new THREE.SphereGeometry(0.22, 12, 10), toonMat('#dc2626'), 0, 0.28, 0);
+        addMesh(g, new THREE.SphereGeometry(0.24, 12, 10), toonMat('#dc2626'), 0, 0.30, 0);
         return g;
       },
     }),
@@ -666,18 +645,18 @@ export async function buildWorld(scene) {
   ]);
 
   // =========================================================================
-  // ZONE 1 (x = 0): EXTERIOR RAILWAY & REAL train_car.glb ON PASTEL FIELDS!
+  // ZONE 1 (x = 0): EXTERIOR RAILWAY (Width 180 -> stops at x=90, ZERO overlap with Zone 2 at x=120!)
   // =========================================================================
   const z1 = new THREE.Group();
   root.add(z1);
 
-  const extGround = new THREE.Mesh(new THREE.PlaneGeometry(320, 240), toonMat('#ffffff', texPastel, { roughness: 0.96 }));
+  const extGroundMat = toonMat('#ffffff', texPastel, { roughness: 0.96 });
+  const extGround = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), extGroundMat);
   extGround.rotation.x = -Math.PI / 2;
   extGround.receiveShadow = true;
   extGround.userData.hideInNd = true;
   z1.add(extGround);
 
-  // Soft purple-blue distant hills along horizon (matching 00:56 reference!)
   const matHill = toonMat('#6c76b0', null, { roughness: 0.98 });
   for (const [hx, hz, hr] of [[-28, -56, 18], [-8, -60, 22], [14, -58, 19], [34, -56, 20]]) {
     const h = new THREE.Mesh(new THREE.SphereGeometry(hr, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), matHill);
@@ -687,18 +666,16 @@ export async function buildWorld(scene) {
     z1.add(h);
   }
 
-  // Sleek narrow railway embankment + wooden sleepers + steel rails
   const trackGroup = new THREE.Group();
   trackGroup.rotation.y = 0.08;
   z1.add(trackGroup);
-  addMesh(trackGroup, new THREE.BoxGeometry(180, 0.22, 2.0), toonMat('#8c8277'), 0, 0.11, 0);
-  addMesh(trackGroup, new THREE.BoxGeometry(180, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26, -0.62);
-  addMesh(trackGroup, new THREE.BoxGeometry(180, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26,  0.62);
-  for (let i = -38; i <= 38; i++) {
+  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.22, 2.0), toonMat('#8c8277'), 0, 0.11, 0);
+  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26, -0.62);
+  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26,  0.62);
+  for (let i = -34; i <= 34; i++) {
     addMesh(trackGroup, new THREE.BoxGeometry(0.24, 0.08, 1.75), toonMat('#5c3c24'), i * 1.15, 0.22, 0, 0, 0, 0, false);
   }
 
-  // Palm trees placed cleanly off to left/right sides (NEVER behind center "ปี้ = ตั๋ว" banner!)
   const extScenery = new THREE.Group();
   z1.add(extScenery);
   for (const px of [-24, -14, 14, 24]) {
@@ -708,14 +685,13 @@ export async function buildWorld(scene) {
     extScenery.add(p);
   }
 
-  // Real uploaded ./assets/train_car.glb with dedicated front key light so train is bright & crisp!
   const trainGroup = new THREE.Group();
   trainGroup.position.set(0, 0.30, 0);
   trackGroup.add(trainGroup);
   const car1 = glbTrain.clone(true); car1.position.set(0, 0, 0); trainGroup.add(car1);
   const car2 = glbTrain.clone(true); car2.position.set(-14.8, 0, 0); trainGroup.add(car2);
 
-  const trainLight = new THREE.PointLight('#fff8e6', 12.0, 32);
+  const trainLight = new THREE.PointLight('#fff8e6', 14.0, 34);
   trainLight.position.set(0, 4.5, 9.5);
   z1.add(trainLight);
 
@@ -726,8 +702,8 @@ export async function buildWorld(scene) {
     ctx.font = '900 102px "Kanit", sans-serif'; ctx.fillText('ปี้ = ตั๋ว', w / 2, 134);
     ctx.fillStyle = '#1e293b'; ctx.font = '800 36px "Kanit", sans-serif';
     ctx.fillText('(ภาษาอีสาน ไม่ได้ทะลึ่งนะ!)', w / 2, 198);
-  }, 6.2, 2.6, 620, 260);
-  finaleBanner.position.set(0, 5.4, 1.5);
+  }, 4.35, 1.84, 620, 260);
+  finaleBanner.position.set(0, 4.55, 1.5);
   finaleBanner.visible = false;
   z1.add(finaleBanner);
 
@@ -750,7 +726,7 @@ export async function buildWorld(scene) {
 
   return {
     hemi, sun, fillLight, sky, clouds, vfx,
-    trainGroup, extScenery, finaleBanner,
+    extGroundMat, trainGroup, extScenery, finaleBanner,
     sideStage, corrStage, bedStage, chickenStage, bathroomStage, cardsStage,
   };
 }
@@ -765,6 +741,8 @@ export function updateWorld(refs, W, f, camera) {
     refs.trainGroup.position.y = 0.30 + Math.sin(f * 0.85) * 0.02;
     refs.trainGroup.position.x = W.trainX ?? 0;
     refs.finaleBanner.visible = Boolean(W.showFinaleBanner);
+    // Darken exterior grass naturally at night (Shot 04) vs bright pastel morning (Shot 21)!
+    refs.extGroundMat.color.set(W.isNightExt ? '#395238' : '#ffffff');
   }
 
   if (W.zoneX === 120) {
@@ -804,7 +782,7 @@ export function updateWorld(refs, W, f, camera) {
   }
 
   if (W.zoneX === 380) {
-    refs.bathroomStage.roosterRig.position.y = 0.20 + Math.abs(Math.sin(f * 0.35)) * 0.04;
+    refs.bathroomStage.roosterRig.position.y = 0.22 + Math.abs(Math.sin(f * 0.35)) * 0.04;
     refs.bathroomStage.roosterRig.rotation.y = Math.sin(f * 0.15) * 0.25;
   }
 
