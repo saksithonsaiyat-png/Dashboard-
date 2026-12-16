@@ -1,17 +1,8 @@
-// 5-Zone V11.6 Reference-Standard World for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Final Export Ready)
+// 4-Zone Procedural 3D World for "ภารกิจ 45 วิ ดึงปลั๊กเซิร์ฟเวอร์!" (Zero .GLB Needed!)
 import * as THREE from 'three';
-import { wood, planks } from '../engine/paint.js';
-import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
-import { roundedBoxGeo, createOrganicTree } from '../engine/props-kit.js';
-import { loadGlbModel } from '../engine/asset-loader.js';
+import { toonMat, createSkyDome } from '../engine/world-kit.js';
+import { roundedBoxGeo } from '../engine/props-kit.js';
 import { VfxSystem } from '../engine/vfx.js';
-
-const DEG = Math.PI / 180;
-const MODEL_YAW = {
-  train_car:  0 * DEG,
-  rooster:    -90 * DEG,
-  sugar_palm: 0 * DEG,
-};
 
 function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) {
   const m = new THREE.Mesh(geo, mat);
@@ -38,561 +29,415 @@ function makeCanvasBoard(drawFn, w = 2.0, h = 2.4, cw = 512, ch = 640) {
   return m;
 }
 
-function createPleatedCurtainTex(base = '#5b9e8f', dark = '#3e786b', light = '#7bb8aa') {
+function createTileFloorTex(c1 = '#e2e8f0', c2 = '#cbd5e1') {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, 256, 256);
-  for (let x = 0; x < 256; x += 24) {
-    const g = ctx.createLinearGradient(x, 0, x + 24, 0);
-    g.addColorStop(0.0, dark);
-    g.addColorStop(0.45, light);
-    g.addColorStop(0.85, base);
-    g.addColorStop(1.0, dark);
-    ctx.fillStyle = g;
-    ctx.fillRect(x, 0, 24, 256);
-  }
+  ctx.fillStyle = c1; ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = c2;
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(128, 128, 128, 128);
+  ctx.strokeStyle = 'rgba(100,116,139,0.28)'; ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function createPastelPatchworkTex() {
+function createServerRackTex(alive = true) {
   const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
+  c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
-  const cols = ['#a8d672', '#c2e082', '#95c962', '#d7e68e', '#8cc25a', '#b8db79'];
-  for (let y = 0; y < 1024; y += 64) {
-    for (let x = 0; x < 1024; x += 96) {
-      ctx.fillStyle = cols[((x / 96) * 3 + (y / 64) * 5) % cols.length | 0];
-      ctx.fillRect(x, y, 96, 64);
-      ctx.strokeStyle = 'rgba(72, 118, 48, 0.24)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, 96, 64);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 256, 512);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 246, 502);
+  for (let i = 0; i < 11; i++) {
+    const y = 18 + i * 44;
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(18, y, 220, 34);
+    ctx.fillStyle = '#020617'; ctx.fillRect(28, y + 8, 120, 18);
+    if (alive) {
+      for (let j = 0; j < 4; j++) {
+        ctx.fillStyle = (i + j) % 3 === 0 ? '#22c55e' : (i + j) % 3 === 1 ? '#38bdf8' : '#ef4444';
+        ctx.beginPath(); ctx.arc(172 + j * 16, y + 17, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      for (let j = 0; j < 4; j++) {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(172 + j * 16, y + 17, 4, 0, Math.PI * 2); ctx.fill();
+      }
     }
   }
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(5, 5);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function buildSideElevationStage(parent, texCurtain, texWood, texPlank) {
+/**
+ * Zone 1 (x = 0): Bright Modern Corporate Office, Glass Meeting Room & Sales Desk Row!
+ */
+function buildOfficeStage(parent, texTile) {
   const g = new THREE.Group();
   parent.add(g);
 
-  // Warm walnut wood floor lifted to y=0.01 (100% isolated from Zone 1!)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), toonMat('#7a5233', texPlank));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 20), toonMat('#ffffff', texTile));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
 
-  addMesh(g, new THREE.BoxGeometry(10, 4.2, 0.20), toonMat('#6e4a2e', texWood), 0, 2.1, -1.75);
-  addMesh(g, new THREE.BoxGeometry(10, 0.72, 0.28), toonMat('#5e3d24', texWood), 0, 0.36, -1.62);
-  addMesh(g, new THREE.BoxGeometry(10, 0.14, 0.34), toonMat('#8c5f36', texWood), 0, 0.76, -1.56);
-  addMesh(g, new THREE.BoxGeometry(10, 0.16, 0.34), toonMat('#8c5f36', texWood), 0, 2.38, -1.56);
+  // Back office wall + glass conference room on left-back (x = -3.2)
+  addMesh(g, new THREE.BoxGeometry(24, 4.4, 0.2), toonMat('#f1f5f9'), 0, 2.2, -4.5);
+  addMesh(g, new THREE.BoxGeometry(24, 0.2, 20), toonMat('#e2e8f0'), 0, 4.3, 0);
 
-  const matCurt = toonMat('#ffffff', texCurtain, { roughness: 0.90 });
-  addMesh(g, new THREE.PlaneGeometry(2.1, 1.56), matCurt, -1.85, 1.56, -1.52, 0, 0, 0, false);
-  addMesh(g, new THREE.PlaneGeometry(2.1, 1.56), matCurt,  1.85, 1.56, -1.52, 0, 0, 0, false);
-  addMesh(g, new THREE.PlaneGeometry(2.8, 1.25), matCurt, -1.65, 3.05, -1.52, 0, 0, 0, false);
-  addMesh(g, new THREE.PlaneGeometry(2.8, 1.25), matCurt,  1.65, 3.05, -1.52, 0, 0, 0, false);
+  // Glass Conference Room Frame ("ห้องประชุม")
+  addMesh(g, new THREE.BoxGeometry(5.2, 3.2, 0.14), new THREE.MeshStandardMaterial({ color: '#bae6fd', transparent: true, opacity: 0.28, roughness: 0.1 }), -3.2, 1.6, -1.8, 0, 0, 0, false);
+  addMesh(g, new THREE.BoxGeometry(0.14, 3.3, 0.16), toonMat('#334155'), -5.8, 1.65, -1.8);
+  addMesh(g, new THREE.BoxGeometry(0.14, 3.3, 0.16), toonMat('#334155'), -0.6, 1.65, -1.8);
+  addMesh(g, new THREE.BoxGeometry(5.3, 0.16, 0.16), toonMat('#334155'), -3.2, 3.25, -1.8);
+  // Conference table inside
+  addMesh(g, roundedBoxGeo(3.2, 0.10, 1.3, 0.04), toonMat('#78350f'), -3.2, 0.78, -3.0);
+  addMesh(g, new THREE.BoxGeometry(0.16, 0.76, 1.0), toonMat('#451a03'), -4.4, 0.38, -3.0);
+  addMesh(g, new THREE.BoxGeometry(0.16, 0.76, 1.0), toonMat('#451a03'), -2.0, 0.38, -3.0);
 
-  const starWin = makeCanvasBoard((ctx, w, h) => {
-    const gr = ctx.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#131838'); gr.addColorStop(1, '#262d54');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#fef9c3';
-    for (const [sx, sy, r] of [[60, 48, 4], [140, 88, 3], [220, 42, 4.5], [310, 110, 3.5], [390, 56, 4], [460, 96, 3], [180, 155, 3]]) {
-      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.strokeStyle = '#5c3c24'; ctx.lineWidth = 18; ctx.strokeRect(0, 0, w, h);
-  }, 1.65, 1.12, 512, 340);
-  starWin.position.set(0, 1.64, -1.58);
-  g.add(starWin);
-
-  for (const [bx, txt] of [[-1.05, 'ที่นอน 15'], [1.05, 'ที่นอน 17']]) {
-    const pq = makeCanvasBoard((ctx, w, h) => {
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 10); ctx.fill();
-      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 8; ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
-      ctx.font = '800 44px "Kanit", sans-serif';
-      ctx.fillText(txt, w / 2, h * 0.68);
-    }, 0.62, 0.24, 256, 100);
-    pq.position.set(bx, 2.38, -1.36);
-    g.add(pq);
-  }
-
-  addMesh(g, roundedBoxGeo(0.86, 0.06, 0.44, 0.02), toonMat('#7a5030'), 0.0, 0.66, -1.18);
-  addMesh(g, new THREE.CylinderGeometry(0.055, 0.055, 0.26, 12), toonMat('#93c5fd', null, { roughness: 0.2 }), -0.14, 0.82, -1.18);
-  addMesh(g, new THREE.CylinderGeometry(0.025, 0.025, 0.04, 10), toonMat('#2563eb'), -0.14, 0.96, -1.18);
-  addMesh(g, new THREE.CylinderGeometry(0.085, 0.065, 0.20, 14), toonMat('#dc2626'), 0.14, 0.79, -1.18);
-
-  const lampMat = new THREE.MeshBasicMaterial({ color: '#fde68a' });
-  addMesh(g, new THREE.CylinderGeometry(0.08, 0.14, 0.16, 12), lampMat, 0, 2.75, -1.36, 0, 0, 0, false);
-
-  const bokehGroup = new THREE.Group();
-  g.add(bokehGroup);
-  const bMat = new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.22, depthWrite: false });
-  for (const [bx, by, bz, r] of [[-1.1, 2.1, -1.2, 0.14], [1.2, 1.9, -1.1, 0.16], [0.2, 2.4, -1.3, 0.12], [-0.8, 0.9, -1.1, 0.10]]) {
-    const bm = new THREE.Mesh(new THREE.CircleGeometry(r, 16), bMat);
-    bm.position.set(bx, by, bz);
-    bm.userData.hideInNd = true;
-    bokehGroup.add(bm);
-  }
-
-  const refuseStamp = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(12, 12, w - 24, h - 24, 18); ctx.fill();
-    ctx.lineWidth = 14; ctx.strokeStyle = '#dc2626'; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
-    ctx.font = '900 104px "Kanit", sans-serif';
-    ctx.fillText('บ่ให้!', w / 2, h * 0.68);
-  }, 1.05, 0.56, 380, 200);
-  refuseStamp.position.set(0.35, 2.12, -0.1);
-  refuseStamp.rotation.z = 0.08;
-  refuseStamp.visible = false;
-  g.add(refuseStamp);
-
-  const refuseStamp2 = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(12, 12, w - 24, h - 24, 18); ctx.fill();
-    ctx.lineWidth = 14; ctx.strokeStyle = '#dc2626'; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
-    ctx.font = '900 84px "Kanit", sans-serif';
-    ctx.fillText('แต่บ่ให้!', w / 2, h * 0.68);
-  }, 1.15, 0.50, 420, 190);
-  refuseStamp2.position.set(-0.08, 1.98, -0.2);
-  refuseStamp2.rotation.z = -0.10;
-  refuseStamp2.visible = false;
-  g.add(refuseStamp2);
-
-  const brokenHeart = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(w / 2, h * 0.84);
-    ctx.bezierCurveTo(w * 0.08, h * 0.54, w * 0.08, h * 0.14, w / 2, h * 0.34);
-    ctx.bezierCurveTo(w * 0.92, h * 0.14, w * 0.92, h * 0.54, w / 2, h * 0.84);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 12;
-    ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.30); ctx.lineTo(w * 0.43, h * 0.48); ctx.lineTo(w * 0.56, h * 0.60); ctx.lineTo(w * 0.48, h * 0.82); ctx.stroke();
-  }, 0.56, 0.56, 256, 256);
-  brokenHeart.position.set(0, 2.25, -0.1);
-  brokenHeart.visible = false;
-  g.add(brokenHeart);
-
-  const overheadTicket = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(10, 10, w - 20, h - 20, 18); ctx.fill();
-    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.fillRect(14, 14, w - 28, 72);
+  const meetSign = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, 14); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-    ctx.font = '800 36px "Kanit", sans-serif'; ctx.fillText('รถไฟสายอีสาน • ขบวน 88', w / 2, 62);
-    ctx.fillStyle = '#dc2626'; ctx.font = '900 104px "Kanit", sans-serif'; ctx.fillText('ปี้', w / 2, 194);
-    ctx.fillStyle = '#1e293b'; ctx.font = '800 44px "Kanit", sans-serif'; ctx.fillText('กรุงเทพ ➔ อุบลฯ', w / 2, 266);
-    ctx.fillStyle = '#64748b'; ctx.font = '700 28px "Kanit", sans-serif'; ctx.fillText('11 ชั่วโมง • ที่รักไม่ลดราคา', w / 2, 314);
-  }, 1.78, 1.06, 620, 360);
-  overheadTicket.position.set(0, 2.26, -0.3);
-  overheadTicket.visible = false;
-  g.add(overheadTicket);
+    ctx.font = '800 50px "Kanit", sans-serif'; ctx.fillText('ห้องประชุม', w / 2, h * 0.68);
+  }, 1.35, 0.42, 420, 130);
+  meetSign.position.set(-3.2, 3.25, -1.68);
+  g.add(meetSign);
 
-  const sideLight = new THREE.PointLight('#ffd699', 8.5, 16);
-  sideLight.position.set(0, 2.8, 2.2);
-  g.add(sideLight);
+  // Hero's Desk (Center: x = 0, z = -0.3) + Sales Department Long Desk Row (Right: x = +5.0)
+  const monitors = [];
+  const makeDesk = (dx, dz, w = 1.9) => {
+    const dg = new THREE.Group();
+    dg.position.set(dx, 0, dz);
+    g.add(dg);
+    // Clean wide leg clearance underneath (height 0.92m -> ample room to slide under!)
+    addMesh(dg, roundedBoxGeo(w, 0.08, 0.95, 0.02), toonMat('#d6b485'), 0, 0.92, 0);
+    addMesh(dg, new THREE.BoxGeometry(0.08, 0.90, 0.85), toonMat('#475569'), -w * 0.46, 0.45, 0);
+    addMesh(dg, new THREE.BoxGeometry(0.08, 0.90, 0.85), toonMat('#475569'),  w * 0.46, 0.45, 0);
+    // Computer monitor + glowing screen
+    addMesh(dg, roundedBoxGeo(0.76, 0.48, 0.05, 0.02), toonMat('#1e293b'), 0, 1.28, -0.15);
+    addMesh(dg, new THREE.BoxGeometry(0.08, 0.16, 0.06), toonMat('#334155'), 0, 1.01, -0.15);
+    const scrMat = new THREE.MeshBasicMaterial({ color: '#bae6fd' });
+    addMesh(dg, new THREE.PlaneGeometry(0.68, 0.40), scrMat, 0, 1.28, -0.115, 0, 0, 0, false);
+    monitors.push(scrMat);
+    // Keyboard + coffee mug
+    addMesh(dg, new THREE.BoxGeometry(0.46, 0.03, 0.16), toonMat('#334155'), 0, 0.98, 0.18);
+    addMesh(dg, new THREE.CylinderGeometry(0.055, 0.05, 0.12, 10), toonMat('#dc2626'), 0.56, 1.02, 0.15);
+  };
 
-  return { group: g, sideLight, lampMat, bokehGroup, refuseStamp, refuseStamp2, brokenHeart, overheadTicket };
+  makeDesk(0.0, -0.25, 1.85);
+  makeDesk(5.0, -0.45, 2.30); // Long Sales Desk for dramatic Low-Angle Slide Underneath!
+
+  // Sales Department Overhead Sign
+  const salesSign = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, 14); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '800 50px "Kanit", sans-serif'; ctx.fillText('แผนกขาย (SALES)', w / 2, h * 0.68);
+  }, 1.85, 0.46, 520, 130);
+  salesSign.position.set(5.0, 2.75, -1.8);
+  g.add(salesSign);
+
+  // Floating 500-Email Panic Icons behind Hero in Shot 02!
+  const emailSwarm = new THREE.Group();
+  g.add(emailSwarm);
+  for (let i = 0; i < 6; i++) {
+    const em = makeCanvasBoard((ctx, w, h) => {
+      ctx.fillStyle = '#fef2f2'; ctx.beginPath(); ctx.roundRect(10, 10, w - 20, h - 20, 14); ctx.fill();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 10; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(16, 20); ctx.lineTo(w / 2, h * 0.56); ctx.lineTo(w - 16, 20); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
+      ctx.font = '900 34px "Kanit", sans-serif'; ctx.fillText('ส่งแล้ว!', w / 2, h - 26);
+    }, 0.52, 0.36, 220, 150);
+    const ang = (i / 6) * Math.PI * 2;
+    em.position.set(Math.cos(ang) * 0.85, 1.48 + Math.sin(ang) * 0.55, -0.65);
+    em.rotation.z = (i % 2 ? 0.18 : -0.18);
+    emailSwarm.add(em);
+  }
+  emailSwarm.visible = false;
+
+  const offLight = new THREE.PointLight('#fff8eb', 10.5, 24);
+  offLight.position.set(1.5, 3.6, 3.5);
+  g.add(offLight);
+
+  return { group: g, offLight, monitors, emailSwarm };
 }
 
-function buildCorridorStage(parent, texCurtain, texWood, texPlank) {
+/**
+ * Zone 2 (x = 120): Sleek Office Corridor + Sweeping Red CCTV Cone + Steel Server Room Door!
+ */
+function buildCorridorStage(parent, texTile) {
   const g = new THREE.Group();
+  g.position.set(120, 0, 0);
   parent.add(g);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 24), toonMat('#855b38', texPlank));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 26), toonMat('#ffffff', texTile));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -6); floor.receiveShadow = true; g.add(floor);
-  addMesh(g, new THREE.PlaneGeometry(1.55, 22), toonMat('#b91c1c'), 0, 0.015, -6, -Math.PI / 2, 0, 0, false);
 
-  addMesh(g, new THREE.BoxGeometry(0.18, 3.8, 24), toonMat('#6e472b', texWood), -2.6, 1.9, -6);
-  addMesh(g, new THREE.BoxGeometry(0.18, 3.8, 24), toonMat('#6e472b', texWood),  2.6, 1.9, -6);
-  addMesh(g, new THREE.BoxGeometry(5.4, 0.22, 24), toonMat('#e2e8f0'), 0, 3.7, -6);
+  addMesh(g, new THREE.BoxGeometry(0.22, 3.8, 26), toonMat('#e2e8f0'), -1.95, 1.9, -6);
+  addMesh(g, new THREE.BoxGeometry(0.22, 3.8, 26), toonMat('#e2e8f0'),  1.95, 1.9, -6);
+  // Blue corporate wainscoting stripe along corridor walls
+  addMesh(g, new THREE.BoxGeometry(0.24, 0.95, 26), toonMat('#cbd5e1'), -1.94, 0.48, -6);
+  addMesh(g, new THREE.BoxGeometry(0.24, 0.95, 26), toonMat('#cbd5e1'),  1.94, 0.48, -6);
+  addMesh(g, new THREE.BoxGeometry(4.2, 0.22, 26), toonMat('#f8fafc'), 0, 3.7, -6);
 
-  addMesh(g, new THREE.BoxGeometry(5.4, 3.8, 0.20), toonMat('#5c3c24'), 0, 1.9, -15.5);
-  addMesh(g, roundedBoxGeo(1.15, 2.25, 0.12, 0.04), toonMat('#7a5030'), 0, 1.12, -15.35);
-  addMesh(g, new THREE.BoxGeometry(0.45, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: '#4ade80' }), 0, 2.48, -15.35, 0, 0, 0, false);
-
-  const ceilingMats = [];
   for (let i = 0; i < 4; i++) {
-    const lm = new THREE.MeshBasicMaterial({ color: '#fde68a' });
-    ceilingMats.push(lm);
-    addMesh(g, new THREE.BoxGeometry(0.40, 0.08, 0.85), lm, 0, 3.55, -1.5 - i * 3.8, 0, 0, 0, false);
+    addMesh(g, new THREE.BoxGeometry(0.55, 0.06, 1.1), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 0, 3.56, -1.5 - i * 4.2, 0, 0, 0, false);
   }
 
-  const matCurt = toonMat('#ffffff', texCurtain, { roughness: 0.9 });
-  addMesh(g, new THREE.PlaneGeometry(22, 3.5), matCurt, -1.52, 1.8, -6.5, 0, Math.PI / 2, 0, false);
-  addMesh(g, new THREE.PlaneGeometry(22, 3.5), matCurt,  1.52, 1.8, -6.5, 0, -Math.PI / 2, 0, false);
+  // Sweeping Ceiling CCTV Camera + Translucent Red Laser Scan Cone (at z = -4.2)
+  const cctvRig = new THREE.Group();
+  cctvRig.position.set(1.55, 3.25, -4.2);
+  g.add(cctvRig);
+  addMesh(cctvRig, roundedBoxGeo(0.22, 0.20, 0.42, 0.04), toonMat('#334155'), 0, 0, 0);
+  addMesh(cctvRig, new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: '#ef4444' }), 0, 0.04, 0.22, 0, 0, 0, false);
+  const coneGeo = new THREE.ConeGeometry(1.45, 4.2, 18, 1, true);
+  coneGeo.translate(0, -2.1, 0);
+  const cctvCone = new THREE.Mesh(
+    coneGeo,
+    new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+  );
+  cctvCone.rotation.x = 0.72;
+  cctvCone.rotation.z = 0.55;
+  cctvCone.userData.hideInNd = true;
+  cctvRig.add(cctvCone);
 
-  for (const s of [-1, 1]) {
-    addMesh(g, new THREE.BoxGeometry(0.14, 0.18, 22), toonMat('#6e472b', texWood), s * 1.46, 0.48, -6.5);
-    addMesh(g, new THREE.BoxGeometry(0.14, 0.18, 22), toonMat('#6e472b', texWood), s * 1.46, 1.88, -6.5);
-  }
+  // Far End: Heavy Steel "ห้องเซิร์ฟเวอร์ (SERVER ROOM)" Door (z = -11.5)
+  addMesh(g, new THREE.BoxGeometry(4.2, 3.8, 0.22), toonMat('#475569'), 0, 1.9, -11.8);
+  addMesh(g, roundedBoxGeo(1.45, 2.45, 0.14, 0.04), toonMat('#334155'), 0, 1.22, -11.65);
+  addMesh(g, new THREE.BoxGeometry(0.16, 0.26, 0.06), new THREE.MeshBasicMaterial({ color: '#ef4444' }), 0.55, 1.25, -11.55, 0, 0, 0, false);
+  const srvSign = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, 14); ctx.fill();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
+    ctx.font = '900 44px "Kanit", sans-serif'; ctx.fillText('🔒 ห้องเซิร์ฟเวอร์', w / 2, h * 0.66);
+  }, 1.75, 0.50, 480, 140);
+  srvSign.position.set(0, 2.75, -11.60);
+  g.add(srvSign);
 
-  const tagNums = [[-1.38, -2.5, '17'], [-1.38, -5.2, '19'], [1.38, -3.5, '18'], [1.38, -6.2, '21']];
-  for (const [tx, tz, num] of tagNums) {
-    const tag = makeCanvasBoard((ctx, w, h) => {
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8);
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-      ctx.font = '800 56px "Kanit", sans-serif'; ctx.fillText(num, w / 2, h * 0.72);
-    }, 0.24, 0.18, 128, 96);
-    tag.position.set(tx, 1.88, tz);
-    tag.rotation.y = tx < 0 ? Math.PI / 2 : -Math.PI / 2;
-    g.add(tag);
-  }
+  const corrLight = new THREE.PointLight('#ffffff', 10.0, 22);
+  corrLight.position.set(0, 3.1, -3.5);
+  g.add(corrLight);
 
-  const corrLight1 = new THREE.PointLight('#ffcf87', 8.5, 20);
-  corrLight1.position.set(0, 3.0, -2.5);
-  g.add(corrLight1);
-  const corrLight2 = new THREE.PointLight('#ffcf87', 8.5, 20);
-  corrLight2.position.set(0, 3.0, -10.5);
-  g.add(corrLight2);
-
-  return { group: g, corrLight1, corrLight2, ceilingMats };
+  return { group: g, cctvRig, corrLight };
 }
 
-function buildTopDownBedStage(parent, x) {
+/**
+ * Zone 3 (x = 240): High-Tech Server Room (Blinking Racks -> Total Blackout + Red Emergency Lamp + Boss Flashlight!)
+ */
+function buildServerRoomStage(parent, texTile) {
   const g = new THREE.Group();
-  g.position.set(x, 0, 0);
+  g.position.set(240, 0, 0);
   parent.add(g);
 
-  const bedBack = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#472c1a'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#9a6b3e'; ctx.beginPath(); ctx.roundRect(56, 48, w - 112, h - 96, 24); ctx.fill();
-    ctx.fillStyle = '#f8f0dc'; ctx.beginPath(); ctx.roundRect(76, 68, w - 152, h - 136, 18); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#d6cfc2'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.roundRect(116, 118, w - 232, 245, 42); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3e786b'; ctx.fillRect(42, 46, 42, h - 92);
-    for (let cy = 60; cy < h - 60; cy += 52) {
-      ctx.fillStyle = '#6eb0a1'; ctx.beginPath(); ctx.arc(84, cy, 18, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = '#e11d48';
-    for (const [px, py] of [[126, 220], [470, 245], [140, 355], [452, 370]]) {
-      ctx.beginPath(); ctx.ellipse(px, py, 12, 7, 0.4, 0, Math.PI * 2); ctx.fill();
-    }
-  }, 3.1, 4.4, 600, 860);
-  bedBack.position.set(0, 1.9, -0.35);
-  g.add(bedBack);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 14), toonMat('#334155', texTile));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
+  addMesh(g, new THREE.BoxGeometry(10, 4.2, 0.2), toonMat('#1e293b'), 0, 2.1, -3.8);
+  addMesh(g, new THREE.BoxGeometry(0.2, 4.2, 14), toonMat('#1e293b'), -3.6, 2.1, 0);
+  addMesh(g, new THREE.BoxGeometry(0.2, 4.2, 14), toonMat('#1e293b'),  3.6, 2.1, 0);
+  addMesh(g, new THREE.BoxGeometry(10, 0.2, 14), toonMat('#0f172a'), 0, 4.1, 0);
 
-  const blanket = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(14, 14, w - 28, 72, 18); ctx.fill();
-    ctx.fillStyle = '#dc6b7a'; ctx.beginPath(); ctx.roundRect(14, 68, w - 28, h - 82, 12); ctx.fill();
-    ctx.fillStyle = 'rgba(255, 225, 232, 0.55)';
-    for (const [hx, hy] of [[110, 180], [270, 230], [410, 170], [180, 330], [340, 360]]) {
-      ctx.beginPath(); ctx.arc(hx - 12, hy, 14, 0, Math.PI * 2); ctx.arc(hx + 12, hy, 14, 0, Math.PI * 2);
-      ctx.moveTo(hx - 25, hy + 4); ctx.lineTo(hx, hy + 34); ctx.lineTo(hx + 25, hy + 4); ctx.fill();
-    }
-  }, 2.20, 2.25, 520, 540);
-  blanket.position.set(0, 0.76, 0.16);
-  g.add(blanket);
+  const texRackOn  = createServerRackTex(true);
+  const texRackOff = createServerRackTex(false);
+  const rackFaceMat = new THREE.MeshBasicMaterial({ map: texRackOn });
 
-  const mkCreak = (txt, bx, by, rot) => {
+  // 4 Tall Server Racks flanking center main power socket!
+  const rackCoords = [[-2.05, -2.5], [-0.95, -2.8], [0.95, -2.8], [2.05, -2.5]];
+  for (const [rx, rz] of rackCoords) {
+    addMesh(g, roundedBoxGeo(0.95, 2.85, 0.90, 0.04), toonMat('#0f172a'), rx, 1.42, rz);
+    addMesh(g, new THREE.PlaneGeometry(0.86, 2.65), rackFaceMat, rx, 1.42, rz + 0.46, 0, 0, 0, false);
+  }
+
+  // CENTER HERO PROP: Giant Main Power Socket + Thick Red Plug ("ปลั๊กเน็ตหลักทั้งตึก")!
+  const socketGroup = new THREE.Group();
+  socketGroup.position.set(0, 1.25, -2.55);
+  g.add(socketGroup);
+  addMesh(socketGroup, roundedBoxGeo(0.88, 0.88, 0.22, 0.04), toonMat('#facc15'), 0, 0, 0);
+  addMesh(socketGroup, roundedBoxGeo(0.56, 0.56, 0.26, 0.04), toonMat('#1e293b'), 0, 0, 0.04);
+  const plugLabel = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '900 42px "Kanit", sans-serif'; ctx.fillText('⚡ ปลั๊กเน็ตทั้งตึก', w / 2, h * 0.68);
+  }, 1.25, 0.34, 420, 115);
+  plugLabel.position.set(0, 0.72, 0.05);
+  socketGroup.add(plugLabel);
+
+  // Pullable Giant Red Plug!
+  const mainPlug = new THREE.Group();
+  mainPlug.position.set(0, 0, 0.22);
+  socketGroup.add(mainPlug);
+  addMesh(mainPlug, roundedBoxGeo(0.32, 0.32, 0.26, 0.04), toonMat('#dc2626'), 0, 0, 0);
+  addMesh(mainPlug, new THREE.CylinderGeometry(0.055, 0.055, 1.25, 10), toonMat('#dc2626'), 0, -0.62, 0.06);
+
+  // Giant Countdown Number Overlay ("5", "4", "3") & Server Down Warning Banner!
+  const mkBigNum = (txt) => {
     const m = makeCanvasBoard((ctx, w, h) => {
-      ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, 14); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
-      ctx.font = '900 54px "Kanit", sans-serif'; ctx.fillText(txt, w / 2, h * 0.68);
-    }, 0.72, 0.34, 280, 130);
-    m.position.set(bx, by, 0.25);
-    m.rotation.z = rot;
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18;
+      ctx.textAlign = 'center'; ctx.font = '900 280px "Kanit", sans-serif';
+      ctx.strokeText(txt, w / 2, h * 0.72); ctx.fillText(txt, w / 2, h * 0.72);
+    }, 1.65, 1.65, 380, 380);
+    m.position.set(0, 2.35, -0.6);
+    m.visible = false;
     g.add(m);
     return m;
   };
-  const creaks = [
-    mkCreak('เอี๊ยด!', -0.78, 2.75, -0.14),
-    mkCreak('เอี๊ยด!',  0.76, 2.42,  0.12),
-    mkCreak('เอี๊ยด ๆ ๆ', -0.68, 1.48, -0.08),
-  ];
+  const num5 = mkBigNum('5');
+  const num4 = mkBigNum('4');
+  const num3 = mkBigNum('3');
 
-  return { group: g, blanket, creaks };
-}
+  const crashBanner = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(12, 12, w - 24, h - 24, 20); ctx.fill();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 14; ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.textAlign = 'center';
+    ctx.font = '900 72px "Kanit", sans-serif'; ctx.fillText('⚠️ SERVER DOWN', w / 2, 112);
+    ctx.fillStyle = '#fde047'; ctx.font = '800 44px "Kanit", sans-serif';
+    ctx.fillText('ล่มทั้งบริษัท 500 เครื่อง!!', w / 2, 186);
+  }, 2.45, 1.05, 680, 290);
+  crashBanner.position.set(0, 2.38, -1.2);
+  crashBanner.visible = false;
+  g.add(crashBanner);
 
-function buildGrilledChickenStage(parent, x) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, 0);
-  parent.add(g);
+  // Overhead Blue Tech Light (turns OFF at blackout!) + Red Emergency Exit Light + Boss Flashlight Beam!
+  const techLight = new THREE.PointLight('#7dd3fc', 11.0, 22);
+  techLight.position.set(0, 3.2, 1.2);
+  g.add(techLight);
 
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 6.5), new THREE.MeshBasicMaterial({ color: '#5c3118' }));
-  bg.position.set(0, 1.9, -0.5); bg.userData.hideInNd = true; g.add(bg);
+  const emergLight = new THREE.PointLight('#ef4444', 0.0, 16);
+  emergLight.position.set(-1.6, 3.2, 1.5);
+  g.add(emergLight);
 
-  const wholeBoard = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#2e9e44'; ctx.strokeStyle = '#166534'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.ellipse(w / 2, h * 0.62, 260, 74, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(60, h * 0.62); ctx.lineTo(w - 60, h * 0.62); ctx.stroke();
+  const phoneGlowLight = new THREE.PointLight('#38bdf8', 0.0, 8);
+  phoneGlowLight.position.set(0, 0.9, 1.2);
+  g.add(phoneGlowLight);
 
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.ellipse(130, h * 0.68, 62, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(130, h * 0.65, 48, 22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(w - 130, h * 0.68, 62, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.ellipse(w - 130, h * 0.67, 46, 15, 0, 0, Math.PI * 2); ctx.fill();
+  // Boss Flashlight Light + Translucent Golden Beam Cone (Shot 17 Finale!)
+  const bossBeamLight = new THREE.PointLight('#fef08a', 0.0, 16);
+  bossBeamLight.position.set(0.4, 1.6, 1.8);
+  g.add(bossBeamLight);
 
-    ctx.fillStyle = '#c4711d'; ctx.strokeStyle = '#5c2c0a'; ctx.lineWidth = 9;
-    for (const s of [-1, 1]) {
-      ctx.beginPath(); ctx.ellipse(w / 2 + s * 145, h * 0.42, 68, 36, s * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(w / 2 + s * 130, h * 0.54, 62, 34, -s * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 14; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(w / 2 + s * 150, h * 0.58); ctx.lineTo(w / 2 + s * 195, h * 0.64); ctx.stroke();
-      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(w / 2 + s * 200, h * 0.64, 12, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#c4711d'; ctx.strokeStyle = '#5c2c0a'; ctx.lineWidth = 9;
-    }
-    ctx.beginPath(); ctx.ellipse(w / 2, h * 0.48, 145, 110, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
-    ctx.beginPath(); ctx.ellipse(w / 2 - 28, h * 0.42, 72, 42, -0.2, 0, Math.PI * 2); ctx.fill();
+  const beamGeo = new THREE.ConeGeometry(1.15, 3.2, 18, 1, true);
+  beamGeo.rotateZ(-Math.PI / 2);
+  const bossBeamCone = new THREE.Mesh(
+    beamGeo,
+    new THREE.MeshBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+  );
+  bossBeamCone.position.set(0.05, 1.25, 0.0);
+  bossBeamCone.visible = false;
+  bossBeamCone.userData.hideInNd = true;
+  g.add(bossBeamCone);
 
-    ctx.strokeStyle = 'rgba(92, 44, 10, 0.42)'; ctx.lineWidth = 8;
-    for (const gy of [-24, 12, 46]) {
-      ctx.beginPath(); ctx.moveTo(w / 2 - 75, h * 0.48 + gy); ctx.lineTo(w / 2 + 75, h * 0.48 + gy - 12); ctx.stroke();
-    }
-
-    ctx.fillStyle = '#eab364'; ctx.strokeStyle = '#784812'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.roundRect(22, h * 0.46, w - 44, 24, 10); ctx.fill(); ctx.stroke();
-  }, 2.25, 2.25, 640, 640);
-  wholeBoard.position.set(0, 1.95, 0);
-  g.add(wholeBoard);
-
-  const bonesBoard = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#2e9e44'; ctx.strokeStyle = '#166534'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.ellipse(w / 2, h * 0.62, 260, 74, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.ellipse(130, h * 0.68, 62, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(w - 130, h * 0.68, 62, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 18; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(180, h * 0.54); ctx.lineTo(w - 180, h * 0.54); ctx.stroke();
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 12;
-    ctx.beginPath(); ctx.moveTo(180, h * 0.54); ctx.lineTo(w - 180, h * 0.54); ctx.stroke();
-    for (let i = -2; i <= 2; i++) {
-      ctx.beginPath(); ctx.arc(w / 2 + i * 38, h * 0.54, 42, Math.PI, 0); ctx.stroke();
-    }
-    ctx.fillStyle = '#eab364'; ctx.strokeStyle = '#784812'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.roundRect(22, h * 0.58, w - 44, 20, 8); ctx.fill(); ctx.stroke();
-  }, 2.25, 2.25, 640, 640);
-  bonesBoard.position.set(0, 1.95, 0);
-  bonesBoard.visible = false;
-  g.add(bonesBoard);
-
-  return { group: g, wholeBoard, bonesBoard };
-}
-
-function buildBathroomStandingStage(parent, glbRooster, x) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, 0);
-  parent.add(g);
-
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), toonMat('#94a3b8'));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
-  addMesh(g, new THREE.BoxGeometry(8, 4.4, 0.2), toonMat('#cbd5e1'), 0, 2.2, -1.3);
-  addMesh(g, roundedBoxGeo(1.15, 2.4, 0.08, 0.03), toonMat('#94a3b8'), -0.82, 1.2, -1.18);
-
-  // Dark slate backdrop behind rooster so rooster.glb pops with crisp silhouette contrast!
-  const wallBoard = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#9a7b56'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#5c4228'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, w - 14, h - 14);
-    ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
-    ctx.font = '900 44px "Kanit", sans-serif'; ctx.fillText('ชั่วโมงที่ 11', w / 2, 74);
-    ctx.fillStyle = '#334155'; ctx.fillRect(24, 108, w - 48, h - 134);
-  }, 0.88, 1.05, 320, 380);
-  wallBoard.position.set(0.72, 1.72, -1.14);
-  g.add(wallBoard);
-
-  const wcSign = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(10, 10, w - 20, 96, 16); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-    ctx.font = '800 54px "Kanit", sans-serif'; ctx.fillText('ห้องน้ำ', w / 2, 76);
-    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(22, 122, w - 44, 68, 14); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = '800 42px "Kanit", sans-serif'; ctx.fillText('ไม่ว่าง', w / 2, 170);
-  }, 0.66, 0.48, 280, 204);
-  wcSign.position.set(-0.74, 1.80, -1.08);
-  g.add(wcSign);
-
-  const standBanner = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(14, 14, w - 28, h - 28, 22); ctx.fill();
-    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 14; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
-    ctx.font = '900 108px "Kanit", sans-serif'; ctx.fillText('ปี้ยืน!', w / 2, h * 0.72);
-  }, 1.48, 0.64, 480, 210);
-  standBanner.position.set(-0.04, 2.40, -0.35);
-  standBanner.rotation.z = 0.08;
-  g.add(standBanner);
-
-  // Larger, clearly framed Rooster.glb perched cleanly inside bamboo basket!
-  const basket = new THREE.Group();
-  basket.position.set(0.58, 0.54, 0.24);
-  g.add(basket);
-  addMesh(basket, new THREE.CylinderGeometry(0.32, 0.25, 0.24, 14), toonMat('#d97706'), 0, 0.12, 0);
-  const roosterRig = new THREE.Group();
-  roosterRig.position.set(0, 0.22, 0);
-  roosterRig.add(glbRooster);
-  basket.add(roosterRig);
-
-  const mkSack = (txt, sx, sy, sz) => {
-    const m = makeCanvasBoard((ctx, w, h) => {
-      ctx.fillStyle = '#d6c3a5'; ctx.strokeStyle = '#8c7352'; ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.34, 42); ctx.lineTo(w * 0.66, 42);
-      ctx.quadraticCurveTo(w * 0.94, 120, w * 0.92, h - 20);
-      ctx.lineTo(w * 0.08, h - 20);
-      ctx.quadraticCurveTo(w * 0.06, 120, w * 0.34, 42);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#5c3c24'; ctx.textAlign = 'center';
-      ctx.font = '800 58px "Kanit", sans-serif'; ctx.fillText(txt, w / 2, h * 0.64);
-    }, 0.64, 0.64, 320, 320);
-    m.position.set(sx, sy, sz);
-    g.add(m);
+  return {
+    group: g, rackFaceMat, texRackOn, texRackOff, mainPlug,
+    num5, num4, num3, crashBanner,
+    techLight, emergLight, phoneGlowLight, bossBeamLight, bossBeamCone,
   };
-  mkSack('ข้าวเหนียว', -0.68, 0.72, 0.12);
-  mkSack('ปลาร้า',     -0.58, 0.30, 0.42);
-  mkSack('มะม่วง',      0.60, 0.30, 0.42);
-
-  const wcLight = new THREE.PointLight('#ffffff', 10.5, 16);
-  wcLight.position.set(0.2, 2.5, 2.4);
-  g.add(wcLight);
-
-  return { group: g, roosterRig };
 }
 
-function buildPopUpCardsStage(parent, x) {
+/**
+ * Zone 4 (x = 360 & 380): Crisp Full-Screen UI Stages (Email Sent 500 + Undo Gone + Mobile Wi-Fi Error!)
+ */
+function buildUiStages(parent) {
   const g = new THREE.Group();
-  g.position.set(x, 0, 0);
   parent.add(g);
 
-  const checklistBoard = makeCanvasBoard((ctx, w, h) => {
-    const gr = ctx.createRadialGradient(w / 2, h * 0.4, 40, w / 2, h / 2, h * 0.7);
-    gr.addColorStop(0, '#782633'); gr.addColorStop(1, '#3b1018');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255, 200, 210, 0.14)';
-    for (const [bx, by, r] of [[90, 120, 44], [520, 180, 56], [110, 820, 48], [490, 780, 62]]) {
-      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
-    }
-    const pols = [
-      { cx: 118, cy: 158, rot: -0.10, bg: '#7c2d12', lbl: 'ดูหนัง' },
-      { cx: 300, cy: 148, rot:  0.04, bg: '#38bdf8', lbl: 'ไหว้แม่' },
-      { cx: 482, cy: 158, rot:  0.09, bg: '#60a5fa', lbl: 'ทะเล' },
-    ];
-    for (const pl of pols) {
-      ctx.save();
-      ctx.translate(pl.cx, pl.cy); ctx.rotate(pl.rot);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(-72, -80, 144, 168);
-      ctx.fillStyle = pl.bg; ctx.fillRect(-62, -68, 124, 108);
-      ctx.fillStyle = '#c48a54'; ctx.beginPath(); ctx.arc(-22, -24, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.fillRect(-38, -5, 34, 44);
-      ctx.fillStyle = '#e6b48a'; ctx.beginPath(); ctx.arc(24, -20, 17, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ec4899'; ctx.fillRect(8, -3, 30, 42);
-      ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center';
-      ctx.font = '800 22px "Kanit", sans-serif'; ctx.fillText(pl.lbl, 0, 72);
-      ctx.restore();
-    }
-    ctx.save();
-    ctx.translate(w / 2, 448); ctx.rotate(-0.02);
-    ctx.fillStyle = '#fff9eb'; ctx.beginPath(); ctx.roundRect(-236, -168, 472, 336, 22); ctx.fill();
-    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 6; ctx.stroke();
-    ctx.fillStyle = '#1e293b'; ctx.textAlign = 'left';
-    ctx.font = '900 35px "Kanit", sans-serif'; ctx.fillText('ก้อยยอมทุกเรื่อง ❤️', -195, -104);
-    const items = ['✅  ซื้อข้าวให้', '✅  ยืมเงินได้', '✅  ใช้รหัสเดียวกัน'];
-    ctx.font = '800 33px "Kanit", sans-serif';
-    items.forEach((it, idx) => {
-      ctx.fillStyle = '#15803d'; ctx.fillText(it, -195, -42 + idx * 60);
-    });
-    ctx.fillStyle = '#dc2626'; ctx.font = '900 37px "Kanit", sans-serif';
-    ctx.fillText('❌  ขอ "ปี้" แฟน!!', -195, 136);
-    ctx.restore();
-  }, 2.45, 3.85, 600, 940);
-  checklistBoard.position.set(-20, 1.9, 0);
-  g.add(checklistBoard);
-
-  const dictBoard = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#7c5533'; ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.translate(w / 2, h * 0.42); ctx.rotate(-0.02);
-    ctx.fillStyle = '#fffdf7'; ctx.beginPath(); ctx.roundRect(-248, -268, 496, 536, 16); ctx.fill();
-    ctx.fillStyle = '#b91c1c'; ctx.fillRect(-248, -268, 496, 76);
-    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-    ctx.font = '800 34px "Kanit", sans-serif'; ctx.fillText('พจนานุกรมคนคิดลึก 📖', 0, -218);
-    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.roundRect(-210, -154, 420, 186, 14); ctx.fill();
-    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'left';
-    ctx.font = '900 116px "Kanit", sans-serif'; ctx.fillText('ปี้', -185, -32);
-    ctx.fillStyle = '#475569'; ctx.font = '700 30px "Kanit", sans-serif';
-    ctx.fillText('(คำนาม • อีสาน)', -15, -92);
-    ctx.fillStyle = '#15803d'; ctx.font = '900 54px "Kanit", sans-serif';
-    ctx.fillText('= ตั๋วรถไฟ', -15, -20);
-    ctx.fillStyle = '#1e293b'; ctx.font = '800 34px "Kanit", sans-serif';
-    ctx.fillText('"ขอปี้หน่อย"', -195, 108);
-    ctx.fillStyle = '#475569'; ctx.font = '700 32px "Kanit", sans-serif';
-    ctx.fillText('แปลว่า ขอตั๋วใบหนึ่ง', -195, 158);
-    ctx.restore();
-  }, 2.45, 3.85, 600, 940);
-  dictBoard.position.set(0, 1.9, 0);
-  g.add(dictBoard);
-
-  const ticketStage = new THREE.Group();
-  ticketStage.position.set(20, 1.9, 0);
-  g.add(ticketStage);
-
-  const sunburst = makeCanvasBoard((ctx, w, h) => {
-    const gr = ctx.createRadialGradient(w / 2, h * 0.45, 30, w / 2, h * 0.45, h * 0.65);
-    gr.addColorStop(0, '#facc15'); gr.addColorStop(0.55, '#a16207'); gr.addColorStop(1, '#451a03');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-    ctx.save(); ctx.translate(w / 2, h * 0.45);
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.14)';
-    for (let i = 0; i < 16; i++) {
-      ctx.rotate(Math.PI / 8);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-42, -620); ctx.lineTo(42, -620); ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }, 3.6, 5.2, 600, 860);
-  sunburst.position.set(0, 0, -0.4);
-  ticketStage.add(sunburst);
-
-  const ticketBoard = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(12, 12, w - 24, h - 24, 18); ctx.fill();
-    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.fillRect(16, 16, w - 32, 74);
+  // 4A (x = 360): Laptop Email Window ("ส่งถึงทุกคนทั้งบริษัท 500 คน!")
+  const emailSendBoard = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(36, 95, w - 72, 610, 22); ctx.fill();
+    // Header bar
+    ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.roundRect(36, 95, w - 72, 86, [22, 22, 0, 0]); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
-    ctx.font = '800 34px "Kanit", sans-serif'; ctx.fillText('รถไฟสายอีสาน', 36, 65);
-    ctx.textAlign = 'right'; ctx.fillText('ขบวน 88', w - 36, 65);
+    ctx.font = '800 34px "Kanit", sans-serif'; ctx.fillText('📧 อีเมลใหม่ • OfficeMail', 64, 152);
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc2626'; ctx.font = '900 110px "Kanit", sans-serif'; ctx.fillText('ปี้', w * 0.38, 200);
-    ctx.fillStyle = '#1e293b'; ctx.font = '800 44px "Kanit", sans-serif'; ctx.fillText('กรุงเทพ ➔ อุบลฯ', w * 0.38, 268);
-    ctx.fillStyle = '#64748b'; ctx.font = '700 26px "Kanit", sans-serif'; ctx.fillText('11 ชั่วโมง • ที่รักไม่ลดราคา', w * 0.38, 314);
+    // "To: ALL 500" highlighted in screaming red!
+    ctx.fillStyle = '#fee2e2'; ctx.beginPath(); ctx.roundRect(58, 204, w - 116, 76, 12); ctx.fill();
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#b91c1c'; ctx.font = '900 32px "Kanit", sans-serif';
+    ctx.fillText('ถึง: ทุกคนทั้งบริษัท (500 คน) ⚠️', 78, 254);
 
-    ctx.setLineDash([12, 10]); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(w * 0.72, 102); ctx.lineTo(w * 0.72, h - 26); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#92400e'; ctx.font = '800 28px "Kanit", sans-serif'; ctx.fillText('ตอกตรงนี้', w * 0.86, 286);
-  }, 2.05, 1.24, 680, 410);
-  ticketBoard.position.set(0, 0.38, 0);
-  ticketBoard.rotation.z = 0.05;
-  ticketStage.add(ticketBoard);
+    // Subject & angry body
+    ctx.fillStyle = '#1e293b'; ctx.font = '800 32px "Kanit", sans-serif';
+    ctx.fillText('หัวข้อ: บ่นเรื่องเจ้านาย!!', 68, 336);
+    ctx.fillStyle = '#475569'; ctx.font = '700 30px "Kanit", sans-serif';
+    ctx.fillText('"สั่งงานวันศุกร์ตอน 5 โมงเย็น..."', 68, 398);
+    ctx.fillText('"หน้าบึ้งเหมือนยักษ์วัดแจ้ง!"', 68, 446);
+    ctx.fillText('"เมื่อไหร่จะขึ้นเงินเดือนครับ?!"', 68, 494);
 
-  const heartPunch = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#854d0e'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(w / 2, h * 0.84);
-    ctx.bezierCurveTo(w * 0.08, h * 0.54, w * 0.08, h * 0.14, w / 2, h * 0.34);
-    ctx.bezierCurveTo(w * 0.92, h * 0.14, w * 0.92, h * 0.54, w / 2, h * 0.84);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }, 0.36, 0.36, 256, 256);
-  heartPunch.position.set(0.73, 0.57, 0.05);
-  heartPunch.visible = false;
-  ticketStage.add(heartPunch);
+    // Giant Glowing Red SEND button + Mouse Arrow clicking right on it!
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(140, 560, 320, 92, 18); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '900 44px "Kanit", sans-serif'; ctx.fillText('ส่งเลย! 📨', 300, 620);
+    // White mouse cursor
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(410, 610); ctx.lineTo(410, 682); ctx.lineTo(432, 662); ctx.lineTo(458, 662); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }, 2.45, 3.85, 600, 940);
+  emailSendBoard.position.set(360, 1.9, 0);
+  g.add(emailSendBoard);
 
-  return { group: g, ticketStage, ticketBoard, heartPunch };
+  // 4A-alt: Undo Button Disappeared Card (swaps in at Shot 04a!)
+  const undoGoneBoard = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(44, 150, w - 88, 480, 24); ctx.fill();
+    ctx.fillStyle = '#15803d'; ctx.textAlign = 'center';
+    ctx.font = '900 46px "Kanit", sans-serif'; ctx.fillText('📨 กำลังส่งถึง 500 คน...', w / 2, 248);
+    // Disabled gray Undo button crossed out with giant red X!
+    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(108, 320, 384, 108, 18); ctx.fill();
+    ctx.fillStyle = '#64748b'; ctx.font = '800 40px "Kanit", sans-serif'; ctx.fillText('ยกเลิกการส่ง (0 วิ)', w / 2, 388);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(130, 315); ctx.lineTo(470, 435); ctx.moveTo(470, 315); ctx.lineTo(130, 435); ctx.stroke();
+    ctx.fillStyle = '#dc2626'; ctx.font = '900 44px "Kanit", sans-serif';
+    ctx.fillText('หมดเวลายกเลิกแล้ว!! 😱', w / 2, 540);
+  }, 2.45, 3.85, 600, 940);
+  undoGoneBoard.position.set(360, 1.9, 0.02);
+  undoGoneBoard.visible = false;
+  g.add(undoGoneBoard);
+
+  // 4B (x = 380): Twist Payoff — Glowing Smartphone in Darkness: "ส่งไม่สำเร็จ: ไม่ได้เชื่อมต่อ Wi-Fi"!
+  const phoneErrorBoard = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+    // Sleek Smartphone frame centered nicely above bottom subtitle zone!
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(78, 72, w - 156, 620, 42); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(96, 94, w - 192, 576, 30); ctx.fill();
+    // Top notch & status bar with crossed-out Wi-Fi
+    ctx.fillStyle = '#ef4444'; ctx.textAlign = 'right';
+    ctx.font = '800 24px "Kanit", sans-serif'; ctx.fillText('📵 No Wi-Fi  •  09:45', w - 122, 136);
+
+    // Screaming Red Error Popup Modal!
+    ctx.fillStyle = '#fef2f2'; ctx.beginPath(); ctx.roundRect(122, 184, w - 244, 386, 24); ctx.fill();
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 10; ctx.stroke();
+
+    // Giant Red Warning Circle
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w / 2, 266, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '900 72px "Kanit", sans-serif'; ctx.fillText('!', w / 2, 290);
+
+    ctx.fillStyle = '#b91c1c'; ctx.font = '900 44px "Kanit", sans-serif';
+    ctx.fillText('ส่งไม่สำเร็จ!', w / 2, 378);
+
+    ctx.fillStyle = '#1e293b'; ctx.font = '800 34px "Kanit", sans-serif';
+    ctx.fillText('ไม่ได้เชื่อมต่อ Wi-Fi', w / 2, 434);
+
+    ctx.fillStyle = '#64748b'; ctx.font = '700 26px "Kanit", sans-serif';
+    ctx.fillText('ข้อความถูกเก็บใน "กล่องขาออก (1)"', w / 2, 492);
+    ctx.fillStyle = '#dc2626'; ctx.font = '800 26px "Kanit", sans-serif';
+    ctx.fillText('(ยังไม่ได้ส่งถึงใครเลยแม้แต่คนเดียว)', w / 2, 534);
+  }, 2.45, 3.85, 600, 940);
+  phoneErrorBoard.position.set(380, 1.9, 0);
+  g.add(phoneErrorBoard);
+
+  return { group: g, emailSendBoard, undoGoneBoard, phoneErrorBoard };
 }
 
 export async function buildWorld(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const hemi = new THREE.HemisphereLight('#ffe5c4', '#4a3525', 0.65);
+  const hemi = new THREE.HemisphereLight('#ffffff', '#64748b', 0.85);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight('#fff0d6', 2.4);
+  const sun = new THREE.DirectionalLight('#fff8eb', 2.2);
   sun.position.set(10, 12, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -606,189 +451,80 @@ export async function buildWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fillLight = new THREE.DirectionalLight('#e2e8f0', 0.75);
+  const fillLight = new THREE.DirectionalLight('#e2e8f0', 0.80);
   fillLight.position.set(-8, 6.5, 14);
   scene.add(fillLight);
 
   const sky = createSkyDome(scene, {
-    top: '#4f7bd4', mid: '#8cbcf0', horizon: '#f5f2e6', sunColor: '#fff0b8', sunDir: [0.35, 0.30, -0.88], sunSize: 0.9,
+    top: '#0f172a', mid: '#1e293b', horizon: '#334155', sunColor: '#ffffff', sunDir: [0.3, 0.4, -0.8], sunSize: 0.0,
   });
-  const clouds = createCloudCluster(root, 10, 42, 14.0, -44);
 
-  const texPlank = planks({ seed: 18, base: '#9e7048', rx: 6, ry: 6 });
-  const texWood = wood({ seed: 27, base: '#754e30', rx: 2, ry: 2 });
-  const texCurtain = createPleatedCurtainTex();
-  const texPastel = createPastelPatchworkTex();
+  const texTile = createTileFloorTex();
 
-  const [glbTrain, glbRooster, glbPalm] = await Promise.all([
-    loadGlbModel('./assets/train_car.glb', {
-      targetLength: 14.5, rotY: MODEL_YAW.train_car,
-      fallback: () => {
-        const g = new THREE.Group();
-        addMesh(g, roundedBoxGeo(13.0, 3.0, 2.8, 0.2), toonMat('#991b1b'), 0, 1.8, 0);
-        addMesh(g, new THREE.BoxGeometry(13.1, 1.0, 2.85), toonMat('#fef3c7'), 0, 2.1, 0);
-        return g;
-      },
-    }),
-    loadGlbModel('./assets/rooster.glb', {
-      targetHeight: 0.86, rotY: MODEL_YAW.rooster,
-      fallback: () => {
-        const g = new THREE.Group();
-        addMesh(g, new THREE.SphereGeometry(0.24, 12, 10), toonMat('#dc2626'), 0, 0.30, 0);
-        return g;
-      },
-    }),
-    loadGlbModel('./assets/sugar_palm.glb', {
-      targetHeight: 7.5, rotY: MODEL_YAW.sugar_palm,
-      fallback: () => createOrganicTree(new THREE.Group(), 0, 0, { scale: 2.0 }),
-    }),
-  ]);
+  const officeStage   = buildOfficeStage(root, texTile);
+  const corridorStage = buildCorridorStage(root, texTile);
+  const serverStage   = buildServerRoomStage(root, texTile);
+  const uiStage       = buildUiStages(root);
 
-  // =========================================================================
-  // ZONE 1 (x = 0): EXTERIOR RAILWAY (Width 180 -> stops at x=90, ZERO overlap with Zone 2 at x=120!)
-  // =========================================================================
-  const z1 = new THREE.Group();
-  root.add(z1);
-
-  const extGroundMat = toonMat('#ffffff', texPastel, { roughness: 0.96 });
-  const extGround = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), extGroundMat);
-  extGround.rotation.x = -Math.PI / 2;
-  extGround.receiveShadow = true;
-  extGround.userData.hideInNd = true;
-  z1.add(extGround);
-
-  const matHill = toonMat('#6c76b0', null, { roughness: 0.98 });
-  for (const [hx, hz, hr] of [[-28, -56, 18], [-8, -60, 22], [14, -58, 19], [34, -56, 20]]) {
-    const h = new THREE.Mesh(new THREE.SphereGeometry(hr, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), matHill);
-    h.position.set(hx, -1.5, hz);
-    h.scale.set(1.6, 0.42, 0.7);
-    h.userData.hideInNd = true;
-    z1.add(h);
-  }
-
-  const trackGroup = new THREE.Group();
-  trackGroup.rotation.y = 0.08;
-  z1.add(trackGroup);
-  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.22, 2.0), toonMat('#8c8277'), 0, 0.11, 0);
-  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26, -0.62);
-  addMesh(trackGroup, new THREE.BoxGeometry(140, 0.10, 0.10), toonMat('#cbd5e1'), 0, 0.26,  0.62);
-  for (let i = -34; i <= 34; i++) {
-    addMesh(trackGroup, new THREE.BoxGeometry(0.24, 0.08, 1.75), toonMat('#5c3c24'), i * 1.15, 0.22, 0, 0, 0, 0, false);
-  }
-
-  const extScenery = new THREE.Group();
-  z1.add(extScenery);
-  for (const px of [-24, -14, 14, 24]) {
-    const p = glbPalm.clone(true);
-    p.position.set(px, 0, -18.0);
-    p.rotation.y = px * 0.4;
-    extScenery.add(p);
-  }
-
-  const trainGroup = new THREE.Group();
-  trainGroup.position.set(0, 0.30, 0);
-  trackGroup.add(trainGroup);
-  const car1 = glbTrain.clone(true); car1.position.set(0, 0, 0); trainGroup.add(car1);
-  const car2 = glbTrain.clone(true); car2.position.set(-14.8, 0, 0); trainGroup.add(car2);
-
-  const trainLight = new THREE.PointLight('#fff8e6', 14.0, 34);
-  trainLight.position.set(0, 4.5, 9.5);
-  z1.add(trainLight);
-
-  const finaleBanner = makeCanvasBoard((ctx, w, h) => {
-    ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(14, 14, w - 28, h - 28, 22); ctx.fill();
-    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 12; ctx.stroke();
-    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center';
-    ctx.font = '900 102px "Kanit", sans-serif'; ctx.fillText('ปี้ = ตั๋ว', w / 2, 134);
-    ctx.fillStyle = '#1e293b'; ctx.font = '800 36px "Kanit", sans-serif';
-    ctx.fillText('(ภาษาอีสาน ไม่ได้ทะลึ่งนะ!)', w / 2, 198);
-  }, 4.35, 1.84, 620, 260);
-  finaleBanner.position.set(0, 4.55, 1.5);
-  finaleBanner.visible = false;
-  z1.add(finaleBanner);
-
-  // =========================================================================
-  // ZONES 2–5
-  // =========================================================================
-  const z2 = new THREE.Group(); z2.position.set(120, 0, 0); root.add(z2);
-  const sideStage = buildSideElevationStage(z2, texCurtain, texWood, texPlank);
-
-  const z3 = new THREE.Group(); z3.position.set(240, 0, 0); root.add(z3);
-  const corrStage = buildCorridorStage(z3, texCurtain, texWood, texPlank);
-
-  const bedStage = buildTopDownBedStage(root, 340);
-  const chickenStage = buildGrilledChickenStage(root, 360);
-  const bathroomStage = buildBathroomStandingStage(root, glbRooster, 380);
-  const cardsStage = buildPopUpCardsStage(root, 500);
-
+  // Electric sparks burst when yanking plug (F 1392) + Server smoke after blackout!
   const vfx = new VfxSystem(scene);
-  vfx.addBurst('sparks', 1936, [520.73, 2.47, 0.1], { duration: 26, count: 22, scale: 0.75, color: '#facc15' });
+  vfx.addBurst('sparks', 1392, [240.0, 1.25, -2.1], { duration: 30, count: 32, scale: 1.1, color: '#fde047' });
+  vfx.addLoop('smokeStream', [240.0, 2.2, -2.5], { count: 24, spread: [3.2, 1.8, 1.0], color: '#64748b', activeRange: [1400, 2200] });
 
   return {
-    hemi, sun, fillLight, sky, clouds, vfx,
-    extGroundMat, trainGroup, extScenery, finaleBanner,
-    sideStage, corrStage, bedStage, chickenStage, bathroomStage, cardsStage,
+    hemi, sun, fillLight, sky, vfx,
+    officeStage, corridorStage, serverStage, uiStage,
   };
 }
 
 export function updateWorld(refs, W, f, camera) {
   if (!refs) return;
   refs.sky.mesh.position.copy(camera.position);
-  refs.clouds.update(f, W.zoneX || 0);
   refs.vfx.update(f);
 
+  // Zone 1: Office monitors & panic email swarm
   if (W.zoneX === 0) {
-    refs.trainGroup.position.y = 0.30 + Math.sin(f * 0.85) * 0.02;
-    refs.trainGroup.position.x = W.trainX ?? 0;
-    refs.finaleBanner.visible = Boolean(W.showFinaleBanner);
-    // Darken exterior grass naturally at night (Shot 04) vs bright pastel morning (Shot 21)!
-    refs.extGroundMat.color.set(W.isNightExt ? '#395238' : '#ffffff');
+    refs.officeStage.emailSwarm.visible = Boolean(W.showEmailSwarm);
+    if (W.showEmailSwarm) {
+      refs.officeStage.emailSwarm.rotation.z = Math.sin(f * 0.25) * 0.06;
+    }
+    const dead = Boolean(W.isBlackout);
+    refs.officeStage.offLight.intensity = dead ? 0.6 : 10.5;
+    for (const m of refs.officeStage.monitors) {
+      m.color.set(dead ? '#020617' : '#bae6fd');
+    }
   }
 
+  // Zone 2: Sweeping CCTV camera cone!
   if (W.zoneX === 120) {
-    const bright = Boolean(W.cabinBright);
-    refs.sideStage.sideLight.intensity = bright ? 12.5 : 8.0;
-    refs.sideStage.sideLight.color.set(bright ? '#ffffff' : '#ffcf87');
-    refs.sideStage.lampMat.color.set(bright ? '#ffffff' : '#fde68a');
-    refs.sideStage.bokehGroup.visible = !bright;
-    refs.sideStage.refuseStamp.visible = Boolean(W.showRefuseStamp);
-    refs.sideStage.refuseStamp2.visible = Boolean(W.showRefuseStamp2);
-    refs.sideStage.brokenHeart.visible = Boolean(W.showBrokenHeart);
-    refs.sideStage.overheadTicket.visible = Boolean(W.showOverheadTicket);
+    refs.corridorStage.cctvRig.rotation.y = Math.sin(f * 0.09) * 0.55;
   }
 
+  // Zone 3: Server Room Power State, Plug Pull, Countdown 5-4-3, Emergency Red & Boss Flashlight!
   if (W.zoneX === 240) {
-    const bright = Boolean(W.cabinBright);
-    refs.corrStage.corrLight1.color.set(bright ? '#ffffff' : '#ffcf87');
-    refs.corrStage.corrLight2.color.set(bright ? '#ffffff' : '#ffcf87');
-    refs.corrStage.corrLight1.intensity = bright ? 12.5 : 8.5;
-    refs.corrStage.corrLight2.intensity = bright ? 11.5 : 8.0;
-    for (const lm of refs.corrStage.ceilingMats) lm.color.set(bright ? '#ffffff' : '#fde68a');
+    const off = Boolean(W.isBlackout);
+    refs.serverStage.rackFaceMat.map = off ? refs.serverStage.texRackOff : refs.serverStage.texRackOn;
+    refs.serverStage.techLight.intensity = off ? 0.0 : 11.0;
+    refs.serverStage.emergLight.intensity = off ? (4.5 + Math.sin(f * 0.25) * 1.4) : 0.0;
+    refs.serverStage.phoneGlowLight.intensity = W.phoneGlow ? 7.5 : 0.0;
+
+    // Plug physically yanks outward from wall socket!
+    const pull = W.plugPull ?? 0;
+    refs.serverStage.mainPlug.position.z = 0.22 + pull * 1.35;
+    refs.serverStage.mainPlug.position.y = -pull * 0.25;
+
+    refs.serverStage.num5.visible = W.bigNum === 5;
+    refs.serverStage.num4.visible = W.bigNum === 4;
+    refs.serverStage.num3.visible = W.bigNum === 3;
+    refs.serverStage.crashBanner.visible = Boolean(W.showCrashBanner);
+
+    refs.serverStage.bossBeamCone.visible = Boolean(W.bossFlashlight);
+    refs.serverStage.bossBeamLight.intensity = W.bossFlashlight ? 14.0 : 0.0;
   }
 
-  if (W.zoneX === 340) {
-    const sh = W.bedShake ?? 0;
-    const dx = Math.sin(f * 1.9) * 0.04 * sh;
-    refs.bedStage.blanket.position.x = dx;
-    refs.bedStage.creaks.forEach((m, i) => {
-      m.visible = sh > 0.2 && ((f + i * 11) % 34) < 22;
-      m.scale.setScalar(0.92 + Math.sin(f * 0.8 + i) * 0.12);
-    });
-  }
-
+  // Zone 4: Email Send vs Undo Disappeared UI swap
   if (W.zoneX === 360) {
-    refs.chickenStage.wholeBoard.visible = !W.chickenEaten;
-    refs.chickenStage.bonesBoard.visible = Boolean(W.chickenEaten);
-  }
-
-  if (W.zoneX === 380) {
-    refs.bathroomStage.roosterRig.position.y = 0.22 + Math.abs(Math.sin(f * 0.35)) * 0.04;
-    refs.bathroomStage.roosterRig.rotation.y = Math.sin(f * 0.15) * 0.25;
-  }
-
-  if (W.zoneX === 520) {
-    const hp = W.heartPunchScale ?? 0;
-    refs.cardsStage.heartPunch.visible = hp > 0.01;
-    refs.cardsStage.heartPunch.scale.setScalar(Math.max(0.01, hp));
+    refs.uiStage.emailSendBoard.visible = !W.showUndoGone;
+    refs.uiStage.undoGoneBoard.visible = Boolean(W.showUndoGone);
   }
 }
