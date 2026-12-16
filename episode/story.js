@@ -1,12 +1,10 @@
-// Synced V11 Reference-Standard Short: "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)"
+// Synced V11.5 Reference-Standard Short: "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Zero-Bleed Fix!)
 // Exact Audio Duration: 68.23s (1:08.23) -> 2,047 frames @ 30 fps | 21 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
 import { Card } from '../engine/card.js';
 import { OUTFITS } from './cast.js';
 import { buildWorld, updateWorld } from './world.js';
-
-const DEG = Math.PI / 180;
 
 export const title = 'ขอ "ปี้" แฟนบนรถไฟ! 3 รอบไม่ให้ จนยายเตียงข้างๆ เปิดม่านด่า!! (กอล์ฟ vs ก้อย)';
 export const slug = 'golf-koi-train-pee-v11';
@@ -24,13 +22,13 @@ export const shots = [
   { id: 's06_round1_ask',     name: '06: รอบ 1 — ที่รัก ขอปี้หน่อย...',     start: 619,  end: 680,  light: 'dimWarm' },
   { id: 's07_round1_no',      name: '07: ก้อยสวน "บ่ให้!"',                start: 681,  end: 710,  light: 'dimWarm' },
   { id: 's08_round2_chicken', name: '08: รอบ 2 — ไก่ย่างบนใบตอง เกลี้ยง!',  start: 711,  end: 842,  light: 'flatCard' },
-  { id: 's09_round2_no',      name: '09: ก้อยขำปิดปาก "แซ่บหลาย แต่บ่ให้!"', start: 843,  end: 912,  light: 'dimWarm' },
+  { id: 's09_round2_no',      name: '09: ก้อยขำเปื้อนแก้ม "แซ่บหลาย แต่บ่ให้!"', start: 843, end: 912, light: 'dimWarm' },
   { id: 's10_round3_plead',   name: '10: รอบ 3 — กอล์ฟร้องไห้อ้อนสุดชีวิต!', start: 913,  end: 1076, light: 'dimWarm' },
   { id: 's11_round3_pay',     name: '11: ก้อยสวน "แป๊บเดียว กะต้องจ่าย!"',  start: 1077, end: 1122, light: 'dimWarm' },
   { id: 's12_golf_yell',      name: '12: กอล์ฟเถียง "จ่าย?! เราแฟนกันนะ!"', start: 1123, end: 1255, light: 'dimWarm' },
   { id: 's13_grandma_burst',  name: '13: ม่านเปิดพรึบ! ยายด่า "นอนบ่หลับ!"', start: 1256, end: 1418, light: 'dimWarm' },
   { id: 's14_ten_curtains',   name: '14: เปิดอีก 10 ม่าน ชะโงกฟังทั้งตู้!', start: 1419, end: 1525, light: 'dimWarm' },
-  { id: 's15_light_switch',   name: '15: ก้อยเปิดไฟสว่าง ใส่หมวก หยิบที่ตอก!', start: 1526, end: 1626, light: 'brightCool' },
+  { id: 's15_light_switch',   name: '15: ก้อยเปิดไฟสว่าง ชูคีมตอกตั๋ว!',    start: 1526, end: 1626, light: 'brightCool' },
   { id: 's16_koi_reveal',     name: '16: "ปี้ คือตั๋วรถไฟ! บ่มีเงินบ่ให้!"', start: 1627, end: 1726, light: 'brightCool' },
   { id: 's17_dictionary',     name: '17: พจนานุกรมคนคิดลึก "ปี้ = ตั๋ว"',   start: 1727, end: 1834, light: 'flatCard' },
   { id: 's18_fourth_wall',    name: '18: แล้วคุณคิดอะไรอยู่?!',             start: 1835, end: 1884, light: 'brightCool' },
@@ -107,104 +105,102 @@ export const audioCues = {
   ],
 };
 
-// ZERO-GLOW Reference Lighting (bloom = 0.03 max so characters NEVER glow or wash out!)
 const LIGHTS = {
   dimWarm: {
-    sky: '#ffdfa8', ground: '#4a311e', hemi: 0.76, sun: '#ffe0a6', sunI: 2.0, fillI: 0.82,
+    sky: '#ffdfa8', ground: '#4a311e', hemi: 0.78, sun: '#ffe0a6', sunI: 2.0, fillI: 0.84,
     top: '#1a1210', mid: '#2b1d18', hor: '#3d2920', fog: '#2b1d18', fogNear: 18, fogFar: 65,
-    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.24, bloom: 0.03, ao: 0.72, contrast: 1.04,
+    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.22, bloom: 0.02, ao: 0.65, contrast: 1.04,
     warmTint: '#ffebcc', coolTint: '#cfdbe8', shadowTint: '#241818', sunSize: 0.0,
   },
   brightCool: {
-    sky: '#f8fafc', ground: '#64748b', hemi: 0.96, sun: '#ffffff', sunI: 2.3, fillI: 0.95,
+    sky: '#f8fafc', ground: '#64748b', hemi: 0.98, sun: '#ffffff', sunI: 2.3, fillI: 0.96,
     top: '#334155', mid: '#475569', hor: '#94a3b8', fog: '#cbd5e1', fogNear: 24, fogFar: 85,
-    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.14, bloom: 0.02, ao: 0.70, contrast: 1.03,
+    sat: 1.14, gain: 1.06, lift: 0.002, vig: 0.14, bloom: 0.02, ao: 0.62, contrast: 1.03,
     warmTint: '#ffffff', coolTint: '#e2efff', shadowTint: '#283042', sunSize: 0.0,
   },
   flatCard: {
     sky: '#ffffff', ground: '#ffffff', hemi: 1.0, sun: '#ffffff', sunI: 1.2, fillI: 0.85,
     top: '#1e293b', mid: '#334155', hor: '#475569', fog: '#334155', fogNear: 40, fogFar: 140,
-    sat: 1.10, gain: 1.02, lift: 0.001, vig: 0.10, bloom: 0.01, ao: 0.50, contrast: 1.02,
+    sat: 1.10, gain: 1.02, lift: 0.001, vig: 0.10, bloom: 0.01, ao: 0.45, contrast: 1.02,
     warmTint: '#ffffff', coolTint: '#ffffff', shadowTint: '#1e293b', sunSize: 0.0,
   },
   nightExt: {
-    sky: '#3b5998', ground: '#1e293b', hemi: 0.65, sun: '#fde68a', sunI: 2.4, fillI: 0.80,
-    top: '#0b1433', mid: '#1b2c5e', hor: '#3b518a', fog: '#283b6e', fogNear: 30, fogFar: 160,
-    sat: 1.16, gain: 1.08, lift: 0.002, vig: 0.22, bloom: 0.04, ao: 0.72, contrast: 1.04,
+    sky: '#4e6db5', ground: '#1e293b', hemi: 0.72, sun: '#fde68a', sunI: 2.6, fillI: 0.88,
+    top: '#0b1840', mid: '#1b316b', hor: '#3b5796', fog: '#28407a', fogNear: 36, fogFar: 165,
+    sat: 1.16, gain: 1.08, lift: 0.002, vig: 0.20, bloom: 0.03, ao: 0.65, contrast: 1.04,
     warmTint: '#ffecb3', coolTint: '#a5c8f0', shadowTint: '#0f172a', sunSize: 0.0,
   },
   morningExt: {
-    sky: '#8cc2f5', ground: '#7eb555', hemi: 0.72, sun: '#fff2cc', sunI: 2.6, fillI: 0.85,
-    top: '#5280d6', mid: '#91bff2', hor: '#f7f4e8', fog: '#eef0e6', fogNear: 38, fogFar: 190,
-    sat: 1.18, gain: 1.06, lift: 0.002, vig: 0.12, bloom: 0.03, ao: 0.68, contrast: 1.03,
+    sky: '#8cc2f5', ground: '#7eb555', hemi: 0.78, sun: '#fff2cc', sunI: 2.7, fillI: 0.90,
+    top: '#4c7ad6', mid: '#8cbef2', hor: '#f7f4e8', fog: '#eef0e6', fogNear: 42, fogFar: 195,
+    sat: 1.18, gain: 1.06, lift: 0.002, vig: 0.12, bloom: 0.02, ao: 0.60, contrast: 1.03,
     warmTint: '#fff5d9', coolTint: '#dbeafe', shadowTint: '#25314d', sunSize: 0.9,
   },
 };
 
-// Carefully computed 9:16 camera distances so FULL bodies & cards fit 100% with ZERO clipping!
 const CAM_KEYS = [
-  // 01: Hook — Golf close-up crying & praying on knees in warm sleeper (Zone 2: x=120)
-  { f: 0,    pos: [120.0, 1.38, 2.55],   look: [120.0, 1.24, -0.2],   fov: 38 },
-  { f: 112,  pos: [120.0, 1.36, 2.25],   look: [120.0, 1.26, -0.2],   fov: 37 },
-  // 02: Rule #1 — Full-Body Side-Profile Golf pointing right in front of pleated teal curtains! (00:02)
-  { f: 113,  pos: [120.0, 1.08, 4.65],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
-  { f: 214,  pos: [120.0, 1.08, 4.35],   look: [120.0, 1.02, -0.2],   fov: 38 },
-  // 03: Burgundy 3-Polaroid + Checklist Card (Zone 5A: x=480, d=6.2 -> fits 100% inside 9:16!)
+  // 01: Hook — Crisp chest-up Golf begging with tears (00:00)
+  { f: 0,    pos: [120.0, 1.34, 2.25],   look: [120.0, 1.24, -0.2],   fov: 37 },
+  { f: 112,  pos: [120.0, 1.34, 2.02],   look: [120.0, 1.26, -0.2],   fov: 36 },
+  // 02: Rule #1 — Full-Body Side-Profile Golf pointing right
+  { f: 113,  pos: [120.0, 1.08, 4.55],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
+  { f: 214,  pos: [120.0, 1.08, 4.25],   look: [120.0, 1.02, -0.2],   fov: 38 },
+  // 03: Burgundy 3-Polaroid + Checklist (Zone 5A: x=480)
   { f: 215,  pos: [480.0, 1.90, 6.20],   look: [480.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 400,  pos: [480.0, 1.90, 5.85],   look: [480.0, 1.90, 0.0],    fov: 38 },
-  // 04: Night Exterior Real train_car.glb gliding on track (Zone 1: x=0, clean wide view!)
-  { f: 401,  pos: [1.5, 3.2, 13.5],      look: [0.0, 1.8, 0.0],       fov: 42, cut: true },
-  { f: 472,  pos: [0.4, 2.4, 7.2],       look: [0.0, 1.8, 0.0],       fov: 38 },
-  // 05: Top-Down Shaking Bed with Golf in Yellow Striped Pajamas & Heart Blanket! (Zone 4A: x=340, 00:08–00:11)
-  { f: 473,  pos: [340.0, 1.90, 5.80],   look: [340.0, 1.90, 0.0],    fov: 38, cut: true },
-  { f: 618,  pos: [340.0, 1.90, 5.45],   look: [340.0, 1.90, 0.0],    fov: 38 },
-  // 06–07: Round 1 — Full-Body Two-Shot Side-Profile Golf begging & Koi standing arms crossed! (00:14)
-  { f: 619,  pos: [120.0, 1.05, 5.20],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
-  { f: 680,  pos: [120.0, 1.05, 4.95],   look: [120.0, 1.02, -0.2],   fov: 38 },
-  { f: 681,  pos: [120.0, 1.05, 4.85],   look: [120.0, 1.05, -0.2],   fov: 37, cut: true },
-  { f: 710,  pos: [120.0, 1.05, 4.65],   look: [120.0, 1.05, -0.2],   fov: 37 },
-  // 08: Round 2 — Crisp Skewered Grilled Chicken on Banana Leaf -> Swaps to Bones! (Zone 4B: x=360, 00:17)
-  { f: 711,  pos: [360.0, 1.95, 5.80],   look: [360.0, 1.95, 0.0],    fov: 38, cut: true },
-  { f: 842,  pos: [360.0, 1.95, 5.45],   look: [360.0, 1.95, 0.0],    fov: 38 },
-  // 09: Round 2 — Close-up Koi giggling behind hand "แซ่บหลาย... แต่บ่ให้!" (00:20)
-  { f: 843,  pos: [120.0, 1.38, 2.55],   look: [120.0, 1.24, -0.2],   fov: 36, cut: true },
-  { f: 912,  pos: [120.0, 1.36, 2.30],   look: [120.0, 1.26, -0.2],   fov: 35 },
-  // 10: Round 3 — Over-the-Shoulder (Koi's back in foreground) looking at crying Golf begging! (00:22)
-  { f: 913,  pos: [120.1, 1.38, 2.75],   look: [119.85, 1.24, -0.35], fov: 37, cut: true },
-  { f: 1076, pos: [120.1, 1.36, 2.45],   look: [119.85, 1.26, -0.35], fov: 36 },
-  // 11: Round 3 — Over-the-Shoulder (Golf's back in foreground) looking at Koi "แป๊บเดียว กะต้องจ่าย!" (00:25)
-  { f: 1077, pos: [119.9, 1.38, 2.75],   look: [120.15, 1.24, -0.35], fov: 37, cut: true },
-  { f: 1122, pos: [119.9, 1.36, 2.48],   look: [120.15, 1.26, -0.35], fov: 36 },
+  // 04: Night Exterior Real train_car.glb with deep blue starry sky! (Zone 1: x=0)
+  { f: 401,  pos: [1.5, 3.2, 13.0],      look: [0.0, 1.9, 0.0],       fov: 42, cut: true },
+  { f: 472,  pos: [0.4, 2.5, 7.6],       look: [0.0, 1.9, 0.0],       fov: 38 },
+  // 05: Top-Down Shaking Bed — Bigger Golf on white pillow + heart blanket! (Zone 4A: x=340)
+  { f: 473,  pos: [340.0, 1.92, 5.45],   look: [340.0, 1.92, 0.0],    fov: 38, cut: true },
+  { f: 618,  pos: [340.0, 1.92, 5.15],   look: [340.0, 1.92, 0.0],    fov: 38 },
+  // 06–07: Round 1 — Full-Body Two-Shot Side-Profile Golf & Koi! (00:12)
+  { f: 619,  pos: [120.0, 1.05, 4.85],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
+  { f: 680,  pos: [120.0, 1.05, 4.65],   look: [120.0, 1.02, -0.2],   fov: 38 },
+  { f: 681,  pos: [120.0, 1.05, 4.55],   look: [120.0, 1.05, -0.2],   fov: 37, cut: true },
+  { f: 710,  pos: [120.0, 1.05, 4.35],   look: [120.0, 1.05, -0.2],   fov: 37 },
+  // 08: Round 2 — Grilled Chicken on Banana Leaf -> Bones! (Zone 4B: x=360)
+  { f: 711,  pos: [360.0, 1.95, 5.75],   look: [360.0, 1.95, 0.0],    fov: 38, cut: true },
+  { f: 842,  pos: [360.0, 1.95, 5.40],   look: [360.0, 1.95, 0.0],    fov: 38 },
+  // 09: Round 2 — Koi with sauce smudges & refusal hand "แต่บ่ให้!" (00:20)
+  { f: 843,  pos: [120.0, 1.38, 2.60],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
+  { f: 912,  pos: [120.0, 1.38, 2.35],   look: [120.0, 1.28, -0.2],   fov: 36 },
+  // 10: Round 3 — Over-the-Shoulder (Koi's raised shoulder right foreground, Golf crying!) (00:24)
+  { f: 913,  pos: [120.05, 1.36, 2.55],  look: [119.82, 1.26, -0.35], fov: 37, cut: true },
+  { f: 1076, pos: [120.05, 1.36, 2.28],  look: [119.82, 1.28, -0.35], fov: 36 },
+  // 11: Round 3 — Reverse Over-the-Shoulder (Golf's shoulder left foreground, Koi pointing!)
+  { f: 1077, pos: [119.95, 1.36, 2.55],  look: [120.18, 1.26, -0.35], fov: 37, cut: true },
+  { f: 1122, pos: [119.95, 1.36, 2.30],  look: [120.18, 1.28, -0.35], fov: 36 },
   // 12: Golf arguing full-body side-profile with Broken Heart above! (00:28)
-  { f: 1123, pos: [120.0, 1.08, 5.10],   look: [120.0, 1.08, -0.2],   fov: 38, cut: true },
-  { f: 1255, pos: [120.0, 1.08, 4.75],   look: [120.0, 1.08, -0.2],   fov: 37 },
-  // 13: Furious Grandma in pink hair curlers & red anger vein (Full upper/full body, NO cut legs! 00:31–00:34)
-  { f: 1256, pos: [120.0, 1.32, 2.85],   look: [120.0, 1.22, -0.2],   fov: 38, cut: true },
-  { f: 1418, pos: [120.0, 1.32, 2.48],   look: [120.0, 1.24, -0.2],   fov: 36 },
-  // 14: DEEP PERSPECTIVE CORRIDOR — 6 Passengers leaning 45° out of BOTH upper & lower curtains! (Zone 3: x=240, 00:37)
-  { f: 1419, pos: [240.0, 1.65, 2.20],   look: [240.0, 1.55, -10.5],  fov: 48, cut: true },
-  { f: 1525, pos: [240.0, 1.65, 1.40],   look: [240.0, 1.55, -10.5],  fov: 48 },
-  // 15: LIGHTS FLASH COOL WHITE! Koi's Back-View in Conductor Cap & Uniform in Corridor! (00:40)
-  { f: 1526, pos: [240.0, 1.44, 1.95],   look: [240.0, 1.32, -5.0],   fov: 40, cut: true },
-  { f: 1626, pos: [240.0, 1.44, 1.65],   look: [240.0, 1.32, -5.0],   fov: 39 },
-  // 16: Full-Body Side-Profile Conductor Koi pointing at Golf + Floating Overhead Ticket + "ที่นอน 15 / 17"! (00:42)
-  { f: 1627, pos: [120.0, 1.18, 5.45],   look: [120.0, 1.20, -0.2],   fov: 39, cut: true },
-  { f: 1726, pos: [120.0, 1.18, 5.15],   look: [120.0, 1.20, -0.2],   fov: 38 },
-  // 17: Crisp Isan Dictionary Page ("พจนานุกรมคนคิดลึก • ปี้ = ตั๋วรถไฟ") (Zone 5B: x=500, 00:45)
+  { f: 1123, pos: [120.0, 1.08, 4.75],   look: [120.0, 1.08, -0.2],   fov: 38, cut: true },
+  { f: 1255, pos: [120.0, 1.08, 4.45],   look: [120.0, 1.08, -0.2],   fov: 37 },
+  // 13: Furious Grandma in pink hair curlers & red anger vein (00:32)
+  { f: 1256, pos: [120.0, 1.32, 2.65],   look: [120.0, 1.24, -0.2],   fov: 37, cut: true },
+  { f: 1418, pos: [120.0, 1.32, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36 },
+  // 14: Clean Deep Corridor — 6 Passengers leaning cleanly from bunks! (Zone 3: x=240, 00:36)
+  { f: 1419, pos: [240.0, 1.65, 2.35],   look: [240.0, 1.55, -10.5],  fov: 48, cut: true },
+  { f: 1525, pos: [240.0, 1.65, 1.55],   look: [240.0, 1.55, -10.5],  fov: 48 },
+  // 15: LIGHTS FLASH WHITE! Koi Back-View raising big metallic Ticket Puncher! (00:40)
+  { f: 1526, pos: [240.0, 1.44, 2.15],   look: [240.0, 1.32, -5.0],   fov: 40, cut: true },
+  { f: 1626, pos: [240.0, 1.44, 1.85],   look: [240.0, 1.32, -5.0],   fov: 39 },
+  // 16: Full-Body Side-Profile Conductor Koi pointing at Golf + Overhead Ticket! (00:44)
+  { f: 1627, pos: [120.0, 1.18, 5.25],   look: [120.0, 1.20, -0.2],   fov: 39, cut: true },
+  { f: 1726, pos: [120.0, 1.18, 4.95],   look: [120.0, 1.20, -0.2],   fov: 38 },
+  // 17: Crisp Isan Dictionary Page (Zone 5B: x=500)
   { f: 1727, pos: [500.0, 1.90, 6.20],   look: [500.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 1834, pos: [500.0, 1.90, 5.85],   look: [500.0, 1.90, 0.0],    fov: 38 },
-  // 18: Golf smug fourth-wall look directly at viewer ("แล้วคุณคิดอะไรอยู่?")
-  { f: 1835, pos: [120.0, 1.38, 2.45],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
-  { f: 1884, pos: [120.0, 1.38, 2.18],   look: [120.0, 1.26, -0.2],   fov: 35 },
-  // 19: Sunburst Giant Train Ticket + Heart Punch Hole (Zone 5C: x=520, d=6.4 -> 100% inside frame! 00:48–00:51)
+  // 18: Golf smug fourth-wall look at camera
+  { f: 1835, pos: [120.0, 1.36, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
+  { f: 1884, pos: [120.0, 1.36, 2.10],   look: [120.0, 1.26, -0.2],   fov: 35 },
+  // 19: Sunburst Giant Train Ticket + Heart Punch Hole (Zone 5C: x=520, 00:48)
   { f: 1885, pos: [520.0, 1.90, 6.45],   look: [520.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 1972, pos: [520.0, 1.90, 6.05],   look: [520.0, 1.90, 0.0],    fov: 38 },
-  // 20: Standing Ticket Finale by "ห้องน้ำ / ไม่ว่าง" + Rooster.glb in basket + 3 Sacks! (Zone 4C: x=380, 00:54)
-  { f: 1973, pos: [380.0, 1.28, 5.45],   look: [380.0, 1.24, -0.2],   fov: 39, cut: true },
-  { f: 2018, pos: [380.0, 1.28, 5.15],   look: [380.0, 1.24, -0.2],   fov: 38 },
-  // 21: Morning Finale — Real train_car.glb speeding across pastel patchwork rice fields + "ปี้ = ตั๋ว"! (Zone 1: x=0, 00:57)
-  { f: 2019, pos: [0.0, 5.2, 16.5],      look: [0.0, 2.6, 0.0],       fov: 42, cut: true },
-  { f: 2046, pos: [0.8, 5.0, 15.6],      look: [0.0, 2.6, 0.0],       fov: 42 },
+  // 20: Standing Ticket Finale by "ห้องน้ำ/ไม่ว่าง" + Larger Rooster + 3 Sacks! (Zone 4C: x=380, 00:52)
+  { f: 1973, pos: [380.0, 1.26, 4.85],   look: [380.0, 1.24, -0.2],   fov: 39, cut: true },
+  { f: 2018, pos: [380.0, 1.26, 4.55],   look: [380.0, 1.24, -0.2],   fov: 38 },
+  // 21: Morning Finale — Bright Train on Pastel Fields + Blue Sky + "ปี้ = ตั๋ว"! (Zone 1: x=0, 00:56)
+  { f: 2019, pos: [0.0, 4.8, 15.5],      look: [0.0, 2.6, 0.0],       fov: 42, cut: true },
+  { f: 2046, pos: [0.8, 4.6, 14.6],      look: [0.0, 2.6, 0.0],       fov: 42 },
 ];
 
 const KICKS = [
@@ -228,10 +224,10 @@ export async function setup({ scene }) {
   worldRefs = await buildWorld(scene);
   scene.fog = new THREE.Fog('#2b1d18', 18, 65);
 
-  golf    = new Card({ outfit: OUTFITS.golf, height: 1.72, maxYaw: 0.42 });
-  koi     = new Card({ outfit: OUTFITS.koiCasual, height: 1.66, maxYaw: 0.42 });
-  koiCond = new Card({ outfit: OUTFITS.koiConductor, height: 1.68, maxYaw: 0.42 });
-  grandma = new Card({ outfit: OUTFITS.grandma, height: 1.62, maxYaw: 0.42 });
+  golf    = new Card({ outfit: OUTFITS.golf, height: 1.74, maxYaw: 0.42 });
+  koi     = new Card({ outfit: OUTFITS.koiCasual, height: 1.68, maxYaw: 0.42 });
+  koiCond = new Card({ outfit: OUTFITS.koiConductor, height: 1.70, maxYaw: 0.42 });
+  grandma = new Card({ outfit: OUTFITS.grandma, height: 1.64, maxYaw: 0.42 });
 
   const paxOutfits = [OUTFITS.paxA, OUTFITS.paxB, OUTFITS.paxC, OUTFITS.paxB, OUTFITS.paxA, OUTFITS.paxC];
   paxCards = paxOutfits.map((of) => new Card({ outfit: of, height: 1.56, maxYaw: 0.42 }));
@@ -240,6 +236,12 @@ export async function setup({ scene }) {
 }
 
 export function update(frame, { scene, camera, lipOpen, hasVoice }) {
+  // Ensure camera far plane NEVER clips the sky dome!
+  if (camera.far < 400) {
+    camera.far = 400;
+    camera.updateProjectionMatrix();
+  }
+
   const S = shotAt(frame);
   const L = LIGHTS[S.light] || LIGHTS.dimWarm;
 
@@ -289,6 +291,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     showFinaleBanner: S.id === 's21_train_finale',
     cabinBright: frame >= 1530,
     showRefuseStamp: S.id === 's07_round1_no',
+    showRefuseStamp2: S.id === 's09_round2_no' && frame >= 880,
     showBrokenHeart: S.id === 's12_golf_yell',
     showOverheadTicket: S.id === 's16_koi_reveal',
     bedShake: S.id === 's05_bed_shake' && frame >= 500 ? 1.0 : 0.0,
@@ -305,7 +308,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   const golfSpeaking = !koiSpeaking && !grandmaSpeaking;
 
   let focusTarget = [zoneX, 1.3, -0.2];
-  let cinf = 0.8;
+  let cinf = 0.6;
   let badges = null;
 
   if (S.id === 's01_hook_beg') {
@@ -324,91 +327,88 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
       phase: frame * 0.30, ...idle(frame, 1),
     });
     focusTarget = [120.0, 1.02, -0.2];
-    badges = [{ text: 'กฎข้อ 1 • อย่าขอเสียงดัง!', x: 0.5, y: 0.12, color: '#FFE047' }];
+    badges = [{ text: 'กฎข้อ 1 • อย่าขอเสียงดัง!', x: 0.5, y: 0.11, color: '#FFE047' }];
   } else if (S.id === 's03_checklist_3yr') {
     focusTarget = [480.0, 1.9, 0];
     cinf = 0.0;
   } else if (S.id === 's04_train_exterior') {
-    focusTarget = [0, 1.8, 0];
-    cinf = 0.6;
+    focusTarget = [0, 1.9, 0];
+    cinf = 0.4;
   } else if (S.id === 's05_bed_shake') {
     golf.group.visible = true;
     golf.update(camera, {
-      pos: [340.0, 1.15, 0.0], fixedRot: [0, 0, 0], view: 'topDownBed',
+      pos: [340.0, 1.18, 0.0], fixedRot: [0, 0, 0], view: 'topDownBed',
       expr: frame >= 500 ? 'smug' : 'sleep', blink: blinkAt(frame, 1),
       mouthOpen: golfSpeaking ? mouth : 0, phase: frame * 0.42,
     });
-    focusTarget = [340.0, 1.9, 0];
+    focusTarget = [340.0, 1.92, 0];
     cinf = 0.0;
   } else if (S.id === 's06_round1_ask' || S.id === 's07_round1_no') {
-    // Full-Body Side-Profile Two-Shot! (00:14)
     golf.group.visible = true;
     koi.group.visible = true;
     golf.update(camera, {
-      pos: [119.45, 0, -0.2], view: 'side', expr: S.id === 's07_round1_no' ? 'shock' : 'plead',
+      pos: [119.50, 0, -0.2], view: 'side', expr: S.id === 's07_round1_no' ? 'shock' : 'plead',
       pose: 'beg', facing: 1, blink: blinkAt(frame, 1), mouthOpen: golfSpeaking ? mouth : 0,
       phase: frame * 0.32, ...idle(frame, 1),
     });
     koi.update(camera, {
-      pos: [120.52, 0, -0.2], view: 'side', expr: 'deadpan', pose: 'idle', facing: -1,
+      pos: [120.44, 0, -0.2], view: 'side', expr: 'deadpan', pose: 'idle', facing: -1,
       blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0,
       phase: frame * 0.28, ...idle(frame, 2),
     });
     focusTarget = [120.0, 1.04, -0.2];
-    badges = [{ text: 'ขอรอบที่ 1', x: 0.26, y: 0.12, color: '#FFE047' }];
+    badges = [{ text: 'ขอรอบที่ 1', x: 0.26, y: 0.11, color: '#FFE047' }];
   } else if (S.id === 's08_round2_chicken') {
     focusTarget = [360.0, 1.95, 0];
     cinf = 0.0;
-    badges = [{ text: 'ขอรอบที่ 2 • ไก่ย่าง', x: 0.34, y: 0.12, color: '#FFE047' }];
+    badges = [{ text: 'ขอรอบที่ 2 • ไก่ย่าง', x: 0.34, y: 0.11, color: '#FFE047' }];
   } else if (S.id === 's09_round2_no') {
+    // Koi with grilled-chicken sauce smudges on cheeks + refusal hand! (00:20)
     koi.group.visible = true;
-    const isRefuse = frame >= 882;
+    const isRefuse = frame >= 880;
     koi.update(camera, {
       pos: [120.0, 0, -0.2], view: 'front', expr: isRefuse ? 'deadpan' : 'giggle',
-      pose: isRefuse ? 'idle' : 'giggle', facing: 1, blink: blinkAt(frame, 2),
-      mouthOpen: koiSpeaking ? mouth : 0.15, phase: frame * 0.32, ...idle(frame, 2),
+      pose: isRefuse ? 'stopWave' : 'giggle', facing: 1, sauce: true,
+      blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.15, phase: frame * 0.32, ...idle(frame, 2),
     });
-    focusTarget = [120.0, 1.24, -0.2];
+    focusTarget = [120.0, 1.26, -0.2];
   } else if (S.id === 's10_round3_plead') {
-    // Over-the-Shoulder: Koi's back right foreground, Golf crying begging center-left! (00:22)
+    // Proper Over-the-Shoulder framing (Koi's shoulder clearly visible on right foreground!)
     golf.group.visible = true;
     koi.group.visible = true;
     golf.update(camera, {
-      pos: [119.72, 0, -0.35], view: 'front', expr: 'plead', pose: 'beg', facing: 1, tears: true,
+      pos: [119.78, 0, -0.35], view: 'front', expr: 'plead', pose: 'beg', facing: 1, tears: true,
       blink: 0, mouthOpen: golfSpeaking ? mouth : 0.35, phase: frame * 0.36, ...idle(frame, 1),
     });
     koi.update(camera, {
-      pos: [120.48, -0.06, 0.72], view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
+      pos: [120.42, 0.16, 0.72], sx: 1.18, sy: 1.18, view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
     });
-    focusTarget = [119.72, 1.26, -0.35];
-    badges = [{ text: 'ขอรอบที่ 3 • น้ำตา', x: 0.32, y: 0.12, color: '#FFE047' }];
+    focusTarget = [119.78, 1.26, -0.35];
+    badges = [{ text: 'ขอรอบที่ 3 • น้ำตา', x: 0.32, y: 0.11, color: '#FFE047' }];
   } else if (S.id === 's11_round3_pay') {
-    // Reverse Over-the-Shoulder: Golf's back left foreground, Koi deadpan pointing! (00:25)
     golf.group.visible = true;
     koi.group.visible = true;
     golf.update(camera, {
-      pos: [119.50, -0.06, 0.72], view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
+      pos: [119.56, 0.16, 0.72], sx: 1.18, sy: 1.18, view: 'back', expr: 'normal', pose: 'idle', facing: 1, phase: frame * 0.2,
     });
     koi.update(camera, {
-      pos: [120.22, 0, -0.35], view: 'front', expr: 'focused', pose: 'point', facing: 1,
+      pos: [120.20, 0, -0.35], view: 'front', expr: 'focused', pose: 'point', facing: 1,
       blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.35, phase: frame * 0.32, ...idle(frame, 2),
     });
-    focusTarget = [120.22, 1.26, -0.35];
+    focusTarget = [120.20, 1.26, -0.35];
   } else if (S.id === 's12_golf_yell') {
-    // Full-Body Side-Profile Argument with Broken Heart above! (00:28)
     golf.group.visible = true;
     koi.group.visible = true;
     golf.update(camera, {
-      pos: [119.48, 0, -0.2], view: 'side', expr: 'shock', pose: 'beg', facing: 1,
+      pos: [119.50, 0, -0.2], view: 'side', expr: 'shock', pose: 'beg', facing: 1,
       blink: 0, mouthOpen: golfSpeaking ? mouth : 0.7, phase: frame * 0.44, ...talkBounce(frame, 0.7, 'shock', 1),
     });
     koi.update(camera, {
-      pos: [120.50, 0, -0.2], view: 'side', expr: 'smug', pose: 'idle', facing: -1,
+      pos: [120.45, 0, -0.2], view: 'side', expr: 'smug', pose: 'idle', facing: -1,
       blink: blinkAt(frame, 2), mouthOpen: 0, phase: frame * 0.28, ...idle(frame, 2),
     });
     focusTarget = [120.0, 1.08, -0.2];
   } else if (S.id === 's13_grandma_burst') {
-    // Furious Grandma in pink hair curlers & red anger vein (Full standing rig, ZERO clipped legs! 00:31–00:34)
     grandma.group.visible = true;
     grandma.update(camera, {
       pos: [120.0, 0, -0.2], view: 'front', expr: 'angry', pose: grandmaSpeaking ? 'scold' : 'idle', facing: 1,
@@ -417,14 +417,14 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [120.0, 1.24, -0.2];
   } else if (S.id === 's14_ten_curtains') {
-    // 6 Passengers leaning diagonally 45° out of BOTH upper & lower bunks in Deep Corridor! (00:37)
+    // 6 Cleanly spaced passengers leaning out of upper & lower bunks (ZERO overlaps, ZERO poles!)
     const leanCoords = [
-      [238.95, 2.05, -2.2,  1],
-      [241.05, 2.05, -2.6, -1],
-      [238.95, 0.72, -3.2,  1],
-      [241.05, 0.72, -3.6, -1],
-      [238.95, 2.05, -5.8,  1],
-      [241.05, 0.72, -6.2, -1],
+      [238.94, 2.02, -1.7,  1],
+      [241.06, 2.02, -2.6, -1],
+      [238.94, 0.78, -3.6,  1],
+      [241.06, 0.78, -4.5, -1],
+      [238.94, 2.02, -6.4,  1],
+      [241.06, 0.78, -7.2, -1],
     ];
     paxCards.forEach((p, idx) => {
       const [px, py, pz, pf] = leanCoords[idx];
@@ -436,28 +436,28 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [240.0, 1.55, -5.0];
   } else if (S.id === 's15_light_switch') {
-    // Lights FLASH COOL WHITE! Koi's Back-View in Conductor Cap + Passengers leaning behind! (00:40)
-    const activeKoi = frame >= 1562 ? koiCond : koi;
+    // Cool white corridor! Koi Back-View raising BIG Silver Ticket Puncher (00:40)!
+    const activeKoi = frame >= 1560 ? koiCond : koi;
     activeKoi.group.visible = true;
     activeKoi.update(camera, {
-      pos: [240.0, 0.08, -0.35], view: 'back', expr: 'normal', pose: 'hip', facing: 1, phase: frame * 0.26,
+      pos: [240.0, 0.08, -0.28], view: 'back', expr: 'normal',
+      pose: frame >= 1582 ? 'backPunch' : 'hip', facing: 1, phase: frame * 0.26,
     });
-    const bgPeers = [[238.95, 1.15, -3.2, 1], [241.05, 1.95, -3.6, -1], [241.05, 1.05, -5.2, -1]];
+    const bgPeers = [[238.96, 1.15, -3.4, 1], [241.04, 1.98, -3.8, -1], [241.04, 1.05, -5.8, -1]];
     bgPeers.forEach(([px, py, pz, pf], i) => {
       paxCards[i].group.visible = true;
       paxCards[i].update(camera, { pos: [px, py, pz], view: 'leanPeek', expr: 'shock', facing: pf, phase: frame * 0.25 + i });
     });
-    focusTarget = [240.0, 1.32, -0.35];
+    focusTarget = [240.0, 1.32, -0.28];
   } else if (S.id === 's16_koi_reveal') {
-    // Full-Body Side-Profile Conductor Koi pointing firmly at shocked Golf + Overhead Ticket! (00:42)
     golf.group.visible = true;
     koiCond.group.visible = true;
     golf.update(camera, {
-      pos: [119.48, 0, -0.2], view: 'side', expr: 'shock', pose: 'idle', facing: 1,
+      pos: [119.50, 0, -0.2], view: 'side', expr: 'shock', pose: 'idle', facing: 1,
       blink: 0, mouthOpen: 0.4, phase: frame * 0.30, ...idle(frame, 1),
     });
     koiCond.update(camera, {
-      pos: [120.52, 0, -0.2], view: 'side', expr: 'focused', pose: 'point', facing: -1,
+      pos: [120.48, 0, -0.2], view: 'side', expr: 'focused', pose: 'point', facing: -1,
       blink: blinkAt(frame, 2), mouthOpen: koiSpeaking ? mouth : 0.4, phase: frame * 0.32, ...idle(frame, 2),
     });
     focusTarget = [120.0, 1.20, -0.2];
@@ -475,23 +475,22 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     focusTarget = [520.0, 1.9, 0];
     cinf = 0.0;
   } else if (S.id === 's20_stand_rooster') {
-    // Full-Body Slouching Crying Golf squeezed next to standing passenger + Rooster in Basket + 3 Sacks! (00:54)
+    // Full-Body Slouching Crying Golf leaning weakly on cap passenger + Rooster + 3 Sacks! (00:52)
     golf.group.visible = true;
     golf.update(camera, {
-      pos: [379.74, 0, -0.25], view: 'side', expr: 'cry', pose: 'slouch', facing: 1, tears: true,
+      pos: [379.76, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'cry', pose: 'slouch', facing: 1, tears: true,
       blink: 0, mouthOpen: golfSpeaking ? mouth : 0.25, phase: frame * 0.34,
     });
     paxCards[0].group.visible = true;
     paxCards[0].update(camera, {
-      pos: [380.24, 0, -0.25], view: 'side', expr: 'sad', pose: 'wipe', facing: 1,
+      pos: [380.22, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'sad', pose: 'wipe', facing: 1,
       blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.25,
     });
-    focusTarget = [380.0, 1.24, -0.2];
-    cinf = 0.4;
-    badges = [{ text: 'ชั่วโมงที่ 11', x: 0.68, y: 0.23, color: '#FFE047' }];
+    focusTarget = [380.0, 1.24, -0.15];
+    cinf = 0.2;
   } else if (S.id === 's21_train_finale') {
     focusTarget = [0, 2.6, 0];
-    cinf = 0.3;
+    cinf = 0.2;
   }
 
   const flashes = [473, 1256, 1419, 1526, 1727, 1885, 1973];
@@ -503,8 +502,9 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   return {
     focusTarget,
     cinf,
-    inkStrength: 0.65,
-    inkRadius: 1.15,
+    // ZERO screen-space 3D ink pass -> 100% eliminates see-through heads & palm-bleed through banners!
+    inkStrength: 0.0,
+    inkRadius: 0.0,
     saturation: L.sat,
     gain: L.gain,
     lift: L.lift,
