@@ -1,46 +1,85 @@
-// Minimal White-Head Reference-Style Cast for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน"
+// Cast Outfits for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" — V10.5 Minimal White-Head Style
 
 export const OUTFITS = {
-  farmer: {
+  golf: {
     skin: '#ffffff',
     skinShadow: '#d8e0eb',
-    shirt: '#214069',         // เสื้อหม้อห้อมสีกรมท่า
-    shirtShade: '#152b47',
-    pattern: 'plaid',
-    sashColor: '#dc2626',     // ผ้าขาวม้าแดงคาดเอว
-    collar: '#214069',
+    shirt: '#2563eb',         // ฮู้ดดี้สีน้ำเงินสดใสของกอล์ฟ
+    shirtShade: '#1d4ed8',
+    pattern: 'hoodie',
     hair: '#1c1817',
-    accessory: 'ngob',        // หมวกงอบสานชาวนาไทย
-    accentColor: '#eab308',
+    hairStyle: 'tuft',
+    accessory: 'none',
     scaleX: 1.0,
-    scaleY: 0.98,
+    scaleY: 1.0,
   },
-  officer: {
+  koiCasual: {
     skin: '#ffffff',
     skinShadow: '#d8e0eb',
-    shirt: '#334155',         // ชุดปฏิบัติการฝนหลวง
-    shirtShade: '#1e293b',
-    pattern: 'vest',
+    shirt: '#ec4899',         // เสื้อชุดนอน/ลำลองสีชมพูของก้อย
+    shirtShade: '#be185d',
+    pattern: 'none',
+    hair: '#1c1817',
+    hairStyle: 'femaleLong',
+    accessory: 'none',
+    scaleX: 0.96,
+    scaleY: 0.96,
+  },
+  koiConductor: {
+    skin: '#ffffff',
+    skinShadow: '#d8e0eb',
+    shirt: '#f8fafc',         // เครื่องแบบเจ้าหน้าที่ตรวจตั๋วรถไฟ + เนกไทแดง + หมวกตราครุฑ/รถไฟ
+    shirtShade: '#cbd5e1',
+    pattern: 'conductor',
     vestColor: '#1e3a5f',
     collar: '#ffffff',
     hair: '#1c1817',
-    accessory: 'officerCap',  // หมวกเจ้าหน้าที่พร้อมตรา
+    hairStyle: 'femaleLong',
+    accessory: 'conductorCap',
     accentColor: '#facc15',
-    scaleX: 1.02,
-    scaleY: 1.02,
+    scaleX: 0.98,
+    scaleY: 0.98,
   },
-  pilot: {
+  grandma: {
     skin: '#ffffff',
     skinShadow: '#d8e0eb',
-    shirt: '#f8fafc',         // เชิ้ตนักบิน + เสื้อกั๊กกรมท่า
-    shirtShade: '#cbd5e1',
-    pattern: 'vest',
-    vestColor: '#1e3a8a',
-    collar: '#ffffff',
-    hair: '#1c1817',
-    accessory: 'aviator',     // หมวกนักบินหนัง + แว่นกอกเกิลบนหน้าผาก
-    accentColor: '#facc15',
-    scaleX: 1.02,
-    scaleY: 1.02,
+    shirt: '#16a34a',         // เสื้อคอกระเช้าลายดอกของคุณยาย
+    shirtShade: '#15803d',
+    pattern: 'floral',
+    hair: '#94a3b8',
+    hairStyle: 'grannyBun',
+    accessory: 'curlers',     // โรลม้วนผม + แว่นคุณยาย!
+    scaleX: 0.96,
+    scaleY: 0.92,
+  },
+  paxA: {
+    skin: '#ffffff',
+    skinShadow: '#d8e0eb',
+    shirt: '#f97316',
+    shirtShade: '#c2410c',
+    hairStyle: 'tuft',
+    accessory: 'none',
+    scaleX: 0.96,
+    scaleY: 0.96,
+  },
+  paxB: {
+    skin: '#ffffff',
+    skinShadow: '#d8e0eb',
+    shirt: '#8b5cf6',
+    shirtShade: '#6d28d9',
+    hairStyle: 'femaleBun',
+    accessory: 'none',
+    scaleX: 0.95,
+    scaleY: 0.95,
+  },
+  paxC: {
+    skin: '#ffffff',
+    skinShadow: '#d8e0eb',
+    shirt: '#0ea5e9',
+    shirtShade: '#0369a1',
+    hairStyle: 'tuft',
+    accessory: 'none',
+    scaleX: 0.98,
+    scaleY: 0.98,
   },
 };
