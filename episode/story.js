@@ -1,4 +1,4 @@
-// Synced V11.5 Reference-Standard Short: "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Zero-Bleed Fix!)
+// Synced V11.6 Reference-Standard Short: "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)" (Final Export Ready)
 // Exact Audio Duration: 68.23s (1:08.23) -> 2,047 frames @ 30 fps | 21 Fast-Paced Shots
 import * as THREE from 'three';
 import { M, lerp, ramp, camFromKeys, applyCam, idle, talkBounce, blinkAt } from '../engine/motion.js';
@@ -125,9 +125,9 @@ const LIGHTS = {
     warmTint: '#ffffff', coolTint: '#ffffff', shadowTint: '#1e293b', sunSize: 0.0,
   },
   nightExt: {
-    sky: '#4e6db5', ground: '#1e293b', hemi: 0.72, sun: '#fde68a', sunI: 2.6, fillI: 0.88,
+    sky: '#4e6db5', ground: '#1e293b', hemi: 0.62, sun: '#fde68a', sunI: 2.2, fillI: 0.78,
     top: '#0b1840', mid: '#1b316b', hor: '#3b5796', fog: '#28407a', fogNear: 36, fogFar: 165,
-    sat: 1.16, gain: 1.08, lift: 0.002, vig: 0.20, bloom: 0.03, ao: 0.65, contrast: 1.04,
+    sat: 1.16, gain: 1.06, lift: 0.002, vig: 0.22, bloom: 0.03, ao: 0.65, contrast: 1.04,
     warmTint: '#ffecb3', coolTint: '#a5c8f0', shadowTint: '#0f172a', sunSize: 0.0,
   },
   morningExt: {
@@ -139,68 +139,67 @@ const LIGHTS = {
 };
 
 const CAM_KEYS = [
-  // 01: Hook — Crisp chest-up Golf begging with tears (00:00)
+  // 01: Hook — Golf crying & praying
   { f: 0,    pos: [120.0, 1.34, 2.25],   look: [120.0, 1.24, -0.2],   fov: 37 },
   { f: 112,  pos: [120.0, 1.34, 2.02],   look: [120.0, 1.26, -0.2],   fov: 36 },
   // 02: Rule #1 — Full-Body Side-Profile Golf pointing right
   { f: 113,  pos: [120.0, 1.08, 4.55],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
   { f: 214,  pos: [120.0, 1.08, 4.25],   look: [120.0, 1.02, -0.2],   fov: 38 },
-  // 03: Burgundy 3-Polaroid + Checklist (Zone 5A: x=480)
+  // 03: Burgundy 3-Polaroid + Checklist
   { f: 215,  pos: [480.0, 1.90, 6.20],   look: [480.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 400,  pos: [480.0, 1.90, 5.85],   look: [480.0, 1.90, 0.0],    fov: 38 },
-  // 04: Night Exterior Real train_car.glb with deep blue starry sky! (Zone 1: x=0)
-  { f: 401,  pos: [1.5, 3.2, 13.0],      look: [0.0, 1.9, 0.0],       fov: 42, cut: true },
-  { f: 472,  pos: [0.4, 2.5, 7.6],       look: [0.0, 1.9, 0.0],       fov: 38 },
-  // 05: Top-Down Shaking Bed — Bigger Golf on white pillow + heart blanket! (Zone 4A: x=340)
+  // 04: Night Exterior Real train_car.glb closer & moodier!
+  { f: 401,  pos: [1.4, 2.9, 11.2],      look: [0.0, 1.8, 0.0],       fov: 42, cut: true },
+  { f: 472,  pos: [0.4, 2.3, 7.2],       look: [0.0, 1.8, 0.0],       fov: 38 },
+  // 05: Top-Down Shaking Bed
   { f: 473,  pos: [340.0, 1.92, 5.45],   look: [340.0, 1.92, 0.0],    fov: 38, cut: true },
   { f: 618,  pos: [340.0, 1.92, 5.15],   look: [340.0, 1.92, 0.0],    fov: 38 },
-  // 06–07: Round 1 — Full-Body Two-Shot Side-Profile Golf & Koi! (00:12)
+  // 06–07: Round 1 Two-Shot
   { f: 619,  pos: [120.0, 1.05, 4.85],   look: [120.0, 1.02, -0.2],   fov: 38, cut: true },
   { f: 680,  pos: [120.0, 1.05, 4.65],   look: [120.0, 1.02, -0.2],   fov: 38 },
   { f: 681,  pos: [120.0, 1.05, 4.55],   look: [120.0, 1.05, -0.2],   fov: 37, cut: true },
   { f: 710,  pos: [120.0, 1.05, 4.35],   look: [120.0, 1.05, -0.2],   fov: 37 },
-  // 08: Round 2 — Grilled Chicken on Banana Leaf -> Bones! (Zone 4B: x=360)
+  // 08: Grilled Chicken -> Bones
   { f: 711,  pos: [360.0, 1.95, 5.75],   look: [360.0, 1.95, 0.0],    fov: 38, cut: true },
   { f: 842,  pos: [360.0, 1.95, 5.40],   look: [360.0, 1.95, 0.0],    fov: 38 },
-  // 09: Round 2 — Koi with sauce smudges & refusal hand "แต่บ่ให้!" (00:20)
+  // 09: Koi with sauce smudges & refusal hand
   { f: 843,  pos: [120.0, 1.38, 2.60],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
   { f: 912,  pos: [120.0, 1.38, 2.35],   look: [120.0, 1.28, -0.2],   fov: 36 },
-  // 10: Round 3 — Over-the-Shoulder (Koi's raised shoulder right foreground, Golf crying!) (00:24)
+  // 10–11: Over-the-Shoulder Round 3
   { f: 913,  pos: [120.05, 1.36, 2.55],  look: [119.82, 1.26, -0.35], fov: 37, cut: true },
   { f: 1076, pos: [120.05, 1.36, 2.28],  look: [119.82, 1.28, -0.35], fov: 36 },
-  // 11: Round 3 — Reverse Over-the-Shoulder (Golf's shoulder left foreground, Koi pointing!)
   { f: 1077, pos: [119.95, 1.36, 2.55],  look: [120.18, 1.26, -0.35], fov: 37, cut: true },
   { f: 1122, pos: [119.95, 1.36, 2.30],  look: [120.18, 1.28, -0.35], fov: 36 },
-  // 12: Golf arguing full-body side-profile with Broken Heart above! (00:28)
+  // 12: Golf yelling + Broken Heart
   { f: 1123, pos: [120.0, 1.08, 4.75],   look: [120.0, 1.08, -0.2],   fov: 38, cut: true },
   { f: 1255, pos: [120.0, 1.08, 4.45],   look: [120.0, 1.08, -0.2],   fov: 37 },
-  // 13: Furious Grandma in pink hair curlers & red anger vein (00:32)
+  // 13: Furious Grandma in pink curlers
   { f: 1256, pos: [120.0, 1.32, 2.65],   look: [120.0, 1.24, -0.2],   fov: 37, cut: true },
   { f: 1418, pos: [120.0, 1.32, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36 },
-  // 14: Clean Deep Corridor — 6 Passengers leaning cleanly from bunks! (Zone 3: x=240, 00:36)
+  // 14: Clean Deep Corridor — 6 leaning passengers
   { f: 1419, pos: [240.0, 1.65, 2.35],   look: [240.0, 1.55, -10.5],  fov: 48, cut: true },
   { f: 1525, pos: [240.0, 1.65, 1.55],   look: [240.0, 1.55, -10.5],  fov: 48 },
-  // 15: LIGHTS FLASH WHITE! Koi Back-View raising big metallic Ticket Puncher! (00:40)
-  { f: 1526, pos: [240.0, 1.44, 2.15],   look: [240.0, 1.32, -5.0],   fov: 40, cut: true },
-  { f: 1626, pos: [240.0, 1.44, 1.85],   look: [240.0, 1.32, -5.0],   fov: 39 },
-  // 16: Full-Body Side-Profile Conductor Koi pointing at Golf + Overhead Ticket! (00:44)
+  // 15: Cool White Corridor — Koi Back-View raising big silver Ticket Puncher!
+  { f: 1526, pos: [240.0, 1.42, 2.35],   look: [240.0, 1.30, -5.0],   fov: 40, cut: true },
+  { f: 1626, pos: [240.0, 1.42, 2.05],   look: [240.0, 1.30, -5.0],   fov: 39 },
+  // 16: Full-Body Side-Profile Conductor Koi + Overhead Ticket
   { f: 1627, pos: [120.0, 1.18, 5.25],   look: [120.0, 1.20, -0.2],   fov: 39, cut: true },
   { f: 1726, pos: [120.0, 1.18, 4.95],   look: [120.0, 1.20, -0.2],   fov: 38 },
-  // 17: Crisp Isan Dictionary Page (Zone 5B: x=500)
+  // 17: Dictionary Page
   { f: 1727, pos: [500.0, 1.90, 6.20],   look: [500.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 1834, pos: [500.0, 1.90, 5.85],   look: [500.0, 1.90, 0.0],    fov: 38 },
-  // 18: Golf smug fourth-wall look at camera
+  // 18: Golf smug fourth-wall look
   { f: 1835, pos: [120.0, 1.36, 2.35],   look: [120.0, 1.26, -0.2],   fov: 36, cut: true },
   { f: 1884, pos: [120.0, 1.36, 2.10],   look: [120.0, 1.26, -0.2],   fov: 35 },
-  // 19: Sunburst Giant Train Ticket + Heart Punch Hole (Zone 5C: x=520, 00:48)
+  // 19: Sunburst Giant Train Ticket + Heart Punch
   { f: 1885, pos: [520.0, 1.90, 6.45],   look: [520.0, 1.90, 0.0],    fov: 38, cut: true },
   { f: 1972, pos: [520.0, 1.90, 6.05],   look: [520.0, 1.90, 0.0],    fov: 38 },
-  // 20: Standing Ticket Finale by "ห้องน้ำ/ไม่ว่าง" + Larger Rooster + 3 Sacks! (Zone 4C: x=380, 00:52)
-  { f: 1973, pos: [380.0, 1.26, 4.85],   look: [380.0, 1.24, -0.2],   fov: 39, cut: true },
-  { f: 2018, pos: [380.0, 1.26, 4.55],   look: [380.0, 1.24, -0.2],   fov: 38 },
-  // 21: Morning Finale — Bright Train on Pastel Fields + Blue Sky + "ปี้ = ตั๋ว"! (Zone 1: x=0, 00:56)
-  { f: 2019, pos: [0.0, 4.8, 15.5],      look: [0.0, 2.6, 0.0],       fov: 42, cut: true },
-  { f: 2046, pos: [0.8, 4.6, 14.6],      look: [0.0, 2.6, 0.0],       fov: 42 },
+  // 20: Standing Ticket Finale — Generous margins so ALL 3 sacks & Rooster fit 100%!
+  { f: 1973, pos: [380.0, 1.26, 5.35],   look: [380.0, 1.24, -0.2],   fov: 39, cut: true },
+  { f: 2018, pos: [380.0, 1.26, 5.05],   look: [380.0, 1.24, -0.2],   fov: 38 },
+  // 21: Morning Finale — Closer Train filling frame + Clean "ปี้ = ตั๋ว" banner!
+  { f: 2019, pos: [0.0, 4.2, 12.8],      look: [0.0, 2.25, 0.0],      fov: 42, cut: true },
+  { f: 2046, pos: [0.8, 4.0, 12.0],      look: [0.0, 2.25, 0.0],      fov: 42 },
 ];
 
 const KICKS = [
@@ -236,7 +235,6 @@ export async function setup({ scene }) {
 }
 
 export function update(frame, { scene, camera, lipOpen, hasVoice }) {
-  // Ensure camera far plane NEVER clips the sky dome!
   if (camera.far < 400) {
     camera.far = 400;
     camera.updateProjectionMatrix();
@@ -287,7 +285,8 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
 
   const W = {
     zoneX,
-    trainX: S.id === 's21_train_finale' ? lerp(-1.5, 4.5, ramp(frame, 2019, 2046)) : lerp(-2.5, 2.5, ramp(frame, 401, 472)),
+    isNightExt: S.id === 's04_train_exterior',
+    trainX: S.id === 's21_train_finale' ? lerp(-1.2, 4.2, ramp(frame, 2019, 2046)) : lerp(-2.2, 2.2, ramp(frame, 401, 472)),
     showFinaleBanner: S.id === 's21_train_finale',
     cabinBright: frame >= 1530,
     showRefuseStamp: S.id === 's07_round1_no',
@@ -332,7 +331,7 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     focusTarget = [480.0, 1.9, 0];
     cinf = 0.0;
   } else if (S.id === 's04_train_exterior') {
-    focusTarget = [0, 1.9, 0];
+    focusTarget = [0, 1.8, 0];
     cinf = 0.4;
   } else if (S.id === 's05_bed_shake') {
     golf.group.visible = true;
@@ -363,7 +362,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     cinf = 0.0;
     badges = [{ text: 'ขอรอบที่ 2 • ไก่ย่าง', x: 0.34, y: 0.11, color: '#FFE047' }];
   } else if (S.id === 's09_round2_no') {
-    // Koi with grilled-chicken sauce smudges on cheeks + refusal hand! (00:20)
     koi.group.visible = true;
     const isRefuse = frame >= 880;
     koi.update(camera, {
@@ -373,7 +371,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [120.0, 1.26, -0.2];
   } else if (S.id === 's10_round3_plead') {
-    // Proper Over-the-Shoulder framing (Koi's shoulder clearly visible on right foreground!)
     golf.group.visible = true;
     koi.group.visible = true;
     golf.update(camera, {
@@ -417,7 +414,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [120.0, 1.24, -0.2];
   } else if (S.id === 's14_ten_curtains') {
-    // 6 Cleanly spaced passengers leaning out of upper & lower bunks (ZERO overlaps, ZERO poles!)
     const leanCoords = [
       [238.94, 2.02, -1.7,  1],
       [241.06, 2.02, -2.6, -1],
@@ -436,19 +432,19 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     });
     focusTarget = [240.0, 1.55, -5.0];
   } else if (S.id === 's15_light_switch') {
-    // Cool white corridor! Koi Back-View raising BIG Silver Ticket Puncher (00:40)!
-    const activeKoi = frame >= 1560 ? koiCond : koi;
+    // Conductor cap + big silver ticket puncher raised clearly!
+    const activeKoi = frame >= 1545 ? koiCond : koi;
     activeKoi.group.visible = true;
     activeKoi.update(camera, {
-      pos: [240.0, 0.08, -0.28], view: 'back', expr: 'normal',
-      pose: frame >= 1582 ? 'backPunch' : 'hip', facing: 1, phase: frame * 0.26,
+      pos: [239.92, 0.08, -0.28], view: 'back', expr: 'normal',
+      pose: frame >= 1560 ? 'backPunch' : 'hip', facing: 1, phase: frame * 0.26,
     });
-    const bgPeers = [[238.96, 1.15, -3.4, 1], [241.04, 1.98, -3.8, -1], [241.04, 1.05, -5.8, -1]];
+    const bgPeers = [[238.96, 1.15, -3.8, 1], [241.04, 1.98, -4.2, -1], [241.04, 1.05, -6.2, -1]];
     bgPeers.forEach(([px, py, pz, pf], i) => {
       paxCards[i].group.visible = true;
       paxCards[i].update(camera, { pos: [px, py, pz], view: 'leanPeek', expr: 'shock', facing: pf, phase: frame * 0.25 + i });
     });
-    focusTarget = [240.0, 1.32, -0.28];
+    focusTarget = [240.0, 1.30, -0.28];
   } else if (S.id === 's16_koi_reveal') {
     golf.group.visible = true;
     koiCond.group.visible = true;
@@ -475,21 +471,20 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
     focusTarget = [520.0, 1.9, 0];
     cinf = 0.0;
   } else if (S.id === 's20_stand_rooster') {
-    // Full-Body Slouching Crying Golf leaning weakly on cap passenger + Rooster + 3 Sacks! (00:52)
     golf.group.visible = true;
     golf.update(camera, {
-      pos: [379.76, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'cry', pose: 'slouch', facing: 1, tears: true,
+      pos: [379.74, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'cry', pose: 'slouch', facing: 1, tears: true,
       blink: 0, mouthOpen: golfSpeaking ? mouth : 0.25, phase: frame * 0.34,
     });
     paxCards[0].group.visible = true;
     paxCards[0].update(camera, {
-      pos: [380.22, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'sad', pose: 'wipe', facing: 1,
+      pos: [380.20, 0, -0.15], sx: 1.05, sy: 1.05, view: 'side', expr: 'sad', pose: 'wipe', facing: 1,
       blink: blinkAt(frame, 4), mouthOpen: 0, phase: frame * 0.25,
     });
     focusTarget = [380.0, 1.24, -0.15];
     cinf = 0.2;
   } else if (S.id === 's21_train_finale') {
-    focusTarget = [0, 2.6, 0];
+    focusTarget = [0, 2.25, 0];
     cinf = 0.2;
   }
 
@@ -502,7 +497,6 @@ export function update(frame, { scene, camera, lipOpen, hasVoice }) {
   return {
     focusTarget,
     cinf,
-    // ZERO screen-space 3D ink pass -> 100% eliminates see-through heads & palm-bleed through banners!
     inkStrength: 0.0,
     inkRadius: 0.0,
     saturation: L.sat,
