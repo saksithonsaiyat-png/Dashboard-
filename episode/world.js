@@ -1,4 +1,5 @@
-// 5-Zone V10 Reference-Grade Hybrid World for "ตำราฝนหลวง — เทเกลือออกจากเครื่องบิน" (Final Export Ready)
+// 3-Zone V10.5 World for "ขอปี้แฟนบนรถไฟ (กอล์ฟ vs ก้อย)"
+// Uses uploaded ./assets/train_car.glb, ./assets/rooster.glb & ./assets/sugar_palm.glb
 import * as THREE from 'three';
 import { wood, planks } from '../engine/paint.js';
 import { toonMat, createSkyDome, createCloudCluster } from '../engine/world-kit.js';
@@ -6,13 +7,15 @@ import { roundedBoxGeo, createOrganicTree } from '../engine/props-kit.js';
 import { loadGlbModel } from '../engine/asset-loader.js';
 import { VfxSystem } from '../engine/vfx.js';
 
+// ============================================================================
+// ปรับทิศหันหน้าของโมเดล .GLB ตรงนี้ (0, 90, -90, 180 องศา)
+// ถ้าเช็ก Contact Sheet แล้วรถไฟหรือไก่หันผิดด้าน แก้เลขนี้ได้เลยครับ
+// ============================================================================
 const DEG = Math.PI / 180;
 const MODEL_YAW = {
-  prop_plane:    0 * DEG,
-  water_buffalo: 0 * DEG,
-  thai_hut:      0 * DEG,
-  sugar_palm:    0 * DEG,
-  clay_jar:      0 * DEG,
+  train_car:  0 * DEG,
+  rooster:    0 * DEG,
+  sugar_palm: 0 * DEG,
 };
 
 function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) {
@@ -25,405 +28,255 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, 
   return m;
 }
 
-function createBurlapTex() {
+function makeCanvasBoard(drawFn, w = 2.0, h = 2.4, cw = 512, ch = 640) {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  c.width = cw; c.height = ch;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#d6b98c';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = 'rgba(130, 95, 52, 0.24)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 256; i += 6) {
-    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createCrackedEarthTex() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#f0d79c';
-  ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 60; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(220,185,118,0.34)' : 'rgba(250,232,185,0.34)';
-    ctx.beginPath();
-    ctx.arc((i * 83) % 512, (i * 137) % 512, 24 + (i % 4) * 14, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = '#9c7848';
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = 'round';
-  const pts = [];
-  for (let gx = 0; gx < 6; gx++) {
-    for (let gy = 0; gy < 6; gy++) {
-      pts.push([gx * 86 + ((gx * 31 + gy * 17) % 44), gy * 86 + ((gx * 19 + gy * 41) % 44)]);
-    }
-  }
-  for (let i = 0; i < pts.length; i++) {
-    for (let j = i + 1; j < pts.length; j++) {
-      const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
-      if (Math.hypot(dx, dy) < 104) {
-        ctx.beginPath();
-        ctx.moveTo(pts[i][0], pts[i][1]);
-        ctx.lineTo((pts[i][0] + pts[j][0]) * 0.5 + ((i % 3) - 1) * 7, (pts[i][1] + pts[j][1]) * 0.5 + ((j % 3) - 1) * 7);
-        ctx.lineTo(pts[j][0], pts[j][1]);
-        ctx.stroke();
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(20, 20);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createAerialRiceMapTex() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#e5cf94';
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  const palette = ['#ebd79d', '#dfca8a', '#f2e2b2', '#d2bc7b', '#d9cc88', '#c7bd78', '#e6c985'];
-  let seed = 42;
-  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-
-  let y = 0;
-  while (y < 1024) {
-    const rowH = 18 + Math.floor(rnd() * 26);
-    let x = 0;
-    while (x < 1024) {
-      const colW = 20 + Math.floor(rnd() * 34);
-      ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
-      ctx.fillRect(x, y, colW, rowH);
-      ctx.strokeStyle = 'rgba(138, 114, 68, 0.42)';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(x + 0.5, y + 0.5, colW - 1, rowH - 1);
-      if (rnd() < 0.22) {
-        const tx = x + 3 + rnd() * (colW - 6);
-        const ty = y + 3 + rnd() * (rowH - 6);
-        ctx.fillStyle = rnd() < 0.5 ? '#5b7a44' : '#4a6938';
-        ctx.beginPath();
-        ctx.arc(tx, ty, 2.2 + rnd() * 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      x += colW;
-    }
-    y += rowH;
-  }
-
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#d1b980';
-  ctx.lineWidth = 16;
-  ctx.beginPath();
-  ctx.moveTo(280, 0);
-  ctx.bezierCurveTo(540, 260, 180, 660, 680, 1024);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#6da6c9';
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(280, 0);
-  ctx.bezierCurveTo(540, 260, 180, 660, 680, 1024);
-  ctx.stroke();
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 8);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createLabelPlane(text, subText, { w = 0.26, h = 0.18, bg = '#f8f0dc', fg = '#1e293b', border = '#8c6239' } = {}) {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 160;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 256, 160);
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 10;
-  ctx.strokeRect(6, 6, 244, 148);
-  ctx.fillStyle = fg;
-  ctx.textAlign = 'center';
-  ctx.font = '800 44px "Kanit", sans-serif';
-  ctx.fillText(text, 128, subText ? 74 : 96);
-  if (subText) {
-    ctx.font = '700 30px "Kanit", sans-serif';
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillText(subText, 128, 122);
-  }
+  drawFn(ctx, cw, ch);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
-}
-
-function createSculptedSaltSack(texBurlap, { showLabel = true, labelRotZ = 0 } = {}) {
-  const g = new THREE.Group();
-  const matSack = toonMat('#e5cca0', texBurlap, { roughness: 0.94 });
-  const matRope = toonMat('#7c4a21', null, { roughness: 0.9 });
-
-  const belly = addMesh(g, new THREE.SphereGeometry(0.24, 16, 12), matSack, 0, -0.06, 0);
-  belly.scale.set(1.05, 1.38, 0.78);
-  const topNeck = addMesh(g, new THREE.CylinderGeometry(0.10, 0.19, 0.24, 14), matSack, 0, 0.24, 0);
-  topNeck.scale.set(1.0, 1.0, 0.78);
-  addMesh(g, new THREE.TorusGeometry(0.11, 0.022, 8, 16), matRope, 0, 0.28, 0, Math.PI / 2, 0, 0);
-  const cuff = addMesh(g, new THREE.CylinderGeometry(0.14, 0.09, 0.11, 14), matSack, 0, 0.35, 0);
-  cuff.scale.set(1.0, 1.0, 0.78);
-  addMesh(g, new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 0, 0.37, 0, 0, 0, 0, false);
-
-  if (showLabel) {
-    const lbl = createLabelPlane('เกลือ', '50 กก.', { w: 0.26, h: 0.18, bg: '#faf1db', fg: '#1e293b', border: '#8c6239' });
-    lbl.position.set(0, -0.04, 0.195);
-    lbl.rotation.z = labelRotZ;
-    g.add(lbl);
-  }
-  return g;
-}
-
-function createCargoDoorAndSack(parent, texBurlap) {
-  const g = new THREE.Group();
-  parent.add(g);
-
-  const matHull = toonMat('#f1f5f9', null, { roughness: 0.42, metalness: 0.12 });
-  const matGreen = toonMat('#16a34a', null, { roughness: 0.45 });
-  const matRed = toonMat('#dc2626', null, { roughness: 0.45 });
-  const matFloor = toonMat('#64748b', null, { roughness: 0.78 });
-
-  addMesh(g, roundedBoxGeo(2.8, 0.14, 2.4, 0.04), matFloor, -0.55, 0, -0.1);
-  addMesh(g, roundedBoxGeo(0.26, 2.7, 2.6, 0.04), matHull, -1.85, 1.35, -0.1);
-  addMesh(g, roundedBoxGeo(2.8, 0.24, 2.6, 0.04), matHull, -0.55, 2.68, -0.1);
-  addMesh(g, new THREE.BoxGeometry(0.12, 0.14, 2.62), matGreen, -1.72, 0.22, -0.1, 0, 0, 0, false);
-  addMesh(g, new THREE.BoxGeometry(0.12, 0.07, 2.62), matRed,   -1.72, 0.34, -0.1, 0, 0, 0, false);
-
-  for (let i = 0; i < 3; i++) {
-    const sp = createSculptedSaltSack(texBurlap, { showLabel: false });
-    sp.position.set(-1.18, 0.24 + i * 0.28, -0.55);
-    sp.rotation.set(Math.PI * 0.48, 0.25 * i, 0.15);
-    sp.scale.setScalar(0.85);
-    g.add(sp);
-  }
-
-  const pourSack = createSculptedSaltSack(texBurlap, { showLabel: true, labelRotZ: 2.12 });
-  pourSack.position.set(0.32, 0.94, -0.22);
-  pourSack.rotation.set(0.06, 0.12, -2.12);
-  pourSack.scale.setScalar(1.06);
-  g.add(pourSack);
-
-  const saltStream = new THREE.Mesh(
-    new THREE.ConeGeometry(0.15, 2.1, 12),
-    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78 })
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
   );
-  saltStream.position.set(0.76, -0.20, -0.22);
-  saltStream.rotation.z = 0.18;
-  saltStream.userData.hideInNd = true;
-  g.add(saltStream);
-
-  return { group: g, pourSack, saltStream };
+  m.userData.hideInNd = true;
+  return m;
 }
 
-function createDistantTreeline(parent) {
-  const g = new THREE.Group();
-  parent.add(g);
-  const matFar1 = toonMat('#88aba8', null, { roughness: 0.95 });
-  const matFar2 = toonMat('#9bb8b0', null, { roughness: 0.95 });
-  for (let i = 0; i < 28; i++) {
-    const ang = ((i / 28) - 0.5) * Math.PI * 1.45;
-    const dist = 36 + (i % 3) * 6;
-    const tx = Math.sin(ang) * dist;
-    const tz = -Math.cos(ang) * dist - 6;
-    const rad = 3.2 + (i % 4) * 1.4;
-    const bush = new THREE.Mesh(new THREE.SphereGeometry(rad, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), i % 2 === 0 ? matFar1 : matFar2);
-    bush.position.set(tx, -0.2, tz);
-    bush.scale.set(1.5, 0.62 + (i % 3) * 0.18, 1.0);
-    bush.userData.hideInNd = true;
-    g.add(bush);
-  }
-  return g;
-}
-
-function createDynamicCloud(parent, x, y, z) {
+/**
+ * Sculpted 3D Grilled Chicken on Banana Leaf + Sticky Rice Kratib + Chili Sauce + Bone Skeleton!
+ */
+function createGrilledChickenFeast(parent, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   parent.add(g);
 
-  const uniforms = {
-    uTopColor: { value: new THREE.Color('#ffffff') },
-    uBotColor: { value: new THREE.Color('#a6c2e3') },
-    uSunDir: { value: new THREE.Vector3(0.35, 0.72, 0.55).normalize() },
-  };
-  const mat = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vNormalW;
-      void main() {
-        vNormalW = normalize(mat3(modelMatrix) * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uTopColor, uBotColor, uSunDir;
-      varying vec3 vNormalW;
-      void main() {
-        vec3 n = normalize(vNormalW);
-        float lit = clamp((n.y * 0.5 + 0.5) * 0.62 + max(0.0, dot(n, normalize(uSunDir))) * 0.45, 0.0, 1.0);
-        float cel = smoothstep(0.44, 0.56, lit);
-        vec3 col = mix(uBotColor, uTopColor, cel);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
+  // Glossy green banana leaf platter
+  const leaf = addMesh(g, new THREE.CylinderGeometry(0.46, 0.48, 0.02, 18), toonMat('#22c55e'), 0, 0.01, 0);
+  leaf.scale.set(1.25, 1, 0.85);
 
-  const puffs = [
-    [0.0, 0.22, 0.0, 1.42],
-    [-1.30, -0.10, 0.16, 1.04],
-    [1.35, -0.06, -0.14, 1.10],
-    [-0.62, 0.85, 0.12, 0.96],
-    [0.70, 0.76, -0.08, 1.00],
-    [2.05, -0.26, 0.08, 0.80],
-    [-2.02, -0.28, -0.08, 0.76],
-    [0.05, -0.32, 0.48, 0.92],
-  ];
-  for (const [px, py, pz, r] of puffs) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
-    m.position.set(px, py, pz);
-    m.scale.set(1.22, 0.82, 0.92);
-    m.userData.isCloud = true;
-    m.userData.hideInNd = true;
-    g.add(m);
+  // Bamboo sticky rice kratib basket (กระติ๊บข้าวเหนียว) + spicy jaew dipping bowl
+  addMesh(g, new THREE.CylinderGeometry(0.13, 0.12, 0.20, 14), toonMat('#d97706'), -0.44, 0.10, -0.14);
+  addMesh(g, new THREE.CylinderGeometry(0.14, 0.14, 0.06, 14), toonMat('#b45309'), -0.44, 0.21, -0.14);
+  addMesh(g, new THREE.CylinderGeometry(0.10, 0.08, 0.06, 12), toonMat('#f8fafc'), 0.42, 0.03, 0.16);
+  addMesh(g, new THREE.CylinderGeometry(0.085, 0.085, 0.01, 12), new THREE.MeshBasicMaterial({ color: '#b91c1c' }), 0.42, 0.062, 0.16, 0, 0, 0, false);
+
+  // WHOLE GOLDEN-BROWN GRILLED CHICKEN (shown while luring Koi!)
+  const wholeChicken = new THREE.Group();
+  g.add(wholeChicken);
+  const matRoast = toonMat('#b45309', null, { roughness: 0.45 });
+  const matChar  = toonMat('#78350f', null, { roughness: 0.65 });
+  const body = addMesh(wholeChicken, new THREE.SphereGeometry(0.22, 16, 12), matRoast, 0, 0.16, 0);
+  body.scale.set(1.38, 0.88, 1.0);
+  // Two juicy drumsticks with white bone tips
+  for (const s of [-1, 1]) {
+    addMesh(wholeChicken, new THREE.SphereGeometry(0.11, 12, 10), matChar, 0.14, 0.14, s * 0.22, 0, 0, 0.35);
+    addMesh(wholeChicken, new THREE.CylinderGeometry(0.025, 0.03, 0.16, 8), toonMat('#fef3c7'), 0.26, 0.16, s * 0.25, 0, 0, -1.1);
   }
-  return { group: g, uniforms };
-}
+  // Golden grill marks
+  addMesh(wholeChicken, roundedBoxGeo(0.32, 0.03, 0.04, 0.01), matChar, -0.02, 0.33, 0.06);
+  addMesh(wholeChicken, roundedBoxGeo(0.32, 0.03, 0.04, 0.01), matChar, -0.02, 0.33, -0.06);
 
-function createCockpitStage(parent, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  parent.add(g);
-
-  const matDash = toonMat('#18181b', null, { roughness: 0.55 });
-  const matBezel = toonMat('#3f3f46', null, { roughness: 0.4, metalness: 0.4 });
-  const matFrame = toonMat('#27272a', null, { roughness: 0.45 });
-
-  addMesh(g, roundedBoxGeo(2.5, 0.74, 0.65, 0.06), matDash, 0, 0.42, 0.55);
-  addMesh(g, new THREE.BoxGeometry(0.10, 2.2, 0.10), matFrame, -1.18, 1.55, 0.45);
-  addMesh(g, new THREE.BoxGeometry(0.10, 2.2, 0.10), matFrame,  1.18, 1.55, 0.45);
-  addMesh(g, new THREE.BoxGeometry(2.46, 0.14, 0.14), matFrame, 0, 2.55, 0.45);
-
+  // PICKED-CLEAN CHICKEN BONES SKELETON (swaps in right after "เธอกินหมดทั้งตัว"!)
+  const bones = new THREE.Group();
+  g.add(bones);
+  const matBone = toonMat('#f8fafc', null, { roughness: 0.6 });
+  addMesh(bones, new THREE.CylinderGeometry(0.025, 0.025, 0.44, 8), matBone, 0, 0.05, 0, 0, 0, Math.PI / 2);
   for (let i = -2; i <= 2; i++) {
-    addMesh(g, new THREE.CylinderGeometry(0.085, 0.085, 0.03, 14), matBezel, i * 0.24, 0.66, 0.88, Math.PI / 2, 0, 0, false);
-    addMesh(g, new THREE.CylinderGeometry(0.068, 0.068, 0.035, 14), new THREE.MeshBasicMaterial({ color: i === 0 ? '#0ea5e9' : '#22c55e' }), i * 0.24, 0.66, 0.885, Math.PI / 2, 0, 0, false);
+    addMesh(bones, new THREE.TorusGeometry(0.11, 0.018, 6, 12, Math.PI), matBone, i * 0.08, 0.05, 0, 0, Math.PI / 2, 0);
   }
+  addMesh(bones, new THREE.CylinderGeometry(0.02, 0.02, 0.24, 8), matBone, 0.22, 0.04, 0.14, 0.2, 0.5, Math.PI / 2);
+  addMesh(bones, new THREE.SphereGeometry(0.04, 8, 6), matBone, 0.32, 0.04, 0.18);
+  bones.visible = false;
 
-  const prop = new THREE.Group();
-  prop.position.set(0, 1.38, -1.95);
-  g.add(prop);
-  const matProp = new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.35 });
-  addMesh(prop, new THREE.BoxGeometry(1.65, 0.09, 0.03), matProp, 0, 0, 0, 0, 0, 0, false);
-  addMesh(prop, new THREE.BoxGeometry(0.09, 1.65, 0.03), matProp, 0, 0, 0, 0, 0, 0, false);
-
-  return { group: g, prop };
+  return { group: g, wholeChicken, bones };
 }
 
-function createSaltScienceRig(parent) {
+/**
+ * Woven Bamboo Rooster Basket (เข่งไก่) + Rice / Plara Sacks for the 11-Hour Standing Ticket Finale!
+ */
+function createStandingCrowdProps(parent, glbRooster, x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  parent.add(g);
+
+  // Woven bamboo chicken basket (เข่งไก่) on right side next to Golf
+  const basket = new THREE.Group();
+  basket.position.set(0.62, 0, 0.18);
+  g.add(basket);
+  const matBamboo = toonMat('#d97706', null, { roughness: 0.88 });
+  const matRim = toonMat('#92400e', null, { roughness: 0.85 });
+  addMesh(basket, new THREE.CylinderGeometry(0.32, 0.24, 0.36, 16, 1, true), matBamboo, 0, 0.18, 0);
+  addMesh(basket, new THREE.CylinderGeometry(0.24, 0.24, 0.04, 16), matRim, 0, 0.02, 0);
+  addMesh(basket, new THREE.TorusGeometry(0.32, 0.025, 8, 20), matRim, 0, 0.36, 0, Math.PI / 2, 0, 0);
+
+  // User's real uploaded ./assets/rooster.glb perched right inside the bamboo basket!
+  const roosterRig = new THREE.Group();
+  roosterRig.position.set(0, 0.22, 0);
+  roosterRig.add(glbRooster);
+  basket.add(roosterRig);
+
+  // Sticky rice sack ("ข้าวเหนียว") + Plara jar ("ปลาร้า") on left side!
+  const sack = addMesh(g, new THREE.SphereGeometry(0.28, 14, 12), toonMat('#e6d2ab'), -0.66, 0.28, 0.12);
+  sack.scale.set(1.0, 1.32, 0.85);
+  const sackLbl = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 14; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center';
+    ctx.font = '800 62px "Kanit", sans-serif'; ctx.fillText('ข้าวเหนียว', w / 2, h * 0.62);
+  }, 0.36, 0.20, 320, 160);
+  sackLbl.position.set(-0.66, 0.32, 0.38);
+  g.add(sackLbl);
+
+  addMesh(g, new THREE.CylinderGeometry(0.14, 0.12, 0.34, 14), toonMat('#78350f'), -0.40, 0.17, 0.38);
+  const jarLbl = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#fee2e2'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 14; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = '#991b1b'; ctx.textAlign = 'center';
+    ctx.font = '800 68px "Kanit", sans-serif'; ctx.fillText('ปลาร้า', w / 2, h * 0.66);
+  }, 0.24, 0.14, 256, 140);
+  jarLbl.position.set(-0.40, 0.18, 0.53);
+  g.add(jarLbl);
+
+  return { group: g, roosterRig };
+}
+
+/**
+ * Zone 3: Crisp 3D Pop-Up Cards (Checklist, Giant Train Ticket + Heart Punch, Isan Dictionary)
+ */
+function createPopUpCards(parent) {
   const g = new THREE.Group();
   parent.add(g);
 
-  const matBgCloud = new THREE.MeshBasicMaterial({ color: '#eef7ff', transparent: true, opacity: 0.92 });
-  const bgCoords = [[-2.4, 3.3, -2.5, 1.2], [2.3, 3.1, -2.5, 1.3], [-2.2, 0.4, -2.5, 1.4], [2.5, 0.5, -2.5, 1.25]];
-  for (const [cx, cy, cz, r] of bgCoords) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), matBgCloud);
-    m.position.set(cx, cy, cz);
-    m.scale.set(1.3, 0.78, 0.5);
-    m.userData.hideInNd = true;
-    g.add(m);
-  }
+  // Card 1: 3-Year Relationship Checklist ("ทุกเรื่องยอมหมด ยกเว้นเรื่องนี้")
+  const checklist = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(14, 14, w - 28, h - 28, 32); ctx.fill();
+    ctx.lineWidth = 12; ctx.strokeStyle = '#1e293b'; ctx.stroke();
 
-  const rayMat = new THREE.MeshBasicMaterial({
-    color: '#fff7d6', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
-  });
-  const ray = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 8.5), rayMat);
-  ray.position.set(0.3, 2.2, -1.6);
-  ray.rotation.z = -0.35;
-  ray.userData.hideInNd = true;
-  g.add(ray);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath(); ctx.roundRect(14, 14, w - 28, 118, [32, 32, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '800 44px "Kanit", sans-serif';
+    ctx.fillText('คบกันมา 3 ปี ❤️', w / 2, 88);
 
-  const saltCube = addMesh(g, roundedBoxGeo(0.42, 0.42, 0.42, 0.05), new THREE.MeshStandardMaterial({
-    color: '#ffffff', emissive: '#e0f2fe', emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.1,
-  }), 0, 2.0, 0, 0.4, 0.5, 0.2, false);
-  saltCube.userData.hideInNd = true;
+    const rows = [
+      ['✅', 'พาไปกินของอร่อย', '#15803d', '#dcfce7'],
+      ['✅', 'เปย์ช้อปปิ้งไม่อั้น', '#15803d', '#dcfce7'],
+      ['✅', 'ซักผ้าล้างจานให้', '#15803d', '#dcfce7'],
+      ['❌', 'ขอ "ปี้" แฟน!!', '#b91c1c', '#fee2e2'],
+    ];
+    rows.forEach(([ic, txt, fg, bg], i) => {
+      const ry = 165 + i * 112;
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(38, ry, w - 76, 86, 18); ctx.fill();
+      ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.font = '800 40px "Kanit", sans-serif';
+      ctx.fillStyle = fg;
+      ctx.fillText(`${ic}  ${txt}`, 64, ry + 57);
+    });
+  }, 2.15, 2.65, 512, 640);
+  checklist.position.set(-4.2, 1.9, 0);
+  g.add(checklist);
 
-  const matDrop = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.08, transparent: true, opacity: 0.85 });
-  const tinyDrops = [];
-  for (let i = 0; i < 16; i++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), matDrop);
-    m.userData.hideInNd = true;
-    g.add(m);
-    const phi = (i / 16) * Math.PI * 2;
-    const rad = 1.45 + (i % 3) * 0.48;
-    const yOff = ((i % 5) - 2) * 0.36;
-    tinyDrops.push({ m, phi, rad, yOff });
-  }
+  // Card 2: Giant Thai Train Ticket ("ปี้ • กรุงเทพ ➔ อุบลฯ") + Animated Heart Punch Hole!
+  const ticketGroup = new THREE.Group();
+  ticketGroup.position.set(0, 1.9, 0);
+  g.add(ticketGroup);
 
-  const bigDrop = new THREE.Group();
-  bigDrop.position.set(0, 2.0, 0);
-  g.add(bigDrop);
-  const matBig = new THREE.MeshStandardMaterial({
-    color: '#38bdf8', roughness: 0.05, metalness: 0.08, transparent: true, opacity: 0.46, depthWrite: false,
-  });
-  const bSph = addMesh(bigDrop, new THREE.SphereGeometry(0.64, 24, 18), matBig, 0, -0.08, 0, 0, 0, 0, false);
-  const bCone = addMesh(bigDrop, new THREE.ConeGeometry(0.60, 1.02, 24), matBig, 0, 0.56, 0, 0, 0, 0, false);
-  bSph.userData.hideInNd = true;
-  bCone.userData.hideInNd = true;
+  const ticketBoard = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.roundRect(14, 14, w - 28, h - 28, 24); ctx.fill();
+    ctx.lineWidth = 12; ctx.strokeStyle = '#92400e'; ctx.stroke();
+    // Red Thai railway header stripe
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(20, 20, w - 40, 96);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '800 44px "Kanit", sans-serif';
+    ctx.fillText('ตั๋วโดยสารรถไฟ (ปี้)', w / 2, 82);
 
-  const glint = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
-  glint.position.set(-0.24, 0.18, 0.48);
-  glint.scale.set(0.55, 1.35, 0.4);
-  glint.userData.hideInNd = true;
-  bigDrop.add(glint);
-  bigDrop.scale.setScalar(0.01);
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '900 72px "Kanit", sans-serif';
+    ctx.fillText('กรุงเทพ ➔ อุบลฯ', w / 2, 225);
 
-  return { group: g, saltCube, tinyDrops, bigDrop };
-}
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = '800 44px "Kanit", sans-serif';
+    ctx.fillText('ประเภท: ปี้ยืน (11 ชม.)', w / 2, 310);
 
-function createRainCurtain(parent, x, z) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  parent.add(g);
-  const matRain = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.65 });
-  const streaks = [];
-  for (let i = 0; i < 56; i++) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.85, 5), matRain);
-    const rx = ((i * 37) % 100) / 10 - 5.0;
-    const ry = ((i * 53) % 70) / 10;
-    const rz = ((i * 29) % 80) / 10 - 4.0;
-    m.position.set(rx, ry, rz);
-    m.rotation.z = 0.14;
-    m.userData.hideInNd = true;
-    g.add(m);
-    streaks.push({ m, rx, ry, rz, spd: 0.26 + (i % 4) * 0.06 });
-  }
-  g.visible = false;
-  return { group: g, streaks };
+    // Dashed perforation line
+    ctx.setLineDash([14, 10]);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(40, 360); ctx.lineTo(w - 40, 360); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 32px "Kanit", sans-serif';
+    ctx.fillText('บ่มีเงิน... กะบ่ให้ขึ้นเด้อ!', w / 2, 420);
+  }, 2.55, 1.85, 680, 480);
+  ticketGroup.add(ticketBoard);
+
+  // Cute pink heart stamp/punch hole appearing when Koi softens up!
+  const heartPunch = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#ec4899';
+    ctx.strokeStyle = '#831843';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(w / 2, h * 0.82);
+    ctx.bezierCurveTo(w * 0.1, h * 0.55, w * 0.1, h * 0.15, w / 2, h * 0.34);
+    ctx.bezierCurveTo(w * 0.9, h * 0.15, w * 0.9, h * 0.55, w / 2, h * 0.82);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }, 0.58, 0.58, 256, 256);
+  heartPunch.position.set(0.82, -0.45, 0.05);
+  heartPunch.visible = false;
+  ticketGroup.add(heartPunch);
+
+  // Card 3: Isan Dictionary Definition Card ("ปี้ [น.] = ตั๋ว")
+  const dictCard = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath(); ctx.roundRect(14, 14, w - 28, h - 28, 28); ctx.fill();
+    ctx.lineWidth = 12; ctx.strokeStyle = '#1e3a8a'; ctx.stroke();
+
+    ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'center';
+    ctx.font = '700 34px "Kanit", sans-serif';
+    ctx.fillText('📖 พจนานุกรมภาษาอีสาน', w / 2, 86);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.font = '900 118px "Kanit", sans-serif';
+    ctx.fillText('"ปี้"', w / 2, 232);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 34px "Kanit", sans-serif';
+    ctx.fillText('(คำนาม • ภาษาอีสาน)', w / 2, 296);
+
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath(); ctx.roundRect(54, 344, w - 108, 122, 22); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 66px "Kanit", sans-serif';
+    ctx.fillText('= ตั๋ว / บัตร', w / 2, 428);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 30px "Kanit", sans-serif';
+    ctx.fillText('เช่น ปี้รถไฟ, ปี้รถทัวร์, ปี้หนัง', w / 2, 540);
+  }, 2.25, 2.65, 512, 620);
+  dictCard.position.set(4.6, 1.9, 0);
+  g.add(dictCard);
+
+  return { group: g, checklist, ticketGroup, heartPunch, dictCard };
 }
 
 export async function buildWorld(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const hemi = new THREE.HemisphereLight('#78b8f5', '#6b5c42', 0.52);
+  const hemi = new THREE.HemisphereLight('#78b8f5', '#3d3326', 0.55);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight('#ffe8b5', 3.05);
-  sun.position.set(14, 12, -14);
+  const sun = new THREE.DirectionalLight('#ffe8b5', 2.8);
+  sun.position.set(14, 12, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.near = 2;
+  sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 75;
   const ext = 16;
   sun.shadow.camera.left = -ext; sun.shadow.camera.right = ext;
@@ -433,44 +286,35 @@ export async function buildWorld(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fillLight = new THREE.DirectionalLight('#d8eaff', 0.82);
+  const fillLight = new THREE.DirectionalLight('#d8eaff', 0.80);
   fillLight.position.set(-10, 6.5, 14);
   scene.add(fillLight);
 
   const sky = createSkyDome(scene, {
-    top: '#0c62d8', mid: '#56aef7', horizon: '#f4f1e4', sunColor: '#fff0b8', sunDir: [0.35, 0.30, -0.88], sunSize: 1.0,
+    top: '#081a4a', mid: '#142d6e', horizon: '#2a467d', sunColor: '#fff0b8', sunDir: [0.35, 0.30, -0.88], sunSize: 0.0,
   });
-  const clouds = createCloudCluster(root, 12, 42, 12.0, -44);
+  const clouds = createCloudCluster(root, 12, 42, 13.0, -42);
 
-  const texCracked = createCrackedEarthTex();
-  const texAerialMap = createAerialRiceMapTex();
-  const texBurlap = createBurlapTex();
-  const texPlank = planks({ seed: 44, base: '#b07e54', rx: 5, ry: 5 });
-  const texWood = wood({ seed: 55, base: '#946742', rx: 2, ry: 2 });
+  const texPlank = planks({ seed: 18, base: '#8c5a34', rx: 6, ry: 6 });
+  const texWood = wood({ seed: 27, base: '#6e472b', rx: 2, ry: 2 });
 
-  const [glbPlane, glbBuffalo, glbHut, glbPalm, glbJar] = await Promise.all([
-    loadGlbModel('./assets/prop_plane.glb', {
-      targetLength: 4.8, rotY: MODEL_YAW.prop_plane,
+  // Load user's uploaded train_car.glb, rooster.glb & sugar_palm.glb!
+  const [glbTrain, glbRooster, glbPalm] = await Promise.all([
+    loadGlbModel('./assets/train_car.glb', {
+      targetLength: 14.5, rotY: MODEL_YAW.train_car,
       fallback: () => {
         const g = new THREE.Group();
-        addMesh(g, roundedBoxGeo(1.1, 1.0, 4.4, 0.25), toonMat('#f8fafc'), 0, 0.8, 0);
-        addMesh(g, roundedBoxGeo(5.6, 0.14, 0.95, 0.04), toonMat('#38bdf8'), 0, 1.15, 0.3);
+        addMesh(g, roundedBoxGeo(13.5, 3.2, 2.9, 0.25), toonMat('#1e3a8a'), 0, 2.0, 0);
+        addMesh(g, new THREE.BoxGeometry(13.6, 0.35, 2.95), toonMat('#eab308'), 0, 1.4, 0);
         return g;
       },
     }),
-    loadGlbModel('./assets/water_buffalo.glb', {
-      targetLength: 3.15, rotY: MODEL_YAW.water_buffalo,
+    loadGlbModel('./assets/rooster.glb', {
+      targetHeight: 0.56, rotY: MODEL_YAW.rooster,
       fallback: () => {
         const g = new THREE.Group();
-        addMesh(g, roundedBoxGeo(1.1, 1.0, 2.2, 0.25), toonMat('#3f3f46'), 0, 1.05, 0);
-        return g;
-      },
-    }),
-    loadGlbModel('./assets/thai_hut.glb', {
-      targetHeight: 4.2, rotY: MODEL_YAW.thai_hut,
-      fallback: () => {
-        const g = new THREE.Group();
-        addMesh(g, roundedBoxGeo(3.2, 2.2, 2.8, 0.06), toonMat('#925b34'), 0, 1.6, 0);
+        addMesh(g, new THREE.SphereGeometry(0.18, 12, 10), toonMat('#dc2626'), 0, 0.22, 0);
+        addMesh(g, new THREE.SphereGeometry(0.10, 10, 8), toonMat('#facc15'), 0.12, 0.40, 0);
         return g;
       },
     }),
@@ -478,199 +322,196 @@ export async function buildWorld(scene) {
       targetHeight: 7.5, rotY: MODEL_YAW.sugar_palm,
       fallback: () => createOrganicTree(new THREE.Group(), 0, 0, { scale: 2.0 }),
     }),
-    loadGlbModel('./assets/clay_jar.glb', {
-      targetHeight: 0.44, rotY: MODEL_YAW.clay_jar,
-      fallback: () => {
-        const g = new THREE.Group();
-        addMesh(g, new THREE.CylinderGeometry(0.16, 0.14, 0.42, 16), toonMat('#9a5230'), 0, 0.21, 0);
-        return g;
-      },
-    }),
   ]);
 
   // =========================================================================
-  // ZONE 1 (x = 0): MASSIVE 600x600 MICRO-PATCHWORK MAP & AIRPLANE CARGO DOOR
+  // ZONE 1 (x = 0): EXTERIOR RAILWAY TRACK & REAL train_car.glb (ZOOM-IN & FINALE!)
   // =========================================================================
   const z1 = new THREE.Group();
   root.add(z1);
 
-  const aerialMap = new THREE.Mesh(
-    new THREE.PlaneGeometry(600, 600),
-    toonMat('#ffffff', texAerialMap, { roughness: 0.96 })
-  );
-  aerialMap.rotation.x = -Math.PI / 2;
-  aerialMap.position.set(0, -18, -35);
-  aerialMap.userData.hideInNd = true;
-  z1.add(aerialMap);
+  // Lush Isan countryside plains alongside railway embankment
+  const extGround = new THREE.Mesh(new THREE.PlaneGeometry(240, 180), toonMat('#74a84c', null, { roughness: 0.95 }));
+  extGround.rotation.x = -Math.PI / 2;
+  extGround.receiveShadow = true;
+  z1.add(extGround);
 
-  const cargoStage = createCargoDoorAndSack(z1, texBurlap);
-  const cabinLight = new THREE.PointLight('#fff5de', 4.8, 10);
-  cabinLight.position.set(0.4, 2.1, 1.0);
-  z1.add(cabinLight);
-
-  const aerialPlane = new THREE.Group();
-  aerialPlane.add(glbPlane.clone(true));
-  aerialPlane.position.set(0, 1.2, -7.5);
-  z1.add(aerialPlane);
-
-  const skySaltGroup = new THREE.Group();
-  z1.add(skySaltGroup);
-  const saltMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const skySaltFlakes = [];
-  for (let i = 0; i < 36; i++) {
-    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.08 + (i % 3) * 0.03, 0), saltMat);
-    const sx = ((i * 23) % 100) / 12 - 4.2;
-    const sy = ((i * 31) % 70) / 12 - 1.5;
-    const sz = -4.5 - (i % 5) * 1.4;
-    m.position.set(sx, sy, sz);
-    m.userData.hideInNd = true;
-    skySaltGroup.add(m);
-    skySaltFlakes.push({ m, sx, sy, sz, phase: i * 0.4 });
+  // Gravel ballast bed + steel rails + wooden railway sleepers along X axis
+  addMesh(z1, new THREE.BoxGeometry(180, 0.22, 3.6), toonMat('#78716c'), 0, 0.11, 0);
+  addMesh(z1, new THREE.BoxGeometry(180, 0.10, 0.10), toonMat('#94a3b8'), 0, 0.26, -0.75);
+  addMesh(z1, new THREE.BoxGeometry(180, 0.10, 0.10), toonMat('#94a3b8'), 0, 0.26,  0.75);
+  for (let i = -36; i <= 36; i++) {
+    addMesh(z1, new THREE.BoxGeometry(0.28, 0.08, 2.2), toonMat('#5c3d24'), i * 1.4, 0.22, 0, 0, 0, 0, false);
   }
-  skySaltGroup.visible = false;
+
+  // Row of Isan Sugar Palms & power poles scrolling past the tracks
+  const extScenery = new THREE.Group();
+  z1.add(extScenery);
+  for (let i = -5; i <= 5; i++) {
+    const p = glbPalm.clone(true);
+    p.position.set(i * 11.5, 0, -10.5 - (Math.abs(i) % 3) * 3.5);
+    p.rotation.y = i * 0.9;
+    extScenery.add(p);
+  }
+
+  // Hero 2-Car Train built from user's uploaded ./assets/train_car.glb!
+  const trainGroup = new THREE.Group();
+  trainGroup.position.set(0, 0.30, 0);
+  z1.add(trainGroup);
+
+  const car1 = glbTrain.clone(true);
+  car1.position.set(0, 0, 0);
+  trainGroup.add(car1);
+
+  const car2 = glbTrain.clone(true);
+  car2.position.set(-14.9, 0, 0);
+  trainGroup.add(car2);
+
+  // Warm glowing sleeper window target beacon on side of train car for cinematic Zoom-In!
+  const zoomWindowGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.45, 0.85),
+    new THREE.MeshBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.78 })
+  );
+  zoomWindowGlow.position.set(0.6, 2.15, 1.62);
+  zoomWindowGlow.userData.hideInNd = true;
+  trainGroup.add(zoomWindowGlow);
 
   // =========================================================================
-  // ZONE 2 (x = 380): BRIGHT CREAMY-SAND CRACKED ISAN FIELD + DISTANT FOREST
+  // ZONE 2 (x = 120): SLEEPER TRAIN INTERIOR (2-Tier Bunks, 10 Animated Curtains, Bathroom!)
   // =========================================================================
   const z2 = new THREE.Group();
-  z2.position.set(380, 0, 0);
+  z2.position.set(120, 0, 0);
   root.add(z2);
 
-  const dryGround = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), toonMat('#fff5db', texCracked, { roughness: 0.95 }));
-  dryGround.rotation.x = -Math.PI / 2;
-  dryGround.receiveShadow = true;
-  z2.add(dryGround);
+  // Floor & classic Thai Sleeper Train Red Carpet Aisle Runner!
+  const carFloor = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 26), toonMat('#ffffff', texPlank));
+  carFloor.rotation.x = -Math.PI / 2; carFloor.position.set(0, 0, -3.5); carFloor.receiveShadow = true; z2.add(carFloor);
+  addMesh(z2, new THREE.PlaneGeometry(1.75, 24), toonMat('#b91c1c', null, { roughness: 0.92 }), 0, 0.015, -3.5, -Math.PI / 2, 0, 0, false);
+  // Gold border trim stripes along red aisle carpet
+  addMesh(z2, new THREE.PlaneGeometry(0.08, 24), toonMat('#facc15'), -0.82, 0.018, -3.5, -Math.PI / 2, 0, 0, false);
+  addMesh(z2, new THREE.PlaneGeometry(0.08, 24), toonMat('#facc15'),  0.82, 0.018, -3.5, -Math.PI / 2, 0, 0, false);
 
-  createDistantTreeline(z2);
+  // Left/Right Cabin Walls, Curved Cream Ceiling & Overhead Ceiling Light Strip
+  addMesh(z2, new THREE.BoxGeometry(0.18, 3.6, 26), toonMat('#7a5030', texWood), -2.55, 1.8, -3.5);
+  addMesh(z2, new THREE.BoxGeometry(0.18, 3.6, 26), toonMat('#7a5030', texWood),  2.55, 1.8, -3.5);
+  addMesh(z2, new THREE.BoxGeometry(5.3, 0.22, 26), toonMat('#e2e8f0'), 0, 3.55, -3.5);
+  const ceilingStripMat = new THREE.MeshBasicMaterial({ color: '#fde68a' });
+  addMesh(z2, new THREE.BoxGeometry(0.42, 0.06, 22), ceilingStripMat, 0, 3.42, -3.5, 0, 0, 0, false);
 
-  addMesh(z2, roundedBoxGeo(46, 0.24, 0.65, 0.08), toonMat('#c9ab72'), 0, 0.10, -4.5);
-  addMesh(z2, roundedBoxGeo(0.65, 0.24, 34, 0.08), toonMat('#c9ab72'), -5.5, 0.10, -4.0);
-  for (let i = 0; i < 18; i++) {
-    const gx = -8 + i * 0.95, gz = -4.5 + ((i % 3) - 1) * 0.25;
-    addMesh(z2, new THREE.ConeGeometry(0.16, 0.55, 6), toonMat('#d4b85e'), gx, 0.28, gz, 0, i, (i % 2 ? 0.18 : -0.18));
+  // Interior Controllable Sleeper Lights (dim romantic amber -> FLASHES BRIGHT WHITE!)
+  const interiorMainLight = new THREE.PointLight('#ffdf9e', 6.0, 18);
+  interiorMainLight.position.set(0, 2.95, 0.2);
+  z2.add(interiorMainLight);
+
+  const aisleLight = new THREE.PointLight('#ffe7ba', 5.5, 18);
+  aisleLight.position.set(0, 2.95, -8.5);
+  z2.add(aisleLight);
+
+  // --- 10 ANIMATED SLEEPER BUNKS & CURTAINS (5 Left, 5 Right along z = 0, -2.5, -5.0, -7.5, -10.0) ---
+  const matFrame = toonMat('#334155', null, { roughness: 0.45, metalness: 0.35 });
+  const matMattress = toonMat('#f8fafc', null, { roughness: 0.9 });
+  const matBlanket = toonMat('#1d4ed8', null, { roughness: 0.9 });
+  const matCurtain = toonMat('#3b5998', null, { roughness: 0.85 });
+  const matCurtainHero = toonMat('#991b1b', null, { roughness: 0.85 });
+
+  // Hero Shaking Bunk Group (Left Lower Bunk #0 at x = -1.7, z = 0.0)
+  const heroBunkGroup = new THREE.Group();
+  heroBunkGroup.position.set(-1.68, 0, 0.0);
+  z2.add(heroBunkGroup);
+  addMesh(heroBunkGroup, roundedBoxGeo(1.45, 0.22, 2.15, 0.04), matFrame, 0, 0.45, 0);
+  addMesh(heroBunkGroup, roundedBoxGeo(1.38, 0.18, 2.05, 0.05), matMattress, 0, 0.62, 0);
+  addMesh(heroBunkGroup, roundedBoxGeo(1.34, 0.12, 1.35, 0.05), matBlanket, 0, 0.72, 0.28);
+  addMesh(heroBunkGroup, roundedBoxGeo(0.75, 0.16, 0.42, 0.06), toonMat('#fef3c7'), 0, 0.76, -0.72);
+  // Warm bedside reading lamp inside bunk
+  addMesh(heroBunkGroup, new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.58, 1.48, -0.75, 0, 0, 0, false);
+
+  // Upper bunk above hero bunk
+  addMesh(z2, roundedBoxGeo(1.45, 0.18, 2.15, 0.04), matFrame, -1.68, 1.85, 0.0);
+
+  // Build all 10 animated curtains (index 0 = Grandma's bunk RIGHT #0; index 1..9 = other 9 bunks!)
+  const curtains = [];
+  const bunkPositions = [
+    // [side (-1 left / +1 right), zPos, isGrandma]
+    [ 1,  0.0, true],   // Curtain 0: Grandma's curtain RIGHT across from Golf & Koi!
+    [-1, -2.5, false],
+    [ 1, -2.5, false],
+    [-1, -5.0, false],
+    [ 1, -5.0, false],
+    [-1, -7.5, false],
+    [ 1, -7.5, false],
+    [-1, -10.0, false],
+    [ 1, -10.0, false],
+    [-1,  0.0, false],  // Curtain 9: Golf & Koi's own hero bunk curtain
+  ];
+
+  for (const [side, bz, isGrandma] of bunkPositions) {
+    // Bunk bed frame + mattress (skip duplicating hero bunk at [-1, 0])
+    if (!(side === -1 && bz === 0)) {
+      addMesh(z2, roundedBoxGeo(1.42, 0.20, 2.10, 0.04), matFrame, side * 1.68, 0.45, bz);
+      addMesh(z2, roundedBoxGeo(1.34, 0.16, 2.00, 0.05), matMattress, side * 1.68, 0.60, bz);
+      addMesh(z2, roundedBoxGeo(1.42, 0.18, 2.10, 0.04), matFrame, side * 1.68, 1.85, bz);
+      addMesh(z2, roundedBoxGeo(1.34, 0.16, 2.00, 0.05), matMattress, side * 1.68, 2.00, bz);
+    }
+
+    // Two sliding curtain panels per berth (front & back halves that slide apart cleanly!)
+    const curX = side * 0.96;
+    const matC = isGrandma ? matCurtainHero : matCurtain;
+    const panelF = addMesh(z2, new THREE.BoxGeometry(0.05, 1.42, 1.04), matC, curX, 1.15, bz + 0.52);
+    const panelB = addMesh(z2, new THREE.BoxGeometry(0.05, 1.42, 1.04), matC, curX, 1.15, bz - 0.52);
+    curtains.push({ panelF, panelB, bz, isGrandma, isHero: (side === -1 && bz === 0) });
   }
 
-  const hutRig = new THREE.Group();
-  hutRig.position.set(-4.2, 0, -7.2);
-  hutRig.rotation.y = 0.42;
-  hutRig.add(glbHut);
-  z2.add(hutRig);
+  // Grilled Chicken Feast sitting on Golf & Koi's bunk tray table!
+  const chickenFeast = createGrilledChickenFeast(z2, -1.30, 0.72, 0.18);
+  chickenFeast.group.visible = false;
 
-  const palmCoords = [[-9.5, -13], [-5.2, -15], [0.8, -14.5], [5.8, -13.5], [10.2, -12], [-12.5, -10]];
-  for (let i = 0; i < palmCoords.length; i++) {
-    const p = glbPalm.clone(true);
-    p.position.set(palmCoords[i][0], 0, palmCoords[i][1]);
-    p.rotation.y = i * 1.1;
-    p.scale.setScalar(0.92 + (i % 3) * 0.14);
-    z2.add(p);
-  }
+  // --- FAR END OF SLEEPER CAR: OCCUPIED BATHROOM DOOR + ROOSTER IN BASKET (z = -12.6) ---
+  addMesh(z2, new THREE.BoxGeometry(5.1, 3.55, 0.20), toonMat('#475569'), 0, 1.78, -13.2);
+  // Metallic train bathroom door
+  addMesh(z2, roundedBoxGeo(1.22, 2.18, 0.12, 0.04), toonMat('#cbd5e1', null, { roughness: 0.4, metalness: 0.35 }), 0, 1.09, -13.05);
+  addMesh(z2, new THREE.SphereGeometry(0.06, 8, 8), toonMat('#334155'), 0.44, 1.05, -12.96);
 
-  const buffaloRig = new THREE.Group();
-  buffaloRig.position.set(0.65, 0, -1.95);
-  buffaloRig.rotation.y = -Math.PI * 0.45;
-  buffaloRig.add(glbBuffalo);
-  z2.add(buffaloRig);
+  // Glowing red "ห้องน้ำ (ไม่ว่าง)" sign right above bathroom door!
+  const wcSign = makeCanvasBoard((ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, 18); ctx.fill();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.textAlign = 'center';
+    ctx.font = '900 54px "Kanit", sans-serif';
+    ctx.fillText('🚽 ห้องน้ำ • ไม่ว่าง!', w / 2, h * 0.66);
+  }, 1.65, 0.44, 560, 150);
+  wcSign.position.set(0, 2.48, -13.04);
+  z2.add(wcSign);
 
-  const passingCloud = createDynamicCloud(z2, 0, 9.2, -16);
-  passingCloud.group.scale.setScalar(1.35);
-
-  const rainField = createRainCurtain(z2, 0, 0);
+  // Standing-ticket props: Rooster inside bamboo basket + Rice Sack + Plara Jar!
+  const standingProps = createStandingCrowdProps(z2, glbRooster, 0, 0, -11.4);
 
   // =========================================================================
-  // ZONE 3 (x = 660): CLOUD-SEEDING SANDWICH ARENA & PILOT COCKPIT
+  // ZONE 3 (x = 240): BRIGHT CLEAN 3D POP-UP CARDS STAGE (Checklist, Ticket, Dictionary)
   // =========================================================================
   const z3 = new THREE.Group();
-  z3.position.set(660, 0, 0);
+  z3.position.set(240, 0, 0);
   root.add(z3);
-
-  const seedCloud = createDynamicCloud(z3, 0, 2.2, -2.5);
-
-  const planeTop = new THREE.Group();
-  planeTop.add(glbPlane.clone(true));
-  planeTop.scale.setScalar(1.32);
-  z3.add(planeTop);
-
-  const planeBot = new THREE.Group();
-  planeBot.add(glbPlane.clone(true));
-  planeBot.scale.setScalar(1.32);
-  z3.add(planeBot);
-
-  const cockpit = createCockpitStage(z3, 22, 0, 0);
-  const cockpitLight = new THREE.PointLight('#fff5db', 4.8, 8);
-  cockpitLight.position.set(22, 2.1, 1.4);
-  z3.add(cockpitLight);
+  const bgWall3 = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), toonMat('#f8fafc'));
+  bgWall3.position.set(0, 3.0, -3.0);
+  bgWall3.userData.hideInNd = true;
+  z3.add(bgWall3);
+  const cardsStage = createPopUpCards(z3);
 
   // =========================================================================
-  // ZONE 4 (x = 840): RUSTIC THAI KITCHEN WITH WALL-MOUNTED SHELF
+  // VFX SYSTEM
   // =========================================================================
-  const z4 = new THREE.Group();
-  z4.position.set(840, 0, 0);
-  root.add(z4);
-
-  const kFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), toonMat('#ffffff', texPlank));
-  kFloor.rotation.x = -Math.PI / 2; kFloor.receiveShadow = true; z4.add(kFloor);
-  addMesh(z4, new THREE.BoxGeometry(12, 5.5, 0.22), toonMat('#b08358', texWood), 0, 2.75, -2.2);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#9e7249', texWood), -4.2, 2.75, 0);
-  addMesh(z4, new THREE.BoxGeometry(0.22, 5.5, 10), toonMat('#9e7249', texWood),  4.2, 2.75, 0);
-
-  const kitchenLight = new THREE.PointLight('#ffebd0', 11.5, 18);
-  kitchenLight.position.set(0.1, 2.8, 1.4);
-  z4.add(kitchenLight);
-
-  addMesh(z4, roundedBoxGeo(3.2, 0.10, 0.64, 0.03), toonMat('#cc905c', texWood), 0, 1.02, -1.80);
-  addMesh(z4, new THREE.BoxGeometry(0.10, 0.42, 0.46), toonMat('#734c2e'), -1.15, 0.78, -1.86);
-  addMesh(z4, new THREE.BoxGeometry(0.10, 0.42, 0.46), toonMat('#734c2e'),  1.15, 0.78, -1.86);
-
-  addMesh(z4, roundedBoxGeo(0.46, 0.28, 0.20, 0.04), toonMat('#dc2626'), -1.02, 1.21, -1.82);
-  addMesh(z4, new THREE.CylinderGeometry(0.07, 0.09, 0.36, 12), toonMat('#78350f'), 0.96, 1.25, -1.80);
-  addMesh(z4, new THREE.CylinderGeometry(0.11, 0.13, 0.32, 12), new THREE.MeshBasicMaterial({ color: '#fde047' }), -0.60, 1.23, -1.88);
-
-  const jarRig = new THREE.Group();
-  jarRig.position.set(0.34, 1.07, -1.72);
-  z4.add(jarRig);
-  jarRig.add(glbJar);
-
-  const jarLabel = createLabelPlane('เกลือ', '', { w: 0.22, h: 0.14, bg: '#fef3c7', fg: '#1e293b', border: '#92400e' });
-  jarLabel.position.set(0, 0.21, 0.22);
-  jarRig.add(jarLabel);
-
-  const saltClump = new THREE.Group();
-  saltClump.position.set(0, 0.41, 0);
-  jarRig.add(saltClump);
-  const matClump = toonMat('#f8fafc', null, { roughness: 0.85 });
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.095, 0), matClump, -0.03, 0.02, 0.01);
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.085, 0), matClump,  0.04, 0.03, -0.01);
-  addMesh(saltClump, new THREE.DodecahedronGeometry(0.075, 0), matClump,  0.00, 0.06, 0.02);
-
-  const jarLid = new THREE.Group();
-  jarLid.position.set(0, 0.46, 0);
-  jarRig.add(jarLid);
-  addMesh(jarLid, new THREE.CylinderGeometry(0.15, 0.17, 0.045, 16), toonMat('#7c3a1d'), 0, 0, 0);
-  addMesh(jarLid, new THREE.SphereGeometry(0.045, 10, 8), toonMat('#7c3a1d'), 0, 0.045, 0);
-
-  const rainKitchen = createRainCurtain(z4, 0, 0.4);
-
-  // =========================================================================
-  // ZONE 5 (x = 980): MACRO SCIENCE — SALT CUBE INSIDE CLEAR DROPLET
-  // =========================================================================
-  const z5 = new THREE.Group();
-  z5.position.set(980, 0, 0);
-  root.add(z5);
-  const saltSci = createSaltScienceRig(z5);
-
   const vfx = new VfxSystem(scene);
-  vfx.addLoop('dust', [0.76, 0.30, -0.22], { count: 42, spread: [1.0, 2.2, 0.9], color: '#ffffff', activeRange: [0, 105] });
-  vfx.addLoop('dust', [0.76, 0.30, -0.22], { count: 42, spread: [1.0, 2.2, 0.9], color: '#ffffff', activeRange: [560, 635] });
-  vfx.addLoop('smokeStream', [660, 2.2, -2.5], { count: 28, spread: [5.2, 2.8, 1.8], color: '#e2e8f0', activeRange: [964, 1132] });
-  vfx.addBurst('sparks', 750, [660, 2.2, -2.5], { duration: 30, count: 20, scale: 0.9, color: '#ffffff' });
-  vfx.addBurst('sparks', 1930, [840.34, 1.54, -1.72], { duration: 28, count: 20, scale: 0.72, color: '#fde047' });
+  vfx.addBurst('sparks', 1272, [120.85, 1.45, 0.0],  { duration: 24, count: 18, scale: 0.75, color: '#fde047' }); // Grandma curtain burst!
+  vfx.addBurst('sparks', 1430, [120.0, 1.65, -3.5],  { duration: 28, count: 24, scale: 0.90, color: '#38bdf8' }); // 10 curtains burst!
+  vfx.addBurst('sparks', 1538, [120.0, 2.25, 0.0],   { duration: 24, count: 22, scale: 0.85, color: '#ffffff' }); // Light switch flash!
+  vfx.addBurst('sparks', 1938, [240.82, 1.45, 0.08], { duration: 26, count: 22, scale: 0.80, color: '#ec4899' }); // Heart ticket punch!
 
   return {
     hemi, sun, fillLight, sky, clouds, vfx,
-    cargoStage, aerialPlane, skySaltGroup, skySaltFlakes,
-    buffaloRig, passingCloud, rainField,
-    seedCloud, planeTop, planeBot, cockpit,
-    jarLid, saltClump, rainKitchen, saltSci,
+    trainGroup, extScenery, zoomWindowGlow,
+    interiorMainLight, aisleLight, ceilingStripMat,
+    heroBunkGroup, curtains, chickenFeast, standingProps,
+    cardsStage,
   };
 }
 
@@ -680,80 +521,60 @@ export function updateWorld(refs, W, f, camera) {
   refs.clouds.update(f, W.zoneX || 0);
   refs.vfx.update(f);
 
-  refs.cargoStage.group.visible = Boolean(W.showCargo);
-  if (W.showCargo) {
-    refs.cargoStage.pourSack.rotation.z = -2.12 + Math.sin(f * 0.25) * 0.08;
-    refs.cargoStage.saltStream.scale.set(1 + Math.sin(f * 0.6) * 0.12, 1, 1);
-  }
-  refs.aerialPlane.visible = Boolean(W.showAerialPlane);
-  if (W.showAerialPlane) {
-    refs.aerialPlane.position.set(W.planeX ?? 0, W.planeY ?? 1.2, W.planeZ ?? -7.5);
-    refs.aerialPlane.rotation.set(W.planeRx ?? 0, W.planeRy ?? 0.4, W.planeRz ?? -0.14);
-  }
-  refs.skySaltGroup.visible = Boolean(W.showSkySalt);
-  if (W.showSkySalt) {
-    for (const fl of refs.skySaltFlakes) {
-      fl.m.rotation.set(f * 0.08 + fl.phase, f * 0.1, 0);
-      fl.m.position.y = fl.sy - ((f * 0.015 + fl.phase) % 2.4) + 1.2;
-    }
+  // Zone 1: Speeding Train Vibration & Scrolling Scenery
+  if (W.zoneX === 0) {
+    refs.trainGroup.position.y = 0.30 + Math.sin(f * 0.9) * 0.025;
+    refs.extScenery.position.x = -((f * 0.42) % 23);
+    refs.zoomWindowGlow.material.opacity = W.isNightTrain ? 0.85 : 0.15;
   }
 
-  refs.passingCloud.group.position.x = -6 + ((f * 0.03) % 14);
-  refs.buffaloRig.visible = W.showBuffalo !== false;
-  refs.rainField.group.visible = Boolean(W.showFieldRain);
-  if (W.showFieldRain) {
-    for (const r of refs.rainField.streaks) {
-      r.m.position.y = ((r.ry - f * r.spd) % 7 + 7) % 7;
-    }
-  }
+  // Zone 2: Sleeper Car Lighting, Bed Shake, Curtain Opening & Chicken Swap!
+  if (W.zoneX === 120) {
+    const bright = Boolean(W.cabinBright);
+    refs.interiorMainLight.intensity = bright ? 12.5 : 4.2;
+    refs.interiorMainLight.color.set(bright ? '#ffffff' : '#ffb86c');
+    refs.aisleLight.intensity = bright ? 11.5 : 3.2;
+    refs.aisleLight.color.set(bright ? '#ffffff' : '#ffb86c');
+    refs.ceilingStripMat.color.set(bright ? '#ffffff' : '#fbbf24');
 
-  // Deep storm-black darkening + planes cleanly separated in front of cloud (zero clipping!)
-  const cScale = W.cloudScale ?? 1.0;
-  refs.seedCloud.group.scale.setScalar(Math.max(0.01, cScale));
-  refs.seedCloud.group.position.y = 2.2 + Math.sin(f * 0.08) * 0.12;
-  const darkAmt = W.cloudDark ?? 0;
-  refs.seedCloud.uniforms.uTopColor.value.setRGB(1.0 - darkAmt * 0.78, 1.0 - darkAmt * 0.75, 1.0 - darkAmt * 0.68);
-  refs.seedCloud.uniforms.uBotColor.value.setRGB(0.65 - darkAmt * 0.58, 0.76 - darkAmt * 0.67, 0.89 - darkAmt * 0.76);
+    // Comic rhythmic bunk bed shake during "เตียงก็สั่น"
+    const sh = W.bedShake ?? 0;
+    refs.heroBunkGroup.position.x = -1.68 + Math.sin(f * 1.8) * 0.045 * sh;
+    refs.heroBunkGroup.position.y = Math.abs(Math.cos(f * 1.8)) * 0.03 * sh;
 
-  refs.planeTop.visible = Boolean(W.showSandwich);
-  refs.planeBot.visible = Boolean(W.showSandwich);
-  if (W.showSandwich) {
-    const u = W.sandwichU ?? 0.5;
-    refs.planeTop.position.set(-3.4 + u * 6.8, 4.15, -0.35);
-    refs.planeTop.rotation.set(0, Math.PI * 0.5, 0.08);
-    refs.planeBot.position.set(3.4 - u * 6.8, 0.25, -0.25);
-    refs.planeBot.rotation.set(0, -Math.PI * 0.5, -0.08);
-  }
+    // Animated sliding bunk curtains!
+    for (const c of refs.curtains) {
+      let openAmt = 0;
+      if (c.isHero) openAmt = W.heroCurtainOpen ?? 1;
+      else if (c.isGrandma) openAmt = W.grandmaCurtainOpen ?? 0;
+      else openAmt = W.allCurtainsOpen ?? 0;
 
-  refs.cockpit.prop.rotation.z = f * 0.95;
-
-  const lidOpen = W.lidOpen ?? 0;
-  refs.jarLid.position.set(lidOpen * 0.24, 0.46 + lidOpen * 0.20, -lidOpen * 0.08);
-  refs.jarLid.rotation.z = -lidOpen * 0.52;
-  refs.rainKitchen.group.visible = Boolean(W.showKitchenRain);
-  if (W.showKitchenRain) {
-    for (const r of refs.rainKitchen.streaks) {
-      r.m.position.y = ((r.ry - f * r.spd) % 6 + 6) % 6;
-    }
-  }
-
-  if (W.inScience) {
-    const pull = W.sciencePull ?? 0;
-    const drop = W.scienceDrop ?? 0;
-    const fallY = 2.0 - drop * drop * 4.8;
-    refs.saltSci.saltCube.visible = true;
-    refs.saltSci.saltCube.position.y = fallY;
-    refs.saltSci.saltCube.rotation.set(f * 0.04, f * 0.06, 0.2);
-
-    for (const td of refs.saltSci.tinyDrops) {
-      const r = td.rad * (1 - pull * 0.88);
-      const a = td.phi + f * 0.05;
-      td.m.position.set(Math.cos(a) * r, 2.0 + td.yOff * (1 - pull * 0.85), Math.sin(a) * r * 0.5);
-      td.m.visible = pull < 0.92;
+      const scaleZ = Math.max(0.14, 1.0 - openAmt * 0.86);
+      c.panelF.scale.z = scaleZ;
+      c.panelB.scale.z = scaleZ;
+      c.panelF.position.z = c.bz + 0.52 + openAmt * 0.44;
+      c.panelB.position.z = c.bz - 0.52 - openAmt * 0.44;
     }
 
-    const swell = Math.max(0.01, Math.min(1.22, pull * 1.22));
-    refs.saltSci.bigDrop.scale.setScalar(swell);
-    refs.saltSci.bigDrop.position.y = fallY;
+    // Chicken feast visibility & whole -> bone skeleton swap!
+    refs.chickenFeast.group.visible = Boolean(W.showChicken);
+    refs.chickenFeast.wholeChicken.visible = !W.chickenEaten;
+    refs.chickenFeast.bones.visible = Boolean(W.chickenEaten);
+
+    // Rooster in basket lively head-bob animation!
+    refs.standingProps.roosterRig.position.y = 0.22 + Math.abs(Math.sin(f * 0.32)) * 0.05;
+    refs.standingProps.roosterRig.rotation.y = Math.sin(f * 0.14) * 0.35;
+  }
+
+  // Zone 3: Pop-Up Cards gentle float & Heart Punch Pop!
+  if (W.zoneX === 240) {
+    refs.cardsStage.checklist.position.y = 1.9 + Math.sin(f * 0.10) * 0.04;
+    refs.cardsStage.ticketGroup.position.y = 1.9 + Math.sin(f * 0.12) * 0.04;
+    refs.cardsStage.ticketGroup.rotation.z = Math.sin(f * 0.07) * 0.03;
+    refs.cardsStage.dictCard.position.y = 1.9 + Math.sin(f * 0.10) * 0.04;
+
+    const hp = W.heartPunchScale ?? 0;
+    refs.cardsStage.heartPunch.visible = hp > 0.01;
+    refs.cardsStage.heartPunch.scale.setScalar(Math.max(0.01, hp));
   }
 }
