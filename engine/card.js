@@ -1,6 +1,6 @@
-// V10 Minimal White-Head Stick-Limb 2D Character Rig (Exact Reference Video Standard!)
-// Pure white oval head (no nose!), cool crescent rim shading, narrow capsule torso,
-// sleek curved dark stick arms/legs with dark round hands/feet, glossy black hair backView!
+// V10.5 Minimal White-Head Stick-Limb 2D Character Rig (Sleeper Train Episode Upgrade)
+// Supports: Golf, Koi (casual + railway conductor), Grandma (curlers + glasses), Passengers,
+// Poses: beg (praying + tears), shush, giggle, punchTicket, cryStand, peek, pour, nap, slam, etc.
 import * as THREE from 'three';
 
 const CW = 512;
@@ -41,7 +41,7 @@ function drawDarkHand(ctx, x, y, type = 'dot', angle = 0) {
   if (type === 'pointUp') {
     ctx.beginPath(); ctx.arc(0, 2, 11, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -25); ctx.stroke();
   } else if (type === 'open') {
     ctx.beginPath(); ctx.arc(0, 3, 11, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = 5.5;
@@ -49,7 +49,6 @@ function drawDarkHand(ctx, x, y, type = 'dot', angle = 0) {
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 20, -Math.cos(a) * 20); ctx.stroke();
     }
   } else {
-    // Signature clean dark round mitten hand from reference video!
     ctx.beginPath();
     ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
     ctx.fill();
@@ -64,6 +63,41 @@ function drawDarkFoot(ctx, x, y, dir = 1) {
   ctx.ellipse(dir * 9, 0, 18, 9, 0, 0, Math.PI * 2);
   ctx.fillStyle = INK;
   ctx.fill();
+  ctx.restore();
+}
+
+function drawTicketPuncher(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.35);
+  // Metallic railway ticket punch pliers (คีมตอกตั๋วรถไฟ)
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 6;
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.roundRect(-10, -34, 24, 34, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.roundRect(-14, 0, 11, 34, 5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(4, 0, 11, 34, 5); ctx.fill(); ctx.stroke();
+  // Pivot bolt
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.arc(2, -4, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiniTicket(ctx, x, y, tilt = -0.12) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.beginPath();
+  ctx.roundRect(-48, -28, 96, 56, 6);
+  strokeFill(ctx, '#fef3c7', 5.5);
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(-40, -20, 80, 40);
+  ctx.fillStyle = '#b91c1c';
+  ctx.textAlign = 'center';
+  ctx.font = '800 22px "Kanit", sans-serif';
+  ctx.fillText('ปี้รถไฟ', 0, 6);
   ctx.restore();
 }
 
@@ -88,10 +122,10 @@ function drawManualBooklet(ctx, x, y, tilt = -0.05) {
 }
 
 export class Card {
-  constructor({ outfit = {}, height = 1.74, maxYaw = 0.42 } = {}) {
+  constructor({ outfit = {}, height = 1.72, maxYaw = 0.42 } = {}) {
     this.outfit = {
-      skin: '#ffffff',            // Pure crisp white head (reference standard!)
-      skinShadow: '#d8e0eb',      // Pale cool crescent rim shading
+      skin: '#ffffff',
+      skinShadow: '#d8e0eb',
       shirt: '#2563eb',
       shirtShade: '#1d4ed8',
       pattern: 'none',
@@ -99,6 +133,7 @@ export class Card {
       sashColor: null,
       collar: '#ffffff',
       hair: '#1c1817',
+      hairStyle: 'tuft',
       accessory: 'none',
       accentColor: '#eab308',
       scaleX: 1,
@@ -124,12 +159,11 @@ export class Card {
     const geo = new THREE.PlaneGeometry(planeW, planeH);
     geo.translate(0, planeH * 0.48, 0);
 
-    // High emissive lift (0.55) keeps the white head crisp and readable in BOTH bright sun & dark rain!
     this.material = new THREE.MeshStandardMaterial({
       map: this.texture,
       emissiveMap: this.texture,
       emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.56,
       transparent: true,
       alphaTest: 0.42,
       roughness: 0.92,
@@ -152,15 +186,30 @@ export class Card {
     this.group.add(this.mesh);
   }
 
+  _drawBackHairLayer(ctx, o, hx, hy, rx, ry) {
+    // Drawn behind white head so long female hair frames the face naturally
+    if (o.hairStyle === 'femaleLong') {
+      ctx.beginPath();
+      ctx.ellipse(hx, hy + 26, rx + 14, ry + 36, 0, 0, Math.PI * 2);
+      strokeFill(ctx, o.hair || '#1c1817', 7);
+    } else if (o.hairStyle === 'femaleBun') {
+      ctx.beginPath();
+      ctx.arc(hx + 58, hy - 58, 30, 0, Math.PI * 2);
+      strokeFill(ctx, o.hair || '#1c1817', 6.5);
+    } else if (o.hairStyle === 'grannyBun') {
+      ctx.beginPath();
+      ctx.arc(hx, hy - ry - 12, 30, 0, Math.PI * 2);
+      strokeFill(ctx, '#94a3b8', 6.5);
+    }
+  }
+
   _drawHeadwear(ctx, o, hx, hy, rx, ry, backView) {
     const acc = o.accessory;
 
     if (backView) {
-      // Glossy black hair dome with sleek curved white highlight (exact 0:48–0:52 reference look!)
       ctx.beginPath();
       ctx.ellipse(hx, hy, rx + 2, ry + 2, 0, 0, Math.PI * 2);
       strokeFill(ctx, o.hair || '#1c1817', 7);
-      // Curved top-left specular shine arc
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.lineWidth = 8;
@@ -169,25 +218,92 @@ export class Card {
       ctx.arc(hx, hy, rx * 0.72, Math.PI * 1.12, Math.PI * 1.46);
       ctx.stroke();
       ctx.restore();
-    }
-
-    if (acc === 'ngob' || acc === 'strawHat') {
-      ctx.save();
-      ctx.translate(hx, hy - ry * 0.66);
-      if (!backView) {
-        // Thin chin strap
+    } else {
+      // Front bangs / hair tuft
+      if (o.hairStyle === 'femaleLong' || o.hairStyle === 'femaleBun') {
         ctx.beginPath();
-        ctx.moveTo(-rx * 0.68, 22);
-        ctx.quadraticCurveTo(0, ry * 1.76, rx * 0.68, 22);
-        ctx.strokeStyle = '#7a4f2b';
-        ctx.lineWidth = 4;
+        ctx.arc(hx, hy - 8, rx + 4, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.quadraticCurveTo(hx + 28, hy - 44, hx, hy - 34);
+        ctx.quadraticCurveTo(hx - 28, hy - 44, hx - rx - 2, hy - 14);
+        ctx.closePath();
+        strokeFill(ctx, o.hair || '#1c1817', 6.5);
+        // Cute pink hairpin bow (when not wearing conductor cap)
+        if (acc === 'none') {
+          ctx.beginPath();
+          ctx.ellipse(hx + 56, hy - 52, 16, 10, 0.35, 0, Math.PI * 2);
+          strokeFill(ctx, '#f472b6', 4.5);
+        }
+      } else if (o.hairStyle === 'grannyBun') {
+        ctx.beginPath();
+        ctx.arc(hx, hy - 8, rx + 4, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.quadraticCurveTo(hx, hy - 36, hx - rx - 2, hy - 14);
+        ctx.closePath();
+        strokeFill(ctx, '#94a3b8', 6.5);
+      } else if (o.hairStyle === 'tuft' && acc === 'none') {
+        // Minimal cute hair cowlick tuft on top of white head
+        ctx.beginPath();
+        ctx.moveTo(hx - 18, hy - ry + 4);
+        ctx.quadraticCurveTo(hx - 6, hy - ry - 24, hx + 16, hy - ry - 12);
+        ctx.quadraticCurveTo(hx + 26, hy - ry - 26, hx + 32, hy - ry + 6);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
         ctx.stroke();
       }
-      // Underside brim
+    }
+
+    if (acc === 'curlers') {
+      // Classic Thai Grandma Hair Curlers + Round Reading Glasses!
+      const cols = ['#f472b6', '#38bdf8', '#f472b6'];
+      const pos = [[-46, -ry - 4, -0.32], [0, -ry - 14, 0], [46, -ry - 4, 0.32]];
+      pos.forEach(([cx, cy, rot], idx) => {
+        ctx.save();
+        ctx.translate(hx + cx, hy + cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.roundRect(-20, -13, 40, 26, 9);
+        strokeFill(ctx, cols[idx], 5);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-10, 10); ctx.moveTo(10, -10); ctx.lineTo(10, 10); ctx.stroke();
+        ctx.restore();
+      });
+      if (!backView) {
+        // Round granny spectacles
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.arc(hx - 24, hy - 2, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 24, hy - 2, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx - 6, hy - 2); ctx.lineTo(hx + 6, hy - 2); ctx.stroke();
+      }
+    } else if (acc === 'conductorCap' || acc === 'officerCap') {
+      // Crisp Official Thai Railway Conductor / Officer Cap with Gold Wing Badge!
+      ctx.save();
+      ctx.translate(hx, hy - ry * 0.58);
       ctx.beginPath();
-      ctx.ellipse(0, 14, rx * 1.54, 24, 0, 0, Math.PI * 2);
+      ctx.moveTo(-rx * 1.04, 6);
+      ctx.quadraticCurveTo(-rx * 1.14, -48, 0, -56);
+      ctx.quadraticCurveTo(rx * 1.14, -48, rx * 1.04, 6);
+      ctx.closePath();
+      strokeFill(ctx, '#1e3a5f', 6.5);
+      // Gold stripe band
+      ctx.beginPath(); ctx.roundRect(-rx * 1.0, -4, rx * 2.0, 15, 5);
+      strokeFill(ctx, '#0f172a', 5.5);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-rx * 0.96, 1, rx * 1.92, 4);
+      if (!backView) {
+        ctx.beginPath(); ctx.ellipse(0, 11, rx * 0.92, 12, 0, 0, Math.PI);
+        strokeFill(ctx, '#0f172a', 5.5);
+        // Railway emblem crest
+        ctx.beginPath(); ctx.arc(0, -26, 12, 0, Math.PI * 2);
+        strokeFill(ctx, '#facc15', 4.5);
+      }
+      ctx.restore();
+    } else if (acc === 'ngob' || acc === 'strawHat') {
+      ctx.save();
+      ctx.translate(hx, hy - ry * 0.66);
+      ctx.beginPath(); ctx.ellipse(0, 14, rx * 1.54, 24, 0, 0, Math.PI * 2);
       strokeFill(ctx, '#b8863c', 6.5);
-      // Conical woven Ngob dome
       ctx.beginPath();
       ctx.moveTo(-rx * 1.52, 12);
       ctx.quadraticCurveTo(-rx * 0.56, -54, 0, -68);
@@ -195,71 +311,10 @@ export class Card {
       ctx.quadraticCurveTo(0, 28, -rx * 1.52, 12);
       ctx.closePath();
       strokeFill(ctx, '#ebbf5e', 6.5);
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = 'rgba(130, 82, 20, 0.20)';
-      ctx.fillRect(0, -76, rx * 1.7, 120);
-      ctx.strokeStyle = 'rgba(120, 74, 22, 0.34)';
-      ctx.lineWidth = 3;
-      for (const k of [-0.95, -0.45, 0, 0.45, 0.95]) {
-        ctx.beginPath(); ctx.moveTo(0, -66); ctx.quadraticCurveTo(k * rx * 0.68, -18, k * rx * 1.32, 20); ctx.stroke();
-      }
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(0, -65, 9, 0, Math.PI * 2);
-      strokeFill(ctx, '#9c6827', 4.5);
-      ctx.restore();
-    } else if (acc === 'aviator') {
-      ctx.save();
-      ctx.translate(hx, hy);
-      ctx.beginPath();
-      ctx.arc(0, -6, rx + 5, Math.PI * 0.96, Math.PI * 2.04);
-      ctx.lineTo(rx + 6, 40);
-      ctx.quadraticCurveTo(rx, 54, rx - 14, 40);
-      ctx.lineTo(rx - 14, -6);
-      ctx.quadraticCurveTo(0, -40, -rx + 14, -6);
-      ctx.lineTo(-rx + 14, 40);
-      ctx.quadraticCurveTo(-rx, 54, -rx - 6, 40);
-      ctx.closePath();
-      strokeFill(ctx, '#634129', 6.5);
-
-      if (!backView) {
-        ctx.beginPath();
-        ctx.roundRect(-rx - 5, -ry * 0.72, (rx + 5) * 2, 14, 5);
-        strokeFill(ctx, '#231b18', 5);
-        for (const gx of [-30, 30]) {
-          ctx.beginPath(); ctx.ellipse(gx, -ry * 0.66, 24, 18, 0, 0, Math.PI * 2);
-          strokeFill(ctx, '#94a3b8', 5.5);
-          ctx.beginPath(); ctx.ellipse(gx, -ry * 0.66, 17, 11, 0, 0, Math.PI * 2);
-          strokeFill(ctx, '#bae6fd', 4);
-          ctx.beginPath(); ctx.moveTo(gx - 8, -ry * 0.70); ctx.lineTo(gx - 2, -ry * 0.61);
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke();
-        }
-      }
-      ctx.restore();
-    } else if (acc === 'officerCap') {
-      ctx.save();
-      ctx.translate(hx, hy - ry * 0.56);
-      ctx.beginPath();
-      ctx.moveTo(-rx * 1.02, 6);
-      ctx.quadraticCurveTo(-rx * 1.08, -46, 0, -52);
-      ctx.quadraticCurveTo(rx * 1.08, -46, rx * 1.02, 6);
-      ctx.closePath();
-      strokeFill(ctx, '#1e3a5f', 6.5);
-      ctx.beginPath(); ctx.roundRect(-rx * 1.0, -2, rx * 2.0, 14, 5);
-      strokeFill(ctx, '#0f172a', 5.5);
-      if (!backView) {
-        ctx.beginPath(); ctx.ellipse(0, 10, rx * 0.90, 11, 0, 0, Math.PI);
-        strokeFill(ctx, '#0f172a', 5.5);
-        ctx.beginPath(); ctx.arc(0, -24, 10, 0, Math.PI * 2);
-        strokeFill(ctx, '#facc15', 4);
-      }
       ctx.restore();
     }
   }
 
-  /**
-   * Minimalist Reference-Video Face: NO nose! Small close-set bean eyes + clean readable expressions!
-   */
   _drawFace(ctx, hx, hy, expr, eyeLook, blink, mouthOpen) {
     const lx = (eyeLook?.[0] || 0) * 10;
     const ly = (eyeLook?.[1] || 0) * 6;
@@ -277,7 +332,26 @@ export class Card {
       for (const ex of [exL, exR]) {
         ctx.beginPath(); ctx.arc(ex, eyeY + 4, 10, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
       }
-    } else if (expr === 'laugh' || expr === 'sparkle') {
+    } else if (expr === 'cry' || expr === 'plead') {
+      // Cute pleading watery eyes (>< or glossy teary eyes!)
+      if (expr === 'cry') {
+        ctx.lineWidth = 6.5;
+        ctx.beginPath(); ctx.moveTo(exL - 12, eyeY - 9); ctx.lineTo(exL + 6, eyeY); ctx.lineTo(exL - 12, eyeY + 9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exR + 12, eyeY - 9); ctx.lineTo(exR - 6, eyeY); ctx.lineTo(exR + 12, eyeY + 9); ctx.stroke();
+      } else {
+        for (const ex of [exL, exR]) {
+          ctx.beginPath(); ctx.arc(ex, eyeY, 13, 0, Math.PI * 2);
+          strokeFill(ctx, INK, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 4, eyeY - 4, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex + 4, eyeY + 4, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Puppy-dog pleading eyebrows
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(exL - 14, eyeY - 14); ctx.lineTo(exL + 10, eyeY - 22); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exR - 10, eyeY - 22); ctx.lineTo(exR + 14, eyeY - 14); ctx.stroke();
+      }
+    } else if (expr === 'laugh' || expr === 'sparkle' || expr === 'giggle') {
       ctx.lineWidth = 6.5;
       for (const ex of [exL, exR]) {
         ctx.beginPath(); ctx.arc(ex, eyeY + 6, 11, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
@@ -302,30 +376,27 @@ export class Card {
       ctx.beginPath(); ctx.moveTo(exL - 10, eyeY); ctx.lineTo(exL + 10, eyeY); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(exR - 10, eyeY); ctx.lineTo(exR + 10, eyeY); ctx.stroke();
     } else {
-      // Minimalist small close-set black oval bean eyes!
       for (const ex of [exL, exR]) {
         ctx.beginPath();
         ctx.ellipse(ex + lx * 0.15, eyeY + ly * 0.15, 5.5, 7.5, 0, 0, Math.PI * 2);
         ctx.fillStyle = INK;
         ctx.fill();
       }
-      if (expr === 'focused' || expr === 'furious') {
-        // Straight determined brow slant right over eyes
+      if (expr === 'focused' || expr === 'furious' || expr === 'angry') {
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(exL - 14, eyeY - 16); ctx.lineTo(exL + 12, eyeY - 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exR - 12, eyeY - 8); ctx.lineTo(exR + 14, eyeY - 16); ctx.stroke();
+      } else if (expr === 'deadpan' || expr === 'smug') {
         ctx.lineWidth = 5.5;
-        ctx.beginPath(); ctx.moveTo(exL - 13, eyeY - 14); ctx.lineTo(exL + 11, eyeY - 9); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(exR - 11, eyeY - 9); ctx.lineTo(exR + 13, eyeY - 14); ctx.stroke();
-      } else if (expr === 'smug') {
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(exL - 11, eyeY - 11); ctx.lineTo(exL + 11, eyeY - 11); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(exR - 11, eyeY - 16); ctx.quadraticCurveTo(exR, eyeY - 22, exR + 12, eyeY - 13); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exL - 13, eyeY - 9); ctx.lineTo(exL + 13, eyeY - 9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exR - 13, eyeY - 9); ctx.lineTo(exR + 13, eyeY - 9); ctx.stroke();
       }
     }
 
-    // --- MOUTH (Clean minimalist line or expressive comedic reaction!) ---
+    // --- MOUTH ---
     const my = hy + 30;
     ctx.lineWidth = 5.5;
     if (expr === 'grit') {
-      // Iconic nervous clenched-teeth rectangle from 0:58 of reference video!
       ctx.beginPath();
       ctx.roundRect(hx - 24, my - 10, 48, 22, 9);
       strokeFill(ctx, '#ffffff', 5);
@@ -334,12 +405,11 @@ export class Card {
       ctx.moveTo(hx - 22, my + 1); ctx.lineTo(hx + 22, my + 1);
       for (const tx of [-10, 0, 10]) { ctx.moveTo(hx + tx, my - 9); ctx.lineTo(hx + tx, my + 11); }
       ctx.stroke();
-    } else if (expr === 'shock' || expr === 'panic' || expr === 'sweatBurst') {
+    } else if (expr === 'shock' || expr === 'panic' || expr === 'angry' || expr === 'cry') {
       const r = 11 + mouthOpen * 8;
-      ctx.beginPath(); ctx.ellipse(hx, my + 4, r * 0.85, r, 0, 0, Math.PI * 2);
-      strokeFill(ctx, '#3b1018', 5);
+      ctx.beginPath(); ctx.ellipse(hx, my + 4, r * 0.9, r, 0, 0, Math.PI * 2);
+      strokeFill(ctx, '#4a141c', 5);
     } else if (expr === 'laugh') {
-      // Big cheerful laughing mouth (0:14 reference look!)
       ctx.beginPath();
       ctx.moveTo(hx - 24, my - 6);
       ctx.quadraticCurveTo(hx, my - 2, hx + 24, my - 6);
@@ -352,20 +422,18 @@ export class Card {
       ctx.fillStyle = '#ffffff'; ctx.fillRect(hx - 24, my - 8, 48, 10);
       ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(hx, my + 24, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-    } else if (mouthOpen > 0.28) {
+    } else if (mouthOpen > 0.25) {
       ctx.beginPath(); ctx.ellipse(hx, my + 2, 12, 6 + mouthOpen * 9, 0, 0, Math.PI * 2);
       strokeFill(ctx, '#4a141c', 5);
-    } else if (expr === 'smug' || expr === 'sparkle' || expr === 'sleep') {
+    } else if (expr === 'plead') {
+      ctx.beginPath(); ctx.moveTo(hx - 14, my + 8); ctx.quadraticCurveTo(hx, my - 4, hx + 14, my + 8); ctx.stroke();
+    } else if (expr === 'smug' || expr === 'sparkle' || expr === 'giggle') {
       ctx.beginPath(); ctx.moveTo(hx - 14, my - 2); ctx.quadraticCurveTo(hx, my + 12, hx + 16, my - 3); ctx.stroke();
     } else {
-      // Signature calm flat dash mouth!
       ctx.beginPath(); ctx.moveTo(hx - 11, my + 2); ctx.lineTo(hx + 11, my + 2); ctx.stroke();
     }
   }
 
-  /**
-   * Narrow Capsule Torso (~1.4x narrower than the big white head!)
-   */
   _drawTorso(ctx, o, cx, ty, backView) {
     ctx.save();
     ctx.beginPath();
@@ -379,50 +447,40 @@ export class Card {
 
     ctx.save();
     ctx.clip();
-    // Clean 2-step cel shadow on right edge
     ctx.fillStyle = o.shirtShade || 'rgba(0,0,0,0.20)';
     ctx.fillRect(cx + 16, ty - 95, 55, 200);
 
     if (!backView) {
-      if (o.pattern === 'vest') {
-        ctx.fillStyle = o.vestColor || '#1e293b';
+      if (o.pattern === 'vest' || o.pattern === 'conductor') {
+        ctx.fillStyle = o.vestColor || '#1e3a5f';
         ctx.fillRect(cx - 58, ty - 80, 38, 175);
         ctx.fillRect(cx + 20, ty - 80, 38, 175);
         ctx.beginPath();
         ctx.moveTo(cx - 18, ty - 78); ctx.lineTo(cx, ty - 38); ctx.lineTo(cx + 18, ty - 78);
         ctx.closePath();
         strokeFill(ctx, o.collar || '#ffffff', 4.5);
+        // Red necktie + gold buttons for conductor uniform!
+        if (o.pattern === 'conductor') {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(cx - 6, ty - 52); ctx.lineTo(cx + 6, ty - 52); ctx.lineTo(cx + 8, ty + 18); ctx.lineTo(cx, ty + 30); ctx.lineTo(cx - 8, ty + 18); ctx.closePath();
+          ctx.fill();
+        }
         ctx.fillStyle = o.accentColor || '#facc15';
         for (const by of [-14, 16, 46]) {
-          ctx.beginPath(); ctx.arc(cx - 22, ty + by, 4, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(cx + 22, ty + by, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 22, ty + by, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 22, ty + by, 4.5, 0, Math.PI * 2); ctx.fill();
         }
-      } else {
-        // Mohom farmer collar V & wooden buttons
-        ctx.strokeStyle = INK; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(cx, ty - 76); ctx.lineTo(cx, ty - 14); ctx.stroke();
-        ctx.fillStyle = '#e5cca0';
-        for (const by of [-54, -34, -14]) {
-          ctx.beginPath(); ctx.arc(cx + 9, ty + by, 3.8, 0, Math.PI * 2); ctx.fill();
+      } else if (o.pattern === 'floral') {
+        // Cute grandma house blouse polka/flower dots
+        ctx.fillStyle = '#fde047';
+        for (const [fx, fy] of [[-24, -40], [18, -32], [-18, 6], [22, 18], [-8, 48], [26, 54]]) {
+          ctx.beginPath(); ctx.arc(cx + fx, ty + fy, 6.5, 0, Math.PI * 2); ctx.fill();
         }
-      }
-
-      // Red plaid Pha-Khao-Ma waist sash or clean belt
-      if (o.sashColor || o.pattern === 'plaid') {
-        ctx.fillStyle = o.sashColor || '#dc2626';
-        ctx.fillRect(cx - 60, ty + 32, 120, 24);
-        ctx.fillStyle = 'rgba(255,255,255,0.34)';
-        for (let sx = -52; sx <= 52; sx += 18) ctx.fillRect(cx + sx, ty + 32, 7, 24);
-        ctx.strokeStyle = INK; ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(cx - 60, ty + 32); ctx.lineTo(cx + 60, ty + 32);
-        ctx.moveTo(cx - 60, ty + 56); ctx.lineTo(cx + 60, ty + 56);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#29201c';
-        ctx.fillRect(cx - 60, ty + 36, 120, 14);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(cx - 10, ty + 34, 20, 18);
+      } else if (o.pattern === 'hoodie') {
+        // Casual hoodie drawstrings
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(cx - 12, ty - 72); ctx.lineTo(cx - 14, ty - 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 12, ty - 72); ctx.lineTo(cx + 14, ty - 20); ctx.stroke();
       }
     }
     ctx.restore();
@@ -442,7 +500,7 @@ export class Card {
       phase = 0,
       clipBottom = 0,
       backView = false,
-      wet = false,
+      tears = false,
       sweat = false,
     } = state;
 
@@ -457,53 +515,28 @@ export class Card {
 
     ctx.save();
 
-    // --- HORIZONTAL NAP POSE (Farmer sleeping happily under Buffalo!) ---
-    if (pose === 'nap') {
-      const breathe = Math.sin(phase * 0.45) * 4;
-      ctx.fillStyle = 'rgba(20, 14, 10, 0.24)';
-      ctx.beginPath(); ctx.ellipse(268, 650, 165, 22, 0, 0, Math.PI * 2); ctx.fill();
-
+    // --- HORIZONTAL BUNK LYING / NAP POSE ---
+    if (pose === 'nap' || pose === 'lieAwake') {
+      const shake = pose === 'lieAwake' ? Math.sin(phase * 1.9) * 6 : Math.sin(phase * 0.45) * 4;
       ctx.save();
-      ctx.translate(256, 565 + breathe * 0.5);
-      ctx.rotate(-Math.PI * 0.44);
+      ctx.translate(256 + shake, 560);
+      ctx.rotate(-Math.PI * 0.45);
       ctx.scale(0.84, 0.84);
 
-      drawStick(ctx, -20, 72, -52, 144, -26, 205, 10.5);
-      drawStick(ctx,  20, 72,  48, 134,  14, 196, 10.5);
-      drawDarkFoot(ctx, -26, 208, 1);
-      drawDarkFoot(ctx,  18, 198, 1);
+      drawStick(ctx, -20, 72, -46, 140, -24, 198, 10.5);
+      drawStick(ctx,  20, 72,  46, 134,  18, 192, 10.5);
+      drawDarkFoot(ctx, -24, 200, 1);
+      drawDarkFoot(ctx,  20, 194, 1);
 
       this._drawTorso(ctx, o, 0, 0, false);
 
-      drawStick(ctx, -42, -50, -96, -92, -58, -152, 10);
-      drawStick(ctx,  42, -50,  96, -92,  58, -152, 10);
-      drawDarkHand(ctx, -58, -152, 'dot');
-      drawDarkHand(ctx,  58, -152, 'dot');
-
-      const hx = 0, hy = -156, rx = 86, ry = 76;
+      const hx = 0, hy = -152, rx = 88, ry = 76;
+      this._drawBackHairLayer(ctx, o, hx, hy, rx, ry);
       ctx.beginPath(); ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
       strokeFill(ctx, o.skin, 7);
-      this._drawFace(ctx, hx, hy, 'sleep', [0, 0], 1, 0);
+      this._drawFace(ctx, hx, hy, pose === 'lieAwake' ? expr : 'sleep', eyeLook, pose === 'lieAwake' ? blink : 1, mouthOpen);
       this._drawHeadwear(ctx, o, hx, hy, rx, ry, false);
       ctx.restore();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 5;
-      ctx.font = '800 34px "Kanit", sans-serif';
-      for (let i = 0; i < 3; i++) {
-        const u = ((phase * 0.08 + i * 0.33) % 1);
-        const zx = 175 + u * 65;
-        const zy = 440 - u * 115;
-        ctx.save();
-        ctx.globalAlpha = Math.sin(u * Math.PI);
-        ctx.translate(zx, zy);
-        ctx.scale(0.65 + u * 0.5, 0.65 + u * 0.5);
-        ctx.strokeText('Z', 0, 0);
-        ctx.fillText('Z', 0, 0);
-        ctx.restore();
-      }
-
       ctx.restore();
       if (clipBottom > 0) ctx.restore();
       this.texture.needsUpdate = true;
@@ -516,7 +549,7 @@ export class Card {
     const isRun = pose === 'run' || pose === 'panicRun';
     const stride = isRun ? Math.sin(phase * 1.15) : 0;
     const bob = isRun ? Math.abs(Math.sin(phase * 1.15)) * -18 : Math.sin(phase * 0.5) * 5;
-    const bodyLean = isRun ? 0.14 : pose === 'pour' ? 0.09 : pose === 'laughTease' ? -0.06 : 0;
+    const bodyLean = isRun ? 0.14 : pose === 'beg' ? 0.12 : pose === 'cryStand' ? 0.08 : 0;
 
     if (clipBottom <= 0.05) {
       ctx.fillStyle = 'rgba(20, 14, 10, 0.24)';
@@ -529,7 +562,6 @@ export class Card {
     const torsoY = -222 + bob;
     const hipY = torsoY + 76;
 
-    // Sleek dark curved stick legs + dark oval feet
     if (isRun) {
       const lFootX = -20 + stride * 72, lFootY = -6 - Math.max(0, stride) * 28;
       const rFootX =  20 - stride * 72, rFootY = -6 - Math.max(0, -stride) * 28;
@@ -556,49 +588,54 @@ export class Card {
 
     const shY = -54;
 
-    // Back stick arm
-    if (pose === 'pour') {
-      drawStick(ctx, 38, shY, 102, shY + 14, 152, shY + 2, 10);
-      drawDarkHand(ctx, 152, shY + 2, 'dot');
-    } else if (pose === 'laughTease' || pose === 'pointSky' || pose === 'point') {
-      const wave = Math.sin(phase * 0.7) * 8;
-      drawStick(ctx, 38, shY, 104, shY - 38, 122, shY - 120 + wave, 10);
-      drawDarkHand(ctx, 122, shY - 120 + wave, 'pointUp', 0.14);
-    } else if (pose === 'panicRun' || pose === 'panic') {
+    // Back arm
+    if (pose === 'point' || pose === 'laughTease' || pose === 'scold') {
+      const w = Math.sin(phase * 0.9) * 8;
+      drawStick(ctx, 38, shY, 102, shY - 22, 138, shY - 58 + w, 10);
+      drawDarkHand(ctx, 138, shY - 58 + w, 'pointUp', 0.85);
+    } else if (pose === 'punchTicket') {
+      drawStick(ctx, 38, shY, 96, shY - 24, 128, shY - 56, 10);
+      drawTicketPuncher(ctx, 134, shY - 72);
+      drawDarkHand(ctx, 128, shY - 56, 'dot');
+    } else if (pose === 'panic' || pose === 'panicRun') {
       const flail = Math.sin(phase * 1.3) * 20;
       drawStick(ctx, 40, shY, 108, shY - 28, 122, shY - 94 + flail, 10);
       drawDarkHand(ctx, 122, shY - 94 + flail, 'open', 0.25);
-    } else if (pose === 'slam') {
-      drawStick(ctx, 38, shY, 114, shY - 18, 178, shY + 10, 10);
-      drawDarkHand(ctx, 178, shY + 10, 'open', 1.35);
+    } else if (pose === 'cryStand') {
+      // Holding tiny standing ticket weakly in right hand!
+      drawStick(ctx, 38, shY, 82, shY + 14, 108, shY - 8, 10);
+      drawMiniTicket(ctx, 128, shY - 18, 0.14);
+      drawDarkHand(ctx, 108, shY - 8, 'dot');
     } else if (pose === 'holdManual') {
       drawStick(ctx, 38, shY, 94, shY - 12, 116, shY - 56, 10);
-    } else if (pose === 'drive') {
-      drawStick(ctx, 38, shY, 84, shY + 26, 62, shY + 52, 10);
-      drawDarkHand(ctx, 62, shY + 52, 'dot');
-    } else if (isRun) {
-      drawStick(ctx, 38, shY, 78 + stride * 24, shY + 34, 68 + stride * 52, shY + 58, 10);
-      drawDarkHand(ctx, 68 + stride * 52, shY + 58, 'dot');
+    } else if (pose === 'beg') {
+      drawStick(ctx, 38, shY, 62, shY + 26, 8, shY - 12, 10);
+    } else if (pose === 'giggle') {
+      drawStick(ctx, 38, shY, 72, shY + 8, 14, -112, 10);
+    } else if (pose === 'peek') {
+      drawStick(ctx, 38, shY, 72, shY - 12, 92, shY - 24, 10);
+      drawDarkHand(ctx, 92, shY - 24, 'open', 0.4);
     } else {
       drawStick(ctx, 38, shY, 64, shY + 42, 56, shY + 84, 10);
       drawDarkHand(ctx, 56, shY + 84, 'dot');
     }
 
-    // Narrow Capsule Torso
+    // Torso
     this._drawTorso(ctx, o, 0, 0, backView);
 
-    // Big Pure-White Horizontal-Oval Head (1.4x wider than torso!)
-    const headTilt = Math.sin(phase * 0.45) * 0.04 + (expr === 'laugh' ? -0.07 : 0);
+    // Head
+    const headTilt = Math.sin(phase * 0.45) * 0.04 + (expr === 'cry' ? 0.08 : 0);
     ctx.save();
     ctx.translate(0, -152);
     ctx.rotate(headTilt);
 
     const rx = 92, ry = 78;
+    if (!backView) this._drawBackHairLayer(ctx, o, 0, 0, rx, ry);
+
     ctx.beginPath();
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     strokeFill(ctx, o.skin, 7);
 
-    // Subtle cool bottom-right crescent rim shadow inside pure white head
     if (!backView) {
       ctx.save();
       ctx.clip();
@@ -616,19 +653,21 @@ export class Card {
     }
     this._drawHeadwear(ctx, o, 0, 0, rx, ry, backView);
 
-    if (wet) {
+    // Animated comic waterfall tears!
+    if (tears || expr === 'cry') {
       ctx.fillStyle = '#38bdf8';
-      ctx.strokeStyle = '#0369a1';
+      ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 3;
-      const drops = [[-78, 12], [-56, 48], [64, 24], [82, -6], [-22, 62]];
-      drops.forEach(([dx, dy], i) => {
-        const dropY = dy + ((phase * 14 + i * 21) % 36);
+      const tOff = (phase * 14) % 28;
+      for (const sx of [-24, 24]) {
         ctx.beginPath();
-        ctx.moveTo(dx, dropY - 12);
-        ctx.quadraticCurveTo(dx + 8, dropY + 4, dx, dropY + 8);
-        ctx.quadraticCurveTo(dx - 8, dropY + 4, dx, dropY - 12);
+        ctx.roundRect(sx - 6, 8, 12, 52 + Math.sin(phase * 0.9) * 8, 6);
         ctx.fill(); ctx.stroke();
-      });
+        // Flying tear drop splashes
+        ctx.beginPath();
+        ctx.arc(sx + (sx < 0 ? -16 : 16), 24 + tOff, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     if (sweat || expr === 'grit' || expr === 'sweatBurst') {
@@ -645,28 +684,50 @@ export class Card {
 
     ctx.restore(); // end head
 
-    // Front stick arm
-    if (pose === 'pour') {
-      drawStick(ctx, -38, shY, 34, shY + 52, 138, shY + 30, 10);
-      drawDarkHand(ctx, 138, shY + 30, 'dot');
-    } else if (pose === 'laughTease' || pose === 'pointSky' || pose === 'hip') {
-      drawStick(ctx, -38, shY, -90, shY + 26, -50, shY + 62, 10);
-      drawDarkHand(ctx, -50, shY + 62, 'dot');
+    // Front arm (drawn over torso/face for expressive gestures!)
+    if (pose === 'beg') {
+      // Classic Thai praying/pleading palms pressed together in front of chest!
+      drawStick(ctx, -38, shY, -62, shY + 26, -8, shY - 12, 10);
+      ctx.save();
+      ctx.translate(0, shY - 18);
+      ctx.beginPath();
+      ctx.moveTo(0, -24); ctx.lineTo(14, 10); ctx.lineTo(-14, 10); ctx.closePath();
+      strokeFill(ctx, INK, 4);
+      ctx.restore();
+    } else if (pose === 'shush') {
+      // Index finger held upright right over mouth ("อย่าขอเสียงดัง!")
+      drawStick(ctx, -38, shY, -74, shY + 14, -4, -108, 10);
+      drawDarkHand(ctx, -4, -108, 'pointUp', 0.04);
+    } else if (pose === 'giggle') {
+      // Cute hand covering mouth giggling!
+      drawDarkHand(ctx, 14, -112, 'dot');
+      drawStick(ctx, -38, shY, -66, shY + 34, -52, shY + 72, 10);
+      drawDarkHand(ctx, -52, shY + 72, 'dot');
+    } else if (pose === 'punchTicket') {
+      // Confident hip hand while holding puncher in other hand!
+      drawStick(ctx, -38, shY, -90, shY + 24, -52, shY + 62, 10);
+      drawDarkHand(ctx, -52, shY + 62, 'dot');
+    } else if (pose === 'cross') {
+      // Stubborn crossed arms ("บ่ให้!")
+      drawStick(ctx, -38, shY, -62, shY + 36, 36, shY + 28, 10);
+      drawStick(ctx,  38, shY,  62, shY + 36, -36, shY + 38, 10);
+      drawDarkHand(ctx, 36, shY + 28, 'dot');
+      drawDarkHand(ctx, -36, shY + 38, 'dot');
     } else if (pose === 'panic' || pose === 'panicRun') {
       const flail = Math.cos(phase * 1.3) * 18;
       drawStick(ctx, -40, shY, -104, shY - 26, -118, shY - 90 + flail, 10);
       drawDarkHand(ctx, -118, shY - 90 + flail, 'open', -0.25);
+    } else if (pose === 'scold' || pose === 'hip') {
+      drawStick(ctx, -38, shY, -90, shY + 26, -50, shY + 62, 10);
+      drawDarkHand(ctx, -50, shY + 62, 'dot');
     } else if (pose === 'holdManual') {
       drawManualBooklet(ctx, 130, shY - 66, -0.05);
       drawDarkHand(ctx, 112, shY - 44, 'dot');
       drawStick(ctx, -38, shY, -64, shY + 42, -54, shY + 84, 10);
       drawDarkHand(ctx, -54, shY + 84, 'dot');
-    } else if (pose === 'drive') {
-      drawStick(ctx, -38, shY, -82, shY + 26, -60, shY + 52, 10);
-      drawDarkHand(ctx, -60, shY + 52, 'dot');
-    } else if (isRun) {
-      drawStick(ctx, -38, shY, -76 - stride * 24, shY + 34, -66 - stride * 52, shY + 58, 10);
-      drawDarkHand(ctx, -66 - stride * 52, shY + 58, 'dot');
+    } else if (pose === 'peek') {
+      drawStick(ctx, -38, shY, -72, shY - 12, -92, shY - 24, 10);
+      drawDarkHand(ctx, -92, shY - 24, 'open', -0.4);
     } else {
       drawStick(ctx, -38, shY, -64, shY + 42, -56, shY + 84, 10);
       drawDarkHand(ctx, -56, shY + 84, 'dot');
